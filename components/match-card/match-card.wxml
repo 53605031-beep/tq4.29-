@@ -1,0 +1,49 @@
+<view class="match-card" bindtap="onCardTap" hover-class="match-card-hover">
+  <view class="match-card-top">
+    <view class="tags-row">
+      <view
+        wx:if="{{item.tagPrimary}}"
+        class="tag tag-{{item.tagPrimary.type}}"
+      >{{item.tagPrimary.text}}</view>
+      <view
+        wx:if="{{item.tagSecondary}}"
+        class="tag tag-{{item.tagSecondary.type}}"
+      >{{item.tagSecondary.text}}</view>
+      <text class="detail-inline-text tags-detail">查看详情</text>
+      <text class="detail-inline-icon">›</text>
+      <text class="distance-text">{{item.distanceText}}</text>
+    </view>
+    <view class="venue-title">{{item.title}}</view>
+  </view>
+  <view class="match-card-footer">
+    <view class="footer-meta">
+      <view class="meta-block meta-time">
+        <image
+          class="meta-icon"
+          src="/images/icons/icon-schedule.svg"
+          mode="aspectFit"
+        />
+        <view class="meta-stack">
+          <text class="meta-line meta-line-strong">{{timeLine1}}</text>
+          <text wx:if="{{timeLine2}}" class="meta-line meta-line-strong">{{timeLine2}}</text>
+        </view>
+      </view>
+      <view class="meta-block meta-capacity">
+        <image
+          class="meta-icon"
+          src="/images/icons/icon-groups.svg"
+          mode="aspectFit"
+        />
+        <text class="capacity-line">{{capacityLine}}</text>
+      </view>
+    </view>
+    <view
+      class="join-btn"
+      hover-class="join-btn-hover"
+      catchtap="onJoinTap"
+    >
+      <text class="join-line-top">立即</text>
+      <text class="join-line-bottom">加入</text>
+    </view>
+  </view>
+</view>

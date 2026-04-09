@@ -1,0 +1,148 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  <view class="app-header">
+    <view class="header-inner">
+      <view class="header-side header-side-left">
+        <image
+          class="header-icon"
+          src="/images/icons/icon-menu-benefits.svg"
+          mode="aspectFit"
+          bindtap="onMenuTap"
+        />
+      </view>
+      <text class="header-title">爱好兴趣信息分享助手</text>
+      <view class="header-side header-side-right">
+        <image
+          class="header-avatar"
+          src="{{avatarUrl}}"
+          mode="aspectFill"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="main-scroll">
+    <view class="main-inner">
+
+      <view class="venue-block">
+        <text class="venue-label">当前选择球房</text>
+        <view class="venue-card" bindtap="onVenueTap">
+          <image
+            class="venue-pin"
+            src="/images/icons/icon-location.svg"
+            mode="aspectFit"
+          />
+          <text class="venue-name">{{venueName}}</text>
+          <image
+            class="venue-chevron"
+            src="/images/icons/icon-expand-more.svg"
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+
+      <view class="balance-card">
+        <view class="balance-grid">
+          <view class="balance-col balance-col-left">
+            <text class="balance-label">总积分资产</text>
+            <view class="balance-value-row">
+              <text class="balance-num">{{totalPoints}}</text>
+              <text class="balance-unit">积分</text>
+            </view>
+          </view>
+          <view class="balance-col">
+            <text class="balance-label">当前球房可用</text>
+            <view class="balance-value-row">
+              <text class="balance-num">{{venuePoints}}</text>
+              <text class="balance-unit">积分</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="category-wrap">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="category-pill {{activeCategory === index ? 'category-pill-on' : ''}}"
+          data-index="{{index}}"
+          bindtap="onCategoryTap"
+        >
+          <text class="category-text">{{item.label}}</text>
+        </view>
+      </view>
+
+      <view class="product-section">
+        <block wx:for="{{layoutRows}}" wx:key="id">
+          <view wx:if="{{item.type === 'pair'}}" class="grid-row">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="prod"
+              wx:key="id"
+              class="product-card"
+            >
+              <view class="product-img-wrap">
+                <image
+                  class="product-img"
+                  src="{{prod.image}}"
+                  mode="aspectFill"
+                />
+                <view wx:if="{{prod.hot}}" class="product-hot">HOT</view>
+              </view>
+              <view class="product-body">
+                <text class="product-title">{{prod.title}}</text>
+                <text class="product-desc">{{prod.desc}}</text>
+                <view class="product-foot">
+                  <view class="product-points">
+                    <text class="product-points-num">{{prod.points}}</text>
+                    <text class="product-points-unit">积分</text>
+                  </view>
+                  <view
+                    class="product-arrow-btn"
+                    data-id="{{prod.id}}"
+                    bindtap="onProductGo"
+                  >
+                    <image
+                      class="product-arrow-icon"
+                      src="/images/icons/icon-arrow-forward-primary.svg"
+                      mode="aspectFit"
+                    />
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:else class="product-featured">
+            <view class="featured-img-col">
+              <image
+                class="featured-img"
+                src="{{item.item.image}}"
+                mode="aspectFill"
+              />
+            </view>
+            <view class="featured-content">
+              <text class="featured-tag">{{item.item.tag}}</text>
+              <text class="featured-title">{{item.item.title}}</text>
+              <text class="featured-desc">{{item.item.desc}}</text>
+              <view class="featured-foot">
+                <view class="featured-points">
+                  <text class="featured-points-num">{{item.item.points}}</text>
+                  <text class="featured-points-unit">积分</text>
+                </view>
+                <view
+                  class="featured-btn"
+                  data-id="{{item.item.id}}"
+                  bindtap="onFeaturedExchange"
+                >
+                  <text class="featured-btn-text">立即兑换</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </view>
+</view>

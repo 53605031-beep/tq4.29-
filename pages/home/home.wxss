@@ -1,0 +1,304 @@
+/**
+ * 设计稿：约局首页
+ * 色板：页底 #F7F8FA、主色 #2B66C4；单位均为 rpx，Flex 布局
+ */
+@import "../../styles/common.wxss";
+
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f7f8fa;
+  box-sizing: border-box;
+}
+
+/* ---------- 顶栏毛玻璃（含状态栏占位） ---------- */
+.page-top-frost {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  background-color: rgba(247, 248, 250, 0.72);
+  backdrop-filter: blur(40rpx);
+  -webkit-backdrop-filter: blur(40rpx);
+  border-bottom: 1rpx solid rgba(43, 102, 196, 0.06);
+  box-shadow: 0 8rpx 32rpx rgba(43, 102, 196, 0.06);
+}
+
+.status-bar-block {
+  width: 100%;
+  background-color: transparent;
+}
+
+.app-header {
+  background-color: transparent;
+}
+
+.header-inner {
+  padding: 28rpx 40rpx 28rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 主色 #2B66C4 近似染色 */
+.header-icon {
+  filter: brightness(0) saturate(100%) invert(35%) sepia(58%) saturate(1200%) hue-rotate(195deg) brightness(95%) contrast(92%);
+  width: 44rpx;
+  height: 44rpx;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: -0.5rpx;
+  line-height: 1.25;
+  background: linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.header-bell {
+  width: 44rpx;
+  height: 44rpx;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+/* ---------- 主滚动区 ---------- */
+.main-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.main-inner {
+  padding: 40rpx 32rpx 0;
+  max-width: 100%;
+}
+
+/* ---------- 顶部双卡 ---------- */
+.quick-grid {
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;
+  margin-bottom: 56rpx;
+}
+
+.quick-card {
+  flex: 1;
+  min-width: 0;
+  border-radius: 30rpx;
+  height: 280rpx;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.quick-card-primary {
+  padding: 36rpx;
+  background: linear-gradient(145deg, #2b66c4 0%, #5b94e8 55%, #7eb0f5 100%);
+  box-shadow: 0 16rpx 48rpx rgba(43, 102, 196, 0.22),
+    0 4rpx 16rpx rgba(43, 102, 196, 0.12),
+    inset 0 1rpx 0 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.quick-card-press {
+  opacity: 0.94;
+  transform: scale(0.98);
+}
+
+.quick-card-white.quick-card-press {
+  opacity: 0.94;
+  transform: scale(0.98);
+}
+
+.quick-primary-top {
+  position: relative;
+  z-index: 2;
+}
+
+.quick-primary-title {
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.quick-primary-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.quick-primary-sub {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.quick-arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.quick-deco {
+  position: absolute;
+  right: -28rpx;
+  bottom: -28rpx;
+  width: 440rpx;
+  height: 440rpx;
+  opacity: 0.12;
+  z-index: 1;
+}
+
+.quick-card-white {
+  padding: 36rpx;
+  background-color: #ffffff;
+  border-radius: 30rpx;
+  border: 1rpx solid rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8rpx 36rpx rgba(0, 0, 0, 0.06),
+    0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  height: 280rpx;
+  justify-content: space-between;
+}
+
+.quick-white-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-icon-circle {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  background-color: rgba(43, 102, 196, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18rpx;
+}
+
+.quick-icon-img {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.quick-white-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #1a1d1f;
+  letter-spacing: -0.5rpx;
+  line-height: 1.2;
+}
+
+.quick-white-bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.quick-white-desc {
+  font-size: 22rpx;
+  color: #5c6063;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.quick-chevron {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+
+/* ---------- 区块标题 ---------- */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4rpx;
+}
+
+.section-title-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.section-bar {
+  width: 8rpx;
+  height: 44rpx;
+  background: linear-gradient(180deg, #2b66c4 0%, #5b94e8 100%);
+  border-radius: 999rpx;
+}
+
+.section-title {
+  font-size: 38rpx;
+  font-weight: 800;
+  letter-spacing: -0.5rpx;
+  color: #1a1d1f;
+}
+
+.filter-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.filter-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #2b66c4;
+}
+
+.filter-icon {
+  width: 34rpx;
+  height: 34rpx;
+  filter: brightness(0) saturate(100%) invert(35%) sepia(58%) saturate(1200%) hue-rotate(195deg) brightness(95%) contrast(92%);
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.scroll-bottom-spacer {
+  height: 220rpx;
+}

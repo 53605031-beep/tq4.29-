@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "爱好兴趣信息分享助手",
+  "usingComponents": {
+    "match-card": "/components/match-card/match-card"
+  }
+}

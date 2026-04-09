@@ -1,0 +1,109 @@
+<view class="page">
+  <!-- 顶栏 + 状态栏：整块毛玻璃，与设计稿一致 -->
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="header-left">
+          <image
+            class="header-icon"
+            src="/images/icons/icon-menu.svg"
+            mode="aspectFit"
+          />
+          <text class="header-title">爱好兴趣信息分享助手</text>
+        </view>
+        <image
+          class="header-bell"
+          src="/images/icons/icon-bell.svg"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
+  </view>
+
+  <scroll-view
+    class="main-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="main-inner">
+      <view class="quick-grid">
+        <view
+          class="quick-card quick-card-primary"
+          bindtap="onOngoingMatch"
+          hover-class="quick-card-press"
+        >
+          <view class="quick-primary-top">
+            <text class="quick-primary-title">我正在进行的\n积分赛</text>
+          </view>
+          <view class="quick-primary-bottom">
+            <text class="quick-primary-sub">点击可\n进入结算</text>
+            <image
+              class="quick-arrow"
+              src="/images/icons/icon-arrow-forward.svg"
+              mode="aspectFit"
+            />
+          </view>
+          <image
+            class="quick-deco"
+            src="/images/icons/icon-workspace-premium.svg"
+            mode="aspectFit"
+          />
+        </view>
+        <view
+          class="quick-card quick-card-white"
+          bindtap="onPostGame"
+          hover-class="quick-card-press"
+        >
+          <view class="quick-white-top">
+            <view class="quick-icon-circle">
+              <image
+                class="quick-icon-img"
+                src="/images/icons/icon-post-add-doc.svg"
+                mode="aspectFit"
+              />
+            </view>
+            <text class="quick-white-title">发布球局</text>
+          </view>
+          <view class="quick-white-bottom">
+            <text class="quick-white-desc">没有合适的时间的球局？点击发布一个</text>
+            <image
+              class="quick-chevron"
+              src="/images/icons/icon-chevron-right.svg"
+              mode="aspectFit"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="section-block">
+        <view class="section-head">
+          <view class="section-title-wrap">
+            <view class="section-bar"></view>
+            <text class="section-title">附近约局</text>
+          </view>
+          <view class="filter-btn" bindtap="onFilterTap">
+            <text class="filter-text">筛选列表</text>
+            <image
+              class="filter-icon"
+              src="/images/icons/icon-tune.svg"
+              mode="aspectFit"
+            />
+          </view>
+        </view>
+
+        <view class="card-list">
+          <match-card
+            wx:for="{{matchList}}"
+            wx:key="id"
+            item="{{item}}"
+            bind:jointap="onJoinGame"
+            bind:cardtap="onCardDetail"
+          />
+        </view>
+      </view>
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

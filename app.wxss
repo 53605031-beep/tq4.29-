@@ -1,0 +1,9 @@
+@import "styles/common.wxss";
+
+page {
+  background-color: #f7f8fa;
+  color: #2c2f30;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+    "Microsoft YaHei", sans-serif;
+  box-sizing: border-box;
+}

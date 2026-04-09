@@ -1,0 +1,224 @@
+.match-card {
+  background-color: #ffffff;
+  border-radius: 36rpx;
+  padding: 32rpx;
+  /* 细描边 + 多层「环境光」：低透明度、大扩散，避免发灰发脏 */
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1rpx 0 rgba(0, 0, 0, 0.02),
+    0 2rpx 6rpx rgba(0, 0, 0, 0.02),
+    0 8rpx 24rpx rgba(0, 0, 0, 0.04),
+    0 20rpx 56rpx rgba(0, 0, 0, 0.045),
+    0 36rpx 88rpx rgba(15, 23, 42, 0.035),
+    0 0 1rpx rgba(43, 102, 196, 0.06);
+}
+
+.match-card-hover {
+  box-shadow: 0 2rpx 0 rgba(0, 0, 0, 0.03),
+    0 4rpx 10rpx rgba(0, 0, 0, 0.03),
+    0 12rpx 32rpx rgba(0, 0, 0, 0.05),
+    0 28rpx 72rpx rgba(0, 0, 0, 0.055),
+    0 48rpx 100rpx rgba(43, 102, 196, 0.08);
+}
+
+.match-card-top {
+  margin-bottom: 20rpx;
+}
+
+.tags-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.tag {
+  padding: 4rpx 14rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+  line-height: 1.5;
+  border-radius: 8rpx;
+}
+
+.tag-tertiary {
+  background-color: #b0feb0;
+  color: #186428;
+}
+
+.tag-green {
+  background-color: #dcfce7;
+  color: #15803d;
+  border-radius: 999rpx;
+}
+
+.tag-hot {
+  background-color: #ffc5a6;
+  color: #773400;
+}
+
+.tag-orange {
+  background-color: #ffedd5;
+  color: #c2410c;
+  border-radius: 999rpx;
+}
+
+.tag-regular {
+  background-color: #e0e3e4;
+  color: #595c5d;
+}
+
+.detail-inline-text {
+  font-size: 20rpx;
+  font-weight: 500;
+  color: rgba(89, 92, 93, 0.6);
+}
+
+.tags-detail {
+  margin-left: auto;
+}
+
+.detail-inline-icon {
+  font-size: 20rpx;
+  color: rgba(89, 92, 93, 0.6);
+  flex-shrink: 0;
+}
+
+.distance-text {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #595c5d;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.venue-title {
+  font-size: 42rpx;
+  font-weight: 900;
+  color: #2c2f30;
+  letter-spacing: -1rpx;
+  line-height: 1.28;
+}
+
+/* 底部：左「时间 + 人数」横向，右胖圆角按钮 —— 对齐设计稿比例 */
+.match-card-footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 28rpx;
+  border-top: 1rpx solid #eef0f2;
+  gap: 20rpx;
+}
+
+.footer-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.meta-block {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.meta-time {
+  flex-shrink: 0;
+}
+
+.meta-capacity {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.meta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2rpx;
+}
+
+.meta-line {
+  font-size: 26rpx;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.meta-line-strong {
+  font-weight: 600;
+  color: #5a5d5f;
+}
+
+.capacity-line {
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #5a5d5f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 使用 view 模拟按钮：尺寸与位置可精确控制 */
+.join-btn {
+  flex-shrink: 0;
+  align-self: center;
+  /* 略往左上：离卡片右下更疏一点，视觉更居中 */
+  margin-top: -12rpx;
+  margin-right: 10rpx;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding: 0;
+  width: 100rpx;
+  min-width: 100rpx;
+  max-width: 100rpx;
+  height: 100rpx;
+  min-height: 100rpx;
+  max-height: 100rpx;
+  box-sizing: border-box;
+  background-color: #2b66c4;
+  color: #ffffff;
+  border-radius: 22rpx;
+  overflow: hidden;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2rpx 6rpx rgba(15, 55, 130, 0.18),
+    0 4rpx 8rpx rgba(48, 101, 198, 0.22),
+    0 10rpx 22rpx rgba(48, 101, 198, 0.28),
+    0 18rpx 40rpx rgba(43, 102, 196, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+}
+
+.join-line-top,
+.join-line-bottom {
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.join-btn-hover {
+  opacity: 0.94;
+  transform: scale(0.98);
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1rpx 4rpx rgba(15, 55, 130, 0.2),
+    0 3rpx 6rpx rgba(48, 101, 198, 0.2),
+    0 8rpx 18rpx rgba(48, 101, 198, 0.24);
+}
