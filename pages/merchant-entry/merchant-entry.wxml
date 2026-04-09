@@ -1,0 +1,181 @@
+<view class="page">
+  <view class="deco-blob deco-blob-1"></view>
+  <view class="deco-blob deco-blob-2"></view>
+
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  <view class="top-bar glass-bar">
+    <view class="top-bar-left">
+      <view class="icon-btn" bindtap="onMenuTap">
+        <image class="icon-img" src="/images/icons/icon-menu-dark.svg" mode="aspectFit" />
+      </view>
+      <text class="top-title">商家入驻申请</text>
+    </view>
+    <view class="top-bar-right">
+      <view class="status-texts">
+        <text class="status-label">Current Status</text>
+        <text class="status-value">审核通过率 98%</text>
+      </view>
+      <view class="avatar-ring">
+        <image class="avatar-img" src="{{headerAvatar}}" mode="aspectFill" />
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="content-wrap">
+      <view class="hero-card">
+        <view class="hero-text-col">
+          <text class="hero-title">开启您的专业球房之旅</text>
+          <text class="hero-desc">加入我们的高端体育社交生态系统。只需几步，即可向数万名运动爱好者展示您的专业场地。</text>
+        </view>
+        <view class="hero-avatars">
+          <image class="hero-face" src="{{heroAvatar1}}" mode="aspectFill" />
+          <image class="hero-face" src="{{heroAvatar2}}" mode="aspectFill" />
+          <view class="hero-badge">
+            <text class="hero-badge-text">+2k</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-card">
+        <view class="form-section">
+          <view class="section-title-row">
+            <view class="section-bar section-bar-primary"></view>
+            <text class="section-heading">基础信息</text>
+          </view>
+          <view class="field-block">
+            <text class="field-label">球房名称</text>
+            <input
+              class="field-input"
+              type="text"
+              placeholder="例如：巅峰台球俱乐部"
+              value="{{form.hallName}}"
+              data-field="hallName"
+              bindinput="onInput"
+            />
+          </view>
+          <view class="field-block">
+            <text class="field-label">详细地址</text>
+            <view class="field-input-wrap">
+              <input
+                class="field-input field-input-pad-right"
+                type="text"
+                placeholder="请选择或输入具体地址"
+                value="{{form.address}}"
+                data-field="address"
+                bindinput="onInput"
+              />
+              <image class="field-suffix-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+
+        <view class="form-section form-section-gap">
+          <view class="section-title-row">
+            <view class="section-bar section-bar-tertiary"></view>
+            <text class="section-heading">品牌视觉</text>
+          </view>
+          <view class="field-block">
+            <text class="field-label">球房实拍图 (最多5张)</text>
+            <view class="upload-zone upload-zone-photo" bindtap="onChoosePhotos" wx:if="{{photoPaths.length === 0}}">
+              <image class="upload-bg" src="{{poolBg}}" mode="aspectFill" />
+              <view class="upload-dim"></view>
+              <view class="upload-inner">
+                <image class="upload-main-icon" src="/images/icons/icon-add-photo-primary.svg" mode="aspectFit" />
+                <text class="upload-hint">点击或拖拽图片上传</text>
+                <text class="upload-sub">推荐尺寸 16:9，JPG/PNG 格式</text>
+              </view>
+            </view>
+            <view class="upload-zone upload-zone-photo upload-zone-filled" wx:else>
+              <view class="photo-grid">
+                <block wx:for="{{photoPaths}}" wx:for-index="idx" wx:key="idx">
+                  <view class="photo-cell">
+                    <image class="photo-thumb" src="{{item}}" mode="aspectFill" />
+                    <view class="photo-remove" catchtap="onRemovePhoto" data-index="{{idx}}">
+                      <image class="photo-remove-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+                    </view>
+                  </view>
+                </block>
+                <view class="photo-add-more" wx:if="{{photoPaths.length < 5}}" catchtap="onChoosePhotos">
+                  <text class="photo-add-text">+</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="field-block">
+            <text class="field-label">营业执照 / 资质证明</text>
+            <view class="upload-zone upload-zone-license" bindtap="onChooseLicense">
+              <view class="license-tint"></view>
+              <view class="upload-inner upload-inner-license">
+                <image wx:if="{{!licensePath}}" class="upload-main-icon" src="/images/icons/icon-cloud-upload-tertiary.svg" mode="aspectFit" />
+                <image wx:else class="license-preview" src="{{licensePath}}" mode="aspectFit" />
+                <text wx:if="{{!licensePath}}" class="upload-hint">上传执照扫描件</text>
+                <text wx:if="{{!licensePath}}" class="upload-sub">支持 PDF 或 高清图片</text>
+                <text wx:else class="upload-hint license-repick">点击重新选择</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-section form-section-gap">
+          <view class="section-title-row">
+            <view class="section-bar section-bar-secondary"></view>
+            <text class="section-heading">联系信息</text>
+          </view>
+          <view class="field-block">
+            <text class="field-label">负责人姓名</text>
+            <input
+              class="field-input"
+              type="text"
+              placeholder="输入真实姓名"
+              value="{{form.contactName}}"
+              data-field="contactName"
+              bindinput="onInput"
+            />
+          </view>
+          <view class="field-block">
+            <text class="field-label">联系电话</text>
+            <input
+              class="field-input"
+              type="number"
+              placeholder="138 **** ****"
+              value="{{form.phone}}"
+              data-field="phone"
+              bindinput="onInput"
+            />
+          </view>
+        </view>
+
+        <view class="submit-wrap">
+          <view class="submit-btn" bindtap="onSubmit">
+            <text class="submit-text">提交入驻申请</text>
+          </view>
+          <text class="agreement-text">点击提交即代表您已阅读并同意《商家合作协议》</text>
+        </view>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-nav">
+    <view class="bottom-nav-inner">
+      <view class="nav-item" bindtap="onNavHome">
+        <image class="nav-icon" src="/images/icons/icon-home-outline-muted.svg" mode="aspectFit" />
+        <text class="nav-label">首页</text>
+      </view>
+      <view class="nav-item nav-item-active" bindtap="onNavAudit">
+        <image class="nav-icon nav-icon-on" src="/images/icons/icon-fact-check-white.svg" mode="aspectFit" />
+        <text class="nav-label nav-label-on">审核</text>
+      </view>
+      <view class="nav-item" bindtap="onNavMerchant">
+        <image class="nav-icon" src="/images/icons/icon-group-muted.svg" mode="aspectFit" />
+        <text class="nav-label">商户</text>
+      </view>
+      <view class="nav-item" bindtap="onNavProfile">
+        <image class="nav-icon" src="/images/icons/icon-person.svg" mode="aspectFit" />
+        <text class="nav-label">我的</text>
+      </view>
+    </view>
+  </view>
+</view>

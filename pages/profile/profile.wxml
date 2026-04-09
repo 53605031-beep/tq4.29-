@@ -19,7 +19,7 @@
     </view>
   </view>
 
-  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+  <scroll-view class="main-scroll" scroll-y show-scrollbar="{{false}}">
     <view class="main-inner">
       <view class="profile-card">
         <view class="profile-left">

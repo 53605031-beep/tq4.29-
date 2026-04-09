@@ -2,7 +2,9 @@
   "pages": [
     "pages/home/home",
     "pages/benefits/benefits",
-    "pages/profile/profile"
+    "pages/profile/profile",
+    "pages/admin-dashboard/admin-dashboard",
+    "pages/merchant-entry/merchant-entry"
   ],
   "window": {
     "navigationBarTextStyle": "black",

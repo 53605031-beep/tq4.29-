@@ -50,6 +50,14 @@ Page({
 
   onMenuTap(e) {
     const { id } = e.currentTarget.dataset;
+    if (id === "admin") {
+      wx.navigateTo({ url: "/pages/admin-dashboard/admin-dashboard" });
+      return;
+    }
+    if (id === "merchant") {
+      wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+      return;
+    }
     wx.showToast({ title: id, icon: "none" });
   }
 });
