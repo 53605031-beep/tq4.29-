@@ -1,0 +1,114 @@
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-bar">
+    <view class="nav-left" bindtap="onBack">
+      <text class="nav-icon">‹</text>
+    </view>
+    <text class="nav-title">积分赛结算</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="main-content">
+    <!-- 对局信息卡片 -->
+    <view class="info-card">
+      <view class="info-left">
+        <view class="info-tag">
+          <text class="location-icon">📍</text>
+          <text class="info-tag-text">当前场馆</text>
+        </view>
+        <text class="venue-name">{{venue}}</text>
+      </view>
+      <view class="status-badge">
+        <text class="status-dot"></text>
+        <text class="status-text">进行中</text>
+      </view>
+    </view>
+
+    <!-- 玩家对比区域 -->
+    <view class="players-section">
+      <!-- 玩家A -->
+      <view class="player-wrap">
+        <view class="player-avatar-wrap {{playerA.isWinner ? 'winner' : ''}}">
+          <image class="player-avatar" src="{{playerA.avatar}}" mode="aspectFill"/>
+          <view class="player-badge {{playerA.isWinner ? 'badge-winner' : 'badge-normal'}}">
+            <text class="badge-icon">👤</text>
+          </view>
+        </view>
+        <text class="player-name {{playerA.isWinner ? '' : 'muted'}}">{{playerA.name}}</text>
+        <view class="result-btn {{playerA.isWinner ? 'btn-win' : ''}}">胜</view>
+      </view>
+
+      <!-- VS -->
+      <text class="vs-text">VS</text>
+
+      <!-- 玩家B -->
+      <view class="player-wrap">
+        <view class="player-avatar-wrap {{playerB.isWinner ? 'winner' : ''}}">
+          <image class="player-avatar muted-avatar" src="{{playerB.avatar}}" mode="aspectFill"/>
+          <view class="player-badge badge-normal">
+            <text class="badge-icon">👤</text>
+          </view>
+        </view>
+        <text class="player-name {{playerB.isWinner ? '' : 'muted'}}">{{playerB.name}}</text>
+        <view class="result-btn {{playerB.isWinner ? 'btn-win' : ''}}">负</view>
+      </view>
+    </view>
+
+    <!-- 比分记录区域 -->
+    <view class="score-card">
+      <view class="score-inner">
+        <!-- 玩家A分数 -->
+        <view class="score-player">
+          <text class="score-number {{playerA.isWinner ? 'score-winner' : ''}}">{{playerA.score}}</text>
+          <view class="dots-grid">
+            <block wx:for="{{playerADots}}" wx:key="num">
+              <view class="dot {{item.filled ? 'dot-filled' : 'dot-empty'}}">
+                <text class="dot-num">{{item.num}}</text>
+              </view>
+            </block>
+          </view>
+          <text class="score-label">抢7胜</text>
+        </view>
+
+        <view class="score-divider"></view>
+
+        <!-- 玩家B分数 -->
+        <view class="score-player">
+          <text class="score-number {{playerB.isWinner ? 'score-winner' : ''}}">{{playerB.score}}</text>
+          <view class="dots-grid">
+            <block wx:for="{{playerBDots}}" wx:key="num">
+              <view class="dot {{item.filled ? 'dot-filled' : 'dot-empty'}}">
+                <text class="dot-num">{{item.num}}</text>
+              </view>
+            </block>
+          </view>
+          <text class="score-label">抢7胜</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计卡片 -->
+    <view class="stats-section">
+      <view class="stat-card">
+        <text class="stat-label">本局时长</text>
+        <text class="stat-value">{{duration}}</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-label">积分变动</text>
+        <text class="stat-value stat-blue">{{scoreChange}} <text class="stat-unit">积分</text></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部确认按钮 -->
+  <view class="bottom-bar">
+    <view class="confirm-btn" bindtap="onConfirmSettlement">
+      <text class="confirm-text">确认结算</text>
+      <text class="confirm-icon">✓</text>
+    </view>
+  </view>
+
+  <!-- 底部导航 -->
+  <import src="/custom-tab-bar/index.wxml" />
+  <template is="tab-bar" data="{{tabBar}}" />
+</view>

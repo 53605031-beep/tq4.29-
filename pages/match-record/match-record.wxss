@@ -1,0 +1,337 @@
+/* 对战记录页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f6f7;
+}
+
+/* 顶部导航栏 */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 36rpx;
+  background-color: #f5f6f7;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.nav-icon {
+  width: 48rpx;
+  height: 48rpx;
+  color: #135da0;
+}
+
+.nav-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #135da0;
+  letter-spacing: -0.02em;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+}
+
+/* 主内容区域 */
+.main-scroll {
+  height: calc(100vh - 96rpx);
+}
+
+.main-inner {
+  padding: 0 36rpx;
+}
+
+/* 赛季表现卡片 */
+.stats-card {
+  margin-top: 24rpx;
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  border-radius: 24rpx;
+  padding: 48rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20rpx 100rpx -24rpx rgba(19, 93, 160, 0.08);
+}
+
+.stats-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  filter: blur(48rpx);
+}
+
+.stats-glow-1 {
+  width: 256rpx;
+  height: 256rpx;
+  top: 0;
+  right: 0;
+  transform: translate(96rpx, -96rpx);
+}
+
+.stats-content {
+  position: relative;
+  z-index: 10;
+}
+
+.stats-label {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8rpx;
+}
+
+.stats-heading {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin-bottom: 48rpx;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24rpx;
+}
+
+.stat-item {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(24rpx);
+  -webkit-backdrop-filter: blur(24rpx);
+  border-radius: 16rpx;
+  padding: 32rpx;
+}
+
+.stat-item-green {
+  background: rgba(176, 254, 176, 0.2);
+}
+
+.stat-item-red {
+  background: rgba(251, 81, 81, 0.2);
+}
+
+.stat-label {
+  display: block;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.stat-value-green {
+  color: #b0feb0;
+}
+
+.stat-value-red {
+  color: #ffefee;
+}
+
+/* 区域标题 */
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 64rpx;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #2c2f30;
+  letter-spacing: -0.02em;
+}
+
+.section-sub {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #67a1e8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 比赛列表 */
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* 比赛卡片 */
+.match-card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  box-shadow: 0 20rpx 100rpx -24rpx rgba(19, 93, 160, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.match-card:active {
+  transform: translateY(-4rpx);
+}
+
+.match-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32rpx;
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.avatar-ring {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #e6e8ea;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.player-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.venue-row {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.location-icon {
+  width: 24rpx;
+  height: 24rpx;
+  color: #595c5d;
+}
+
+.venue-name {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #595c5d;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* 结果信息 */
+.result-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.result-tag {
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 8rpx 24rpx;
+  border-radius: 9999px;
+  margin-bottom: 8rpx;
+}
+
+.result-win {
+  background-color: rgba(19, 93, 160, 0.1);
+  color: #135da0;
+}
+
+.result-lose {
+  background-color: #dadddf;
+  color: #595c5d;
+}
+
+.points-change {
+  font-size: 36rpx;
+  font-weight: 800;
+}
+
+.points-win {
+  color: #135da0;
+}
+
+.points-lose {
+  color: #595c5d;
+}
+
+/* 卡片底部 */
+.match-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24rpx;
+  border-top: 1rpx solid rgba(171, 173, 174, 0.1);
+}
+
+.match-time {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #595c5d;
+}
+
+.detail-link {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.detail-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #135da0;
+}
+
+.chevron-icon {
+  width: 28rpx;
+  height: 28rpx;
+  color: #135da0;
+}
+
+/* 加载完毕 */
+.load-end {
+  padding: 32rpx 0;
+  text-align: center;
+}
+
+.load-end-text {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #757778;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.scroll-footer-spacer {
+  height: 200rpx;
+}

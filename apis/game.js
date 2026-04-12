@@ -35,6 +35,24 @@ const MOCK_NEARBY_LIST = [
 ];
 
 /**
+ * 模拟用户当前进行中的球局数据
+ * status: waiting(等待加入) | playing(进行中) | null(无进行中球局)
+ */
+const MOCK_ONGOING_MATCH = {
+  id: "M20260412001",
+  status: "playing",
+  venue: "水晶宫台球俱乐部",
+  playerA: {
+    name: "张三",
+    avatar: "/images/avatar-placeholder-1.svg"
+  },
+  playerB: {
+    name: "李四",
+    avatar: "/images/avatar-placeholder-2.svg"
+  }
+};
+
+/**
  * 获取附近约局列表（模拟异步）
  * @returns {Promise<Array>}
  */
@@ -46,6 +64,19 @@ function fetchNearbyGames() {
   });
 }
 
+/**
+ * 获取当前用户进行中的球局
+ * @returns {Promise<Object|null>} 返回球局数据或null(无进行中球局)
+ */
+function fetchOngoingMatch() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(null);
+    }, 300);
+  });
+}
+
 module.exports = {
-  fetchNearbyGames
+  fetchNearbyGames,
+  fetchOngoingMatch
 };

@@ -9,7 +9,6 @@
 
 .tab-bar-surface {
   pointer-events: auto;
-  margin: 0 0 0 0;
   padding: 20rpx 56rpx 0;
   padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
@@ -20,10 +19,8 @@
   background-color: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(32rpx);
   -webkit-backdrop-filter: blur(32rpx);
-  /* 大圆角「托底」造型 */
   border-radius: 120rpx 120rpx 0 0;
-  box-shadow: 0 -12rpx 48rpx rgba(0, 0, 0, 0.07),
-    0 -4rpx 16rpx rgba(43, 102, 196, 0.05);
+  box-shadow: 0 -12rpx 48rpx rgba(0, 0, 0, 0.07), 0 -4rpx 16rpx rgba(43, 102, 196, 0.05);
   border-top: 1rpx solid rgba(255, 255, 255, 0.9);
 }
 

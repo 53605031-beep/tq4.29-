@@ -1,0 +1,158 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部导航栏 -->
+  <view class="top-nav">
+    <view class="nav-left" bindtap="onBack">
+      <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </view>
+    <text class="nav-title">球局详情</text>
+    <view class="nav-spacer"></view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+      
+      <!-- 选择球房 -->
+      <view class="section">
+        <view class="section-label">选择球房</view>
+        <view class="venue-card" bindtap="onSwitchVenue">
+          <view class="venue-left">
+            <view class="venue-icon-wrap">
+              <image class="venue-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            </view>
+            <view class="venue-info">
+              <text class="venue-name">{{venue.name}}</text>
+              <text class="venue-address">{{venue.address}}</text>
+            </view>
+          </view>
+          <view class="venue-switch-btn">
+            <text class="switch-text">切换</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 开始时间 -->
+      <view class="section">
+        <view class="section-label">开始时间</view>
+        <picker mode="selector" range="{{timeOptions}}" bindchange="onTimeChange">
+          <view class="time-picker">
+            <text class="time-picker-text">{{selectedTimeText}}</text>
+            <image class="time-picker-icon" src="/images/icons/icon-expand-more.svg" mode="aspectFit" />
+          </view>
+        </picker>
+      </view>
+
+      <!-- 选择玩法 -->
+      <view class="section">
+        <view class="section-label">选择玩法</view>
+        <view class="game-type-grid">
+          <view 
+            class="game-type-card {{currentGameType === 1 ? 'game-type-active' : ''}}"
+            bindtap="onSelectGameType"
+            data-type="1"
+          >
+            <view class="game-type-check" wx:if="{{currentGameType === 1}}">
+              <image class="check-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+            </view>
+            <view class="game-type-icon-wrap {{currentGameType === 1 ? 'game-type-icon-active' : ''}}">
+              <image class="game-type-icon" src="/images/icons/icon-sports-handball.svg" mode="aspectFit" />
+            </view>
+            <text class="game-type-name {{currentGameType === 1 ? 'game-type-name-active' : ''}}">中式八球</text>
+          </view>
+          <view 
+            class="game-type-card {{currentGameType === 2 ? 'game-type-active' : ''}}"
+            bindtap="onSelectGameType"
+            data-type="2"
+          >
+            <view class="game-type-icon-wrap game-type-icon-muted">
+              <text class="game-type-icon-text">9+</text>
+            </view>
+            <text class="game-type-name">美式九球</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 设为局数 -->
+      <view class="section">
+        <view class="section-label">设为局数</view>
+        <view class="format-grid">
+          <view 
+            class="format-card {{currentFormat === 5 ? 'format-active' : ''}}"
+            bindtap="onSelectFormat"
+            data-format="5"
+          >
+            <text class="format-num {{currentFormat === 5 ? 'format-num-active' : ''}}">5</text>
+            <text class="format-label {{currentFormat === 5 ? 'format-label-active' : ''}}">抢5局</text>
+          </view>
+          <view 
+            class="format-card {{currentFormat === 7 ? 'format-active' : ''}}"
+            bindtap="onSelectFormat"
+            data-format="7"
+          >
+            <text class="format-num {{currentFormat === 7 ? 'format-num-active' : ''}}">7</text>
+            <text class="format-label {{currentFormat === 7 ? 'format-label-active' : ''}}">抢7局</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 付费方式 -->
+      <view class="section">
+        <view class="section-label">付费方式</view>
+        <view class="pay-type-grid">
+          <view 
+            class="pay-type-card {{currentPayType === 1 ? 'pay-type-active' : ''}}"
+            bindtap="onSelectPayType"
+            data-type="1"
+          >
+            <view class="pay-type-check" wx:if="{{currentPayType === 1}}">
+              <image class="check-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+            </view>
+            <view class="pay-type-icon-wrap {{currentPayType === 1 ? 'pay-type-icon-active' : ''}}">
+              <text class="pay-type-icon-text">输</text>
+            </view>
+            <view class="pay-type-text-wrap">
+              <text class="pay-type-name {{currentPayType === 1 ? 'pay-type-name-active' : ''}}">负方付费</text>
+              <text class="pay-type-desc">输的一方承担台费</text>
+            </view>
+          </view>
+          <view 
+            class="pay-type-card {{currentPayType === 2 ? 'pay-type-active' : ''}}"
+            bindtap="onSelectPayType"
+            data-type="2"
+          >
+            <view class="pay-type-check" wx:if="{{currentPayType === 2}}">
+              <image class="check-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+            </view>
+            <view class="pay-type-icon-wrap {{currentPayType === 2 ? 'pay-type-icon-active' : ''}}">
+              <text class="pay-type-icon-text">AA</text>
+            </view>
+            <view class="pay-type-text-wrap">
+              <text class="pay-type-name {{currentPayType === 2 ? 'pay-type-name-active' : ''}}">AA制</text>
+              <text class="pay-type-desc">双方平摊台费</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 积分赛说明 -->
+      <view class="points-note">
+        <image class="note-icon" src="/images/icons/icon-info-tertiary.svg" mode="aspectFit" />
+        <text class="note-text">
+          本场为<text class="note-highlight">【积分赛】</text>，胜方得420积分，败方扣500积分。
+        </text>
+      </view>
+
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- 底部发布按钮 -->
+  <view class="action-bar">
+    <text class="action-hint">{{actionHintText}}</text>
+    <view class="action-btn {{canSubmit ? 'action-btn-active' : 'action-btn-disabled'}}" bindtap="onPublish">
+      <text class="action-btn-text">立即发布球局</text>
+      <image class="action-btn-icon" src="/images/icons/icon-send.svg" mode="aspectFit" />
+    </view>
+  </view>
+</view>

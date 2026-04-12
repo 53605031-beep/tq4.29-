@@ -1,8 +1,9 @@
 .page {
-  min-height: 100vh;
+  height: 100vh;
   background-color: #f5f6f7;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .status-bar-block {
@@ -92,7 +93,7 @@
 
 .main-scroll {
   flex: 1;
-  height: 0;
+  min-height: 0;
   width: 100%;
 }
 
@@ -855,8 +856,7 @@
 }
 
 .scroll-footer-spacer {
-  height: 280rpx;
-  padding-bottom: env(safe-area-inset-bottom);
+  height: 180rpx;
 }
 
 .bottom-nav {

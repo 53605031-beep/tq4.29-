@@ -51,6 +51,11 @@ Page({
   onMenuTap(e) {
     const { id } = e.currentTarget.dataset;
     if (id === "admin") {
+      const userInfo = wx.getStorageSync("userInfo");
+      if (!userInfo || userInfo.role !== "admin") {
+        wx.showToast({ title: "无权限访问，请联系管理员", icon: "none" });
+        return;
+      }
       wx.navigateTo({ url: "/pages/admin-dashboard/admin-dashboard" });
       return;
     }
@@ -58,6 +63,33 @@ Page({
       wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
       return;
     }
-    wx.showToast({ title: id, icon: "none" });
+    if (id === "history") {
+      wx.navigateTo({ url: "/pages/match-record/match-record" });
+      return;
+    }
+    if (id === "rank") {
+      wx.showToast({ title: "排行榜", icon: "none" });
+      return;
+    }
+    if (id === "train") {
+      wx.showToast({ title: "技术训练", icon: "none" });
+      return;
+    }
+  },
+
+  // 长按头像激活管理员身份（调试用）
+  onAvatarLongPress() {
+    wx.showModal({
+      title: "开发者选项",
+      content: "确定激活管理员身份吗？",
+      success: (res) => {
+        if (res.confirm) {
+          const userInfo = wx.getStorageSync("userInfo") || {};
+          userInfo.role = "admin";
+          wx.setStorageSync("userInfo", userInfo);
+          wx.showToast({ title: "已激活管理员身份", icon: "success" });
+        }
+      }
+    });
   }
 });

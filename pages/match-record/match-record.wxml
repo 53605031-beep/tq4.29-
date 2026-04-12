@@ -1,0 +1,96 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部导航栏 -->
+  <view class="top-nav">
+    <view class="nav-left" bindtap="onBack">
+      <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+      <text class="nav-title">对战记录</text>
+    </view>
+    <view class="nav-right" bindtap="onFilter">
+      <image class="nav-icon" src="/images/icons/icon-filter-list.svg" mode="aspectFit" />
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+      
+      <!-- 赛季表现回顾卡片 -->
+      <view class="stats-card">
+        <view class="stats-glow stats-glow-1"></view>
+        <view class="stats-glow stats-glow-2"></view>
+        <view class="stats-content">
+          <text class="stats-label">Season Summary</text>
+          <text class="stats-heading">赛季表现回顾</text>
+          <view class="stats-grid">
+            <view class="stat-item">
+              <text class="stat-label">总对战</text>
+              <text class="stat-value">{{stats.totalMatches}}</text>
+            </view>
+            <view class="stat-item">
+              <text class="stat-label">胜率</text>
+              <text class="stat-value">{{stats.winRate}}%</text>
+            </view>
+            <view class="stat-item stat-item-green">
+              <text class="stat-label">胜场</text>
+              <text class="stat-value stat-value-green">{{stats.wins}}</text>
+            </view>
+            <view class="stat-item stat-item-red">
+              <text class="stat-label">负场</text>
+              <text class="stat-value stat-value-red">{{stats.losses}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 最近比赛列表 -->
+      <view class="section-title-row">
+        <text class="section-title">最近比赛</text>
+        <text class="section-sub">Historical Logs</text>
+      </view>
+
+      <view class="match-list">
+        <block wx:for="{{matchList}}" wx:key="id">
+          <view class="match-card" bindtap="onMatchDetail" data-id="{{item.id}}">
+            <view class="match-header">
+              <view class="player-info">
+                <view class="avatar-ring">
+                  <image class="avatar-img" src="{{item.opponentAvatar}}" mode="aspectFill" />
+                </view>
+                <view class="player-text">
+                  <text class="player-name">{{item.opponentName}}</text>
+                  <view class="venue-row">
+                    <image class="location-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+                    <text class="venue-name">{{item.venueName}}</text>
+                  </view>
+                </view>
+              </view>
+              <view class="result-info">
+                <text class="result-tag {{item.result === 'win' ? 'result-win' : 'result-lose'}}">
+                  {{item.result === 'win' ? '胜' : '负'}}
+                </text>
+                <text class="points-change {{item.result === 'win' ? 'points-win' : 'points-lose'}}">
+                  {{item.result === 'win' ? '+' : '-'}}{{item.points}}
+                </text>
+              </view>
+            </view>
+            <view class="match-footer">
+              <text class="match-time">{{item.matchTime}}</text>
+              <view class="detail-link">
+                <text class="detail-text">对局详情</text>
+                <image class="chevron-icon" src="/images/icons/icon-chevron-right.svg" mode="aspectFit" />
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 加载完毕提示 -->
+      <view class="load-end">
+        <text class="load-end-text">已加载全部记录</text>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+  </scroll-view>
+</view>

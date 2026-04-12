@@ -1,0 +1,76 @@
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="nav-bar">
+    <view class="nav-left" bindtap="onBack">
+      <text class="nav-icon">‹</text>
+    </view>
+    <text class="nav-title">等待加入</text>
+    <view class="nav-right"></view>
+  </view>
+
+  <view class="main-content">
+    <!-- 场馆信息卡片 -->
+    <view class="info-card">
+      <view class="info-left">
+        <view class="info-tag">
+          <text class="location-icon">📍</text>
+          <text class="info-tag-text">当前场馆</text>
+        </view>
+        <text class="venue-name">{{venue}}</text>
+      </view>
+      <view class="status-badge">
+        <text class="status-dot"></text>
+        <text class="status-text">等待加入</text>
+      </view>
+    </view>
+
+    <!-- 等待动画区域 -->
+    <view class="waiting-section">
+      <view class="player-cards">
+        <!-- 玩家A -->
+        <view class="player-card player-main">
+          <view class="avatar-ring">
+            <image class="avatar" src="{{playerA.avatar}}" mode="aspectFill"/>
+          </view>
+          <text class="player-name">{{playerA.name}}</text>
+          <view class="player-tag">发起方</view>
+        </view>
+
+        <!-- 虚位以待 -->
+        <view class="empty-slot">
+          <view class="empty-circle">
+            <text class="empty-icon">?</text>
+          </view>
+          <text class="empty-text">等待对方加入</text>
+        </view>
+      </view>
+
+      <!-- 倒计时 -->
+      <view class="countdown-wrap">
+        <text class="countdown-label">等待倒计时</text>
+        <text class="countdown-time">{{countdown}}</text>
+      </view>
+    </view>
+
+    <!-- 提示信息 -->
+    <view class="tips-card">
+      <text class="tips-title">约局须知</text>
+      <view class="tips-list">
+        <text class="tips-item">• 请确保对方在同一场馆</text>
+        <text class="tips-item">• 等待超时后将自动取消</text>
+        <text class="tips-item">• 取消约局不会扣除积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部取消按钮 -->
+  <view class="bottom-bar">
+    <view class="cancel-btn" bindtap="onCancelMatch">
+      <text class="cancel-text">取消约局</text>
+    </view>
+  </view>
+
+  <!-- 底部导航 -->
+  <import src="/custom-tab-bar/index.wxml" />
+  <template is="tab-bar" data="{{tabBar}}" />
+</view>

@@ -251,21 +251,4 @@
       <view class="scroll-footer-spacer"></view>
     </view>
   </scroll-view>
-
-  <view class="bottom-nav">
-    <view class="bottom-nav-inner">
-      <view class="nav-item nav-item-home" bindtap="onNavHome">
-        <image class="nav-home-icon" src="/images/icons/icon-home-filled.svg" mode="aspectFit" />
-      </view>
-      <view class="nav-item nav-item-plain" bindtap="onNavAudit">
-        <image class="nav-plain-icon" src="/images/icons/icon-fact-check-muted.svg" mode="aspectFit" />
-      </view>
-      <view class="nav-item nav-item-plain" bindtap="onNavVenue">
-        <image class="nav-plain-icon" src="/images/icons/icon-stadium-muted.svg" mode="aspectFit" />
-      </view>
-      <view class="nav-item nav-item-plain" bindtap="onNavProfile">
-        <image class="nav-plain-icon" src="/images/icons/icon-person.svg" mode="aspectFit" />
-      </view>
-    </view>
-  </view>
 </view>

@@ -35,10 +35,10 @@
           hover-class="quick-card-press"
         >
           <view class="quick-primary-top">
-            <text class="quick-primary-title">我正在进行的\n积分赛</text>
+            <text class="quick-primary-title">{{hasOngoingMatch ? '我正在进行的\n积分赛' : '暂无进行中的\n积分赛'}}</text>
           </view>
           <view class="quick-primary-bottom">
-            <text class="quick-primary-sub">点击可\n进入结算</text>
+            <text class="quick-primary-sub">{{hasOngoingMatch ? '点击可\n进入结算' : '去发布或\n加入一个'}}</text>
             <image
               class="quick-arrow"
               src="/images/icons/icon-arrow-forward.svg"

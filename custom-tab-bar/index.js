@@ -9,15 +9,33 @@ Component({
     selected: 0
   },
 
+  lifetimes: {
+    attached() {
+      this._updateSelected();
+    }
+  },
+
+  pageLifetimes: {
+    show() {
+      this._updateSelected();
+    }
+  },
+
   methods: {
+    _updateSelected() {
+      const pages = getCurrentPages();
+      const currentPage = pages[pages.length - 1];
+      if (!currentPage) return;
+      const route = currentPage.route;
+      const tabIndex = TAB_LIST.findIndex(
+        (tab) => tab.pagePath === `/${route}`
+      );
+      this.setData({ selected: tabIndex !== -1 ? tabIndex : 0 });
+    },
+
     onSwitch(e) {
       const index = Number(e.currentTarget.dataset.index);
-      console.log("[TabBar] onSwitch index=", index);
-      if (index === this.data.selected) {
-        console.log("[TabBar] same tab, skip");
-        return;
-      }
-      console.log("[TabBar] calling switchTab:", TAB_LIST[index].pagePath);
+      if (index === this.data.selected) return;
       wx.switchTab({
         url: TAB_LIST[index].pagePath,
         fail: function (err) {

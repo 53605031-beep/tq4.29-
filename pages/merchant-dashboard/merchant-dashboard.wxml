@@ -1,0 +1,137 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部导航栏 -->
+  <view class="top-bar">
+    <view class="top-bar-left">
+      <view class="icon-btn" bindtap="onBack">
+        <image class="icon-img" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+      </view>
+      <view class="top-title-wrap">
+        <text class="top-title">{{hallName}}</text>
+        <view class="top-meta">
+          <image class="top-meta-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+          <text class="top-meta-text">{{hallAddress}}</text>
+        </view>
+        <view class="top-meta">
+          <image class="top-meta-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+          <text class="top-meta-text">{{hallHours}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="top-bar-right">
+      <view class="icon-btn icon-btn-bell" bindtap="onNotifyTap">
+        <image class="icon-img" src="/images/icons/icon-bell.svg" mode="aspectFit" />
+      </view>
+      <view class="avatar-ring">
+        <image class="avatar-img" src="{{userAvatar}}" mode="aspectFill" />
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+
+      <!-- 统计卡片区 -->
+      <view class="stats-grid">
+        <view class="stat-card stat-card-white">
+          <view class="stat-body">
+            <text class="stat-label">INVENTORY VALUE</text>
+            <text class="stat-value">¥{{inventoryValue}}</text>
+            <view class="stat-tags">
+              <text class="tag tag-tertiary">运营中</text>
+              <text class="tag tag-secondary">库存充足</text>
+            </view>
+          </view>
+          <image class="stat-watermark" src="/images/icons/icon-analytics.svg" mode="aspectFit" />
+        </view>
+
+        <view class="stat-card stat-card-gradient">
+          <image class="stat-star-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+          <view class="stat-body-light">
+            <text class="stat-hint-light">当前上架商品</text>
+            <text class="stat-count-light">{{productCount}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 商品管理标题区 -->
+      <view class="section-head">
+        <view class="section-head-left">
+          <text class="section-title">商品管理</text>
+          <text class="pill pill-tag">Stock</text>
+        </view>
+        <view class="search-wrap">
+          <image class="search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input class="search-input" type="text" placeholder="搜索商品名称..." bindinput="onSearchInput" />
+        </view>
+      </view>
+
+      <!-- 商品网格 -->
+      <view class="product-grid">
+        <block wx:for="{{products}}" wx:key="id">
+          <view class="product-card {{item.isOut ? 'product-card-out' : ''}}">
+            <view class="product-img-wrap">
+              <image class="product-img" src="{{item.img}}" mode="aspectFill" />
+              <view class="product-badge {{item.isOut ? 'badge-error' : 'badge-normal'}}">
+                <text class="badge-text">{{item.category}}</text>
+              </view>
+            </view>
+            <view class="product-body">
+              <text class="product-name">{{item.name}}</text>
+              <view class="product-price-row">
+                <text class="product-price">{{item.price}}</text>
+                <text class="product-price-unit">Points</text>
+              </view>
+              <view class="product-stock-row">
+                <view class="product-stock">
+                  <text class="stock-label {{item.isOut ? 'stock-label-error' : ''}}">当前库存</text>
+                  <text class="stock-value {{item.isOut ? 'stock-value-error' : ''}}">{{item.stock}} {{item.stockText}}</text>
+                </view>
+                <view class="toggle-wrap">
+                  <switch class="product-switch" checked="{{item.inStock}}" bindchange="onToggleProduct" data-id="{{item.id}}" />
+                  <text class="toggle-text {{item.inStock ? 'toggle-on' : ''}}">{{item.inStock ? '上架' : '下架'}}</text>
+                </view>
+              </view>
+              <view class="edit-btn" bindtap="onEditProduct" data-id="{{item.id}}">
+                <image class="edit-icon" src="/images/icons/icon-tune.svg" mode="aspectFit" />
+                <text class="edit-btn-text">编辑详情</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 右下角新增按钮 -->
+  <view class="fab" bindtap="onAddProduct">
+    <image class="fab-icon" src="/images/icons/icon-post-add.svg" mode="aspectFit" />
+    <text class="fab-text">新增商品</text>
+  </view>
+
+  <!-- 底部导航（商家后台独立导航） -->
+  <view class="bottom-nav">
+    <view class="bottom-nav-inner">
+      <view class="nav-item nav-item-plain" bindtap="onNavHome">
+        <image class="nav-icon" src="/images/icons/icon-home-outline-muted.svg" mode="aspectFit" />
+        <text class="nav-label">首页</text>
+      </view>
+      <view class="nav-item nav-item-plain" bindtap="onNavAudit">
+        <image class="nav-icon" src="/images/icons/icon-fact-check-muted.svg" mode="aspectFit" />
+        <text class="nav-label">审核</text>
+      </view>
+      <view class="nav-item nav-item-center" bindtap="onNavManage">
+        <view class="center-circle">
+          <image class="center-icon" src="/images/icons/icon-store.svg" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="nav-item nav-item-plain" bindtap="onNavProfile">
+        <image class="nav-icon" src="/images/icons/icon-person.svg" mode="aspectFit" />
+        <text class="nav-label">我的</text>
+      </view>
+    </view>
+  </view>
+</view>

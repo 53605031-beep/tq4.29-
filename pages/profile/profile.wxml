@@ -23,7 +23,7 @@
     <view class="main-inner">
       <view class="profile-card">
         <view class="profile-left">
-          <view class="avatar-wrap">
+          <view class="avatar-wrap" bindlongpress="onAvatarLongPress">
             <image
               class="avatar-img"
               src="/images/profile-avatar-placeholder.svg"

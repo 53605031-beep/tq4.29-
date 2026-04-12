@@ -1,0 +1,476 @@
+/* 发布球局页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f6f7;
+  padding-bottom: 180rpx;
+}
+
+/* 顶部导航栏 */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 36rpx;
+  background-color: #f5f6f7;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  width: 80rpx;
+}
+
+.nav-icon {
+  width: 48rpx;
+  height: 48rpx;
+  padding: 16rpx;
+  border-radius: 50%;
+  background-color: rgba(43, 108, 176, 0.08);
+  color: #2B6CB0;
+}
+
+.nav-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2c2f30;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.nav-spacer {
+  width: 80rpx;
+}
+
+/* 主内容区域 */
+.main-scroll {
+  height: calc(100vh - 96rpx);
+}
+
+.main-inner {
+  max-width: 750rpx;
+  margin: 0 auto;
+  padding: 48rpx 48rpx 0;
+}
+
+/* 区域样式 */
+.section {
+  margin-bottom: 64rpx;
+}
+
+.section-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #595c5d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 24rpx;
+  opacity: 0.8;
+}
+
+/* 球房卡片 */
+.venue-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(19, 93, 160, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.venue-card:active {
+  transform: scale(0.98);
+}
+
+.venue-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.venue-icon-wrap {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background-color: rgba(117, 174, 247, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.venue-icon {
+  width: 56rpx;
+  height: 56rpx;
+  color: #135da0;
+}
+
+.venue-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.venue-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.venue-address {
+  font-size: 22rpx;
+  color: #595c5d;
+}
+
+.venue-switch-btn {
+  background-color: #e6e8ea;
+  padding: 16rpx 32rpx;
+  border-radius: 9999px;
+}
+
+.switch-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #135da0;
+}
+
+/* 时间选择下拉框 */
+.time-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  padding: 32rpx 40rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(19, 93, 160, 0.08);
+}
+
+.time-picker-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+}
+
+.time-picker-icon {
+  width: 40rpx;
+  height: 40rpx;
+  color: #757778;
+  transform: rotate(180deg);
+}
+
+/* 玩法选择 */
+.game-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32rpx;
+}
+
+.game-type-card {
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+  border: 4rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.game-type-card:active {
+  transform: scale(0.98);
+}
+
+.game-type-active {
+  border-color: #135da0;
+}
+
+.game-type-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 48rpx;
+  height: 48rpx;
+  background-color: #135da0;
+  border-bottom-left-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-icon {
+  width: 24rpx;
+  height: 24rpx;
+  color: #ffffff;
+}
+
+.game-type-icon-wrap {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  background-color: #e6e8ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-type-icon-active {
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+}
+
+.game-type-icon {
+  width: 64rpx;
+  height: 64rpx;
+  color: #595c5d;
+}
+
+.game-type-icon-muted {
+  opacity: 0.6;
+}
+
+.game-type-icon-text {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #595c5d;
+}
+
+.game-type-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.game-type-name-active {
+  color: #135da0;
+}
+
+/* 局数选择 */
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32rpx;
+}
+
+.format-card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 64rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(19, 93, 160, 0.08);
+  transition: all 0.2s ease;
+  border: 4rpx solid transparent;
+}
+
+.format-card:active {
+  transform: scale(0.98);
+}
+
+.format-active {
+  background: linear-gradient(135deg, #ffffff 0%, rgba(117, 174, 247, 0.1) 100%);
+  border-color: #135da0;
+}
+
+.format-num {
+  font-size: 72rpx;
+  font-weight: 800;
+  color: #2c2f30;
+  letter-spacing: -0.05em;
+}
+
+.format-num-active {
+  color: #135da0;
+}
+
+.format-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #595c5d;
+}
+
+.format-label-active {
+  color: #005191;
+}
+
+/* 付费方式 */
+.pay-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24rpx;
+}
+
+.pay-type-card {
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  border: 4rpx solid transparent;
+  transition: all 0.2s ease;
+}
+
+.pay-type-card:active {
+  transform: scale(0.98);
+}
+
+.pay-type-active {
+  border-color: #135da0;
+}
+
+.pay-type-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: #135da0;
+  border-bottom-left-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-type-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #e6e8ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pay-type-icon-active {
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+}
+
+.pay-type-icon-text {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #595c5d;
+}
+
+.pay-type-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.pay-type-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.pay-type-name-active {
+  color: #135da0;
+}
+
+.pay-type-desc {
+  font-size: 20rpx;
+  color: #757778;
+}
+
+/* 积分赛说明 */
+.points-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 24rpx;
+  background-color: rgba(176, 254, 176, 0.3);
+  border-radius: 20rpx;
+  padding: 32rpx;
+}
+
+.note-icon {
+  width: 48rpx;
+  height: 48rpx;
+  color: #1e692c;
+  flex-shrink: 0;
+}
+
+.note-text {
+  font-size: 22rpx;
+  color: #186428;
+  line-height: 1.6;
+}
+
+.note-highlight {
+  font-weight: 800;
+  margin: 0 8rpx;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 48rpx 48rpx 80rpx;
+  background-color: rgba(245, 246, 247, 0.8);
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+}
+
+.action-hint {
+  display: block;
+  font-size: 20rpx;
+  text-align: center;
+  color: rgba(89, 92, 93, 0.4);
+  margin-bottom: 24rpx;
+  font-weight: 500;
+}
+
+.action-btn {
+  width: 100%;
+  background-color: #e0e3e4;
+  border-radius: 9999px;
+  padding: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.action-btn-active {
+  background-color: #135da0;
+  box-shadow: 0 8rpx 32rpx rgba(19, 93, 160, 0.2);
+}
+
+.action-btn-disabled {
+  opacity: 0.4;
+}
+
+.action-btn-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #595c5d;
+}
+
+.action-btn-active .action-btn-text {
+  color: #ffffff;
+}
+
+.action-btn-icon {
+  width: 36rpx;
+  height: 36rpx;
+  color: #595c5d;
+}
+
+.action-btn-active .action-btn-icon {
+  color: #ffffff;
+}
+
+.scroll-bottom-spacer {
+  height: 200rpx;
+}

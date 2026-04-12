@@ -34,6 +34,21 @@ Page({
   onLoad() {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+
+    // 检查商家入驻状态
+    const merchantInfo = wx.getStorageSync("merchantInfo");
+    if (merchantInfo && merchantInfo.hallName) {
+      if (merchantInfo.approved) {
+        // 已审核通过 → 直接跳转商家后台
+        wx.redirectTo({
+          url: "/pages/merchant-dashboard/merchant-dashboard"
+        });
+        return;
+      } else {
+        // 已提交待审核 → 显示提示
+        wx.showToast({ title: "您的申请正在审核中，请耐心等待", icon: "none", duration: 3000 });
+      }
+    }
   },
 
   onMenuTap() {
@@ -47,8 +62,40 @@ Page({
   onInput(e) {
     const { field } = e.currentTarget.dataset;
     const { value } = e.detail;
-    this.setData({
-      [`form.${field}`]: value
+
+    // 正在打字：存到临时变量，不触发 setData，避免和键盘渲染打架
+    this._inputDraft = this._inputDraft || {};
+    this._inputDraft[field] = value;
+
+    // 防抖：打字期间不立即同步，300ms 后统一存 data（相当于自然停顿时自动保存）
+    if (this._inputTimer) clearTimeout(this._inputTimer);
+    this._inputTimer = setTimeout(() => {
+      if (this._inputDraft) {
+        const draft = this._inputDraft;
+        this._inputDraft = null;
+        Object.keys(draft).forEach(key => {
+          if (this.data.form[key] !== draft[key]) {
+            this.setData({ [`form.${key}`]: draft[key] });
+          }
+        });
+      }
+    }, 300);
+  },
+
+  onChooseLocation() {
+    wx.chooseLocation({
+      success: (res) => {
+        if (!res || !res.name) return;
+        this.setData({
+          "form.address": res.address || "",
+          "form.hallName": this.data.form.hallName || res.name
+        });
+      },
+      fail: (err) => {
+        if (err.errMsg && err.errMsg.indexOf("cancel") === -1) {
+          wx.showToast({ title: "定位失败，请检查权限", icon: "none" });
+        }
+      }
     });
   },
 
@@ -92,6 +139,18 @@ Page({
   },
 
   onSubmit() {
+    // 提交前立即把打字草稿刷入 data，避免刚打完字还没触发防抖就提交
+    if (this._inputTimer) {
+      clearTimeout(this._inputTimer);
+      if (this._inputDraft) {
+        Object.keys(this._inputDraft).forEach(key => {
+          if (this.data.form[key] !== this._inputDraft[key]) {
+            this.setData({ [`form.${key}`]: this._inputDraft[key] });
+          }
+        });
+        this._inputDraft = null;
+      }
+    }
     const { hallName, address, contactName, phone } = this.data.form;
     if (!hallName.trim()) {
       wx.showToast({ title: "请填写球房名称", icon: "none" });
@@ -109,7 +168,23 @@ Page({
       wx.showToast({ title: "请填写联系电话", icon: "none" });
       return;
     }
-    wx.showToast({ title: "提交成功", icon: "success" });
+
+    // 存入本地存储，商家后台直接读取
+    wx.setStorageSync("merchantInfo", {
+      hallName: hallName.trim(),
+      address: address.trim(),
+      contactName: contactName.trim(),
+      phone: phone.trim(),
+      hours: "10:00 - 02:00",
+      approved: false,  // 待审核状态
+      approvedAt: Date.now()
+    });
+
+    wx.showToast({ title: "提交成功，请等待管理员审核", icon: "none" });
+
+    setTimeout(() => {
+      wx.navigateBack();
+    }, 1500);
   },
 
   onNavHome() {

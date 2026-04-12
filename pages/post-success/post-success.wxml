@@ -1,0 +1,81 @@
+<view class="page">
+  <!-- 装饰性背景 -->
+  <view class="bg-deco-top"></view>
+  <view class="bg-deco-bottom"></view>
+
+  <!-- 主内容区 -->
+  <view class="main-content">
+    
+    <!-- 插画区域 -->
+    <view class="illustration-wrap">
+      <view class="illustration-circle"></view>
+      <view class="illustration-inner">
+        <image 
+          class="illustration-img" 
+          src="/images/post-success-billiard.svg" 
+          mode="aspectFit"
+        />
+        <!-- 成功标记 -->
+        <view class="success-badge">
+          <image 
+            class="check-circle-icon" 
+            src="/images/icons/icon-check-circle-tertiary.svg" 
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 文字内容 -->
+    <view class="text-content">
+      <text class="title">发布成功</text>
+      <text class="subtitle">您的对局已经准备就绪，附近的球友很快就会看到。</text>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-list">
+      <view class="action-btn-primary" bindtap="onViewDetail">
+        <text class="btn-text-primary">查看详情</text>
+        <text class="btn-arrow">></text>
+      </view>
+      <view class="action-btn-secondary" bindtap="onGoHome">
+        <text class="btn-text-secondary">返回首页</text>
+        <text class="btn-arrow-back">‹</text>
+      </view>
+    </view>
+
+    <!-- 状态卡片 -->
+    <view class="status-card">
+      <view class="status-icon-wrap">
+        <image 
+          class="status-icon" 
+          src="/images/icons/icon-local-fire-department.svg" 
+          mode="aspectFit"
+        />
+      </view>
+      <view class="status-info">
+        <text class="status-label">当前状态</text>
+        <text class="status-text">正在匹配最优球友...</text>
+      </view>
+      <view class="avatar-group">
+        <view class="avatar avatar-1">
+          <image 
+            class="avatar-img" 
+            src="/images/avatar-placeholder-1.svg" 
+            mode="aspectFill"
+          />
+        </view>
+        <view class="avatar avatar-2">
+          <image 
+            class="avatar-img" 
+            src="/images/avatar-placeholder-2.svg" 
+            mode="aspectFill"
+          />
+        </view>
+        <view class="avatar avatar-more">
+          <text class="avatar-more-text">+8</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

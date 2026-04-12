@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "match-card": "/components/match-card/match-card"
+  },
+  "navigationBarTitleText": "对战记录"
+}
