@@ -1,6 +1,125 @@
 /* 公共变量与工具类，供各页 @import */
 
+/* ========== CSS 变量 ========== */
+page {
+  /* 主色调 */
+  --primary: #135da0;
+  --primary-container: #75aef7;
+  --primary-fixed: #75aef7;
+  --primary-dim: #005191;
+  --primary-fixed-dim: #67a1e8;
+
+  /* 次要色 */
+  --secondary: #964300;
+  --secondary-container: #ffc5a6;
+  --secondary-fixed: #ffc5a6;
+  --secondary-dim: #843a00;
+  --secondary-fixed-dim: #ffb287;
+
+  /* 第三色（绿色） */
+  --tertiary: #1e692c;
+  --tertiary-container: #b0feb0;
+  --tertiary-fixed: #b0feb0;
+  --tertiary-dim: #0d5c22;
+  --tertiary-fixed-dim: #a2efa3;
+
+  /* 表面色 */
+  --surface: #f5f6f7;
+  --surface-bright: #f5f6f7;
+  --surface-container: #e6e8ea;
+  --surface-container-high: #e0e3e4;
+  --surface-container-highest: #dadddf;
+  --surface-container-low: #eff1f2;
+  --surface-container-lowest: #ffffff;
+  --surface-variant: #dadddf;
+
+  /* 文字色 */
+  --on-surface: #2c2f30;
+  --on-surface-variant: #595c5d;
+  --on-primary: #eef3ff;
+  --on-primary-container: #002d55;
+  --on-secondary: #fff0e9;
+  --on-secondary-container: #773400;
+  --on-tertiary: #d0ffcc;
+  --on-tertiary-container: #186428;
+
+  /* 背景色 */
+  --background: #f5f6f7;
+
+  /* 圆角 */
+  --radius-sm: 16rpx;
+  --radius-md: 32rpx;
+  --radius-lg: 64rpx;
+  --radius-xl: 96rpx;
+  --radius-full: 9999px;
+
+  /* 安全区 */
+  --safe-area-bottom: env(safe-area-inset-bottom);
+}
+
+/* ========== 图标字体 ========== */
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 32rpx;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========== 通用样式 ========== */
+page {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========== 安全区 ========== */
 .safe-area-bottom {
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* ========== 渐变文字 ========== */
+.text-gradient {
+  background-image: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* ========== 主色渐变 ========== */
+.primary-gradient {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+}
+
+/* ========== 按钮样式 ========== */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+  color: var(--on-primary);
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 24rpx 48rpx;
+  font-weight: 700;
+  font-size: 28rpx;
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+/* ========== 圆角 ========== */
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-full { border-radius: var(--radius-full); }
+
+/* ========== 背景 ========== */
+.bg-white { background-color: #ffffff; }
+.bg-primary-10 { background-color: rgba(19, 93, 160, 0.1); }
+.bg-surface-container-low { background-color: var(--surface-container-low); }

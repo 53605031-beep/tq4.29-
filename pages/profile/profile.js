@@ -1,25 +1,25 @@
-const { getNavLayout } = require("../../utils/system.js");
-
 Page({
   data: {
-    statusBarHeight: 20,
-    userName: "球友",
-    userLevel: "LV.24",
-    pointsDisplay: "1,250",
-    progressPercent: 85,
-    progressLabel: "850 / 1000",
-    menuRows: [
-      { id: "rank", title: "排行榜", icon: "/images/icons/icon-leaderboard.svg" },
-      { id: "history", title: "对战记录", icon: "/images/icons/icon-history.svg" },
-      { id: "train", title: "技术训练", icon: "/images/icons/icon-analytics.svg" },
-      { id: "merchant", title: "商家入驻", icon: "/images/icons/icon-store.svg" },
-      { id: "admin", title: "管理员后台", icon: "/images/icons/icon-admin-panel.svg" }
-    ]
+    userInfo: {
+      avatarUrl: '/images/default-avatar.png',
+      nickname: '球友',
+      levelText: 'LV.24',
+      credits: 100,
+      pointsStr: '1,250',
+      title: '黄金球员'
+    },
+    taskProgress: {
+      current: 850,
+      total: 1000
+    },
+    taskProgressPercent: 85
   },
 
   onLoad() {
-    const nav = getNavLayout();
-    this.setData({ statusBarHeight: nav.statusBarHeight });
+    const { current, total } = this.data.taskProgress;
+    this.setData({
+      taskProgressPercent: Math.min(100, Math.round((current / total) * 100))
+    });
   },
 
   onShow() {
@@ -28,68 +28,64 @@ Page({
     }
   },
 
-  onBack() {
-    wx.navigateBack({
-      fail: () => {
-        wx.switchTab({ url: "/pages/home/home" });
-      }
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/home/home' });
+    }
+  },
+
+  goToRanking() {
+    wx.navigateTo({
+      url: '/pages/ranking/ranking'
     });
   },
 
-  onSettings() {
-    wx.showToast({ title: "设置", icon: "none" });
+  goToMatchHistory() {
+    const userInfo = wx.getStorageSync('userInfo');
+    if (!userInfo || userInfo.role !== 'admin') {
+      wx.showToast({ title: '对战记录功能开发中', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/match-record/match-record'
+    });
   },
 
-  onGoSign() {
-    wx.showToast({ title: "去签到", icon: "none" });
+  goToTraining() {
+    wx.showToast({ title: '技术训练功能开发中', icon: 'none' });
   },
 
-  onCheckIn() {
-    wx.showToast({ title: "立即签到", icon: "none" });
+  goToMerchantApply() {
+    wx.navigateTo({
+      url: '/pages/merchant-entry/merchant-entry'
+    });
   },
 
-  onMenuTap(e) {
-    const { id } = e.currentTarget.dataset;
-    if (id === "admin") {
-      const userInfo = wx.getStorageSync("userInfo");
-      if (!userInfo || userInfo.role !== "admin") {
-        wx.showToast({ title: "无权限访问，请联系管理员", icon: "none" });
-        return;
-      }
-      wx.navigateTo({ url: "/pages/admin-dashboard/admin-dashboard" });
+  goToAdmin() {
+    const userInfo = wx.getStorageSync('userInfo');
+    if (!userInfo || userInfo.role !== 'admin') {
+      wx.showToast({ title: '无权限访问，请联系管理员', icon: 'none' });
       return;
     }
-    if (id === "merchant") {
-      wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
-      return;
-    }
-    if (id === "history") {
-      wx.navigateTo({ url: "/pages/match-record/match-record" });
-      return;
-    }
-    if (id === "rank") {
-      wx.showToast({ title: "排行榜", icon: "none" });
-      return;
-    }
-    if (id === "train") {
-      wx.showToast({ title: "技术训练", icon: "none" });
-      return;
-    }
+    wx.navigateTo({
+      url: '/pages/admin-dashboard/admin-dashboard'
+    });
   },
 
-  // 长按头像激活管理员身份（调试用）
-  onAvatarLongPress() {
-    wx.showModal({
-      title: "开发者选项",
-      content: "确定激活管理员身份吗？",
-      success: (res) => {
-        if (res.confirm) {
-          const userInfo = wx.getStorageSync("userInfo") || {};
-          userInfo.role = "admin";
-          wx.setStorageSync("userInfo", userInfo);
-          wx.showToast({ title: "已激活管理员身份", icon: "success" });
-        }
-      }
+  goToSettings() {
+    wx.showToast({
+      title: '设置功能开发中',
+      icon: 'none'
+    });
+  },
+
+  doCheckin() {
+    wx.showToast({
+      title: '签到成功 +10积分',
+      icon: 'success'
     });
   }
 });

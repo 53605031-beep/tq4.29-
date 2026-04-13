@@ -6,36 +6,43 @@ const TAB_LIST = [
 
 Component({
   data: {
-    selected: 0
+    selected: 0,
+    isReady: false
   },
 
   lifetimes: {
     attached() {
       this._updateSelected();
+      this.setData({ isReady: true });
     }
   },
 
   pageLifetimes: {
     show() {
-      this._updateSelected();
+      setTimeout(() => {
+        this._updateSelected();
+      }, 50);
     }
   },
 
   methods: {
     _updateSelected() {
+      if (!this.data.isReady) return;
       const pages = getCurrentPages();
       const currentPage = pages[pages.length - 1];
       if (!currentPage) return;
-      const route = currentPage.route;
+      const route = currentPage.route || '';
       const tabIndex = TAB_LIST.findIndex(
         (tab) => tab.pagePath === `/${route}`
       );
-      this.setData({ selected: tabIndex !== -1 ? tabIndex : 0 });
+      if (tabIndex !== -1 && tabIndex !== this.data.selected) {
+        this.setData({ selected: tabIndex });
+      }
     },
 
     onSwitch(e) {
       const index = Number(e.currentTarget.dataset.index);
-      if (index === this.data.selected) return;
+      this.setData({ selected: index });
       wx.switchTab({
         url: TAB_LIST[index].pagePath,
         fail: function (err) {

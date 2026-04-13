@@ -1,109 +1,97 @@
-<view class="page">
-  <!-- 顶栏 + 状态栏：整块毛玻璃，与设计稿一致 -->
-  <view class="page-top-frost">
-    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
-    <view class="app-header">
-      <view class="header-inner">
-        <view class="header-left">
-          <image
-            class="header-icon"
-            src="/images/icons/icon-menu.svg"
-            mode="aspectFit"
-          />
-          <text class="header-title">爱好兴趣信息分享助手</text>
+<view class="page-home">
+  <!-- TopAppBar -->
+  <view class="top-app-bar">
+    <view class="top-app-bar__inner">
+      <view class="top-app-bar__left">
+        <view class="top-app-bar__menu">
+          <text class="iconfont icon-menu"></text>
         </view>
-        <image
-          class="header-bell"
-          src="/images/icons/icon-bell.svg"
-          mode="aspectFit"
-        />
+        <text class="top-app-bar__title">爱好兴趣信息分享助手</text>
+      </view>
+      <view class="top-app-bar__right">
+        <text class="iconfont icon-notifications"></text>
       </view>
     </view>
   </view>
 
-  <scroll-view
-    class="main-scroll"
-    scroll-y
-    enhanced
-    show-scrollbar="{{false}}"
-  >
+  <view class="main-scroll">
     <view class="main-inner">
+      <!-- Quick Access Section -->
       <view class="quick-grid">
-        <view
-          class="quick-card quick-card-primary"
-          bindtap="onOngoingMatch"
-          hover-class="quick-card-press"
-        >
-          <view class="quick-primary-top">
-            <text class="quick-primary-title">{{hasOngoingMatch ? '我正在进行的\n积分赛' : '暂无进行中的\n积分赛'}}</text>
+        <!-- Blue Shortcut: Ongoing Points Match -->
+        <view class="shortcut-blue {{hasOngoingMatch ? '' : 'shortcut-blue--disabled'}}" bindtap="goToSettlement">
+          <view class="shortcut-blue__content">
+            <text class="shortcut-blue__headline">我正在进行的\n积分赛</text>
           </view>
-          <view class="quick-primary-bottom">
-            <text class="quick-primary-sub">{{hasOngoingMatch ? '点击可\n进入结算' : '去发布或\n加入一个'}}</text>
-            <image
-              class="quick-arrow"
-              src="/images/icons/icon-arrow-forward.svg"
-              mode="aspectFit"
-            />
+          <view class="shortcut-blue__footer">
+            <text class="shortcut-blue__hint">点击可\n进入结算</text>
+            <text class="iconfont icon-arrow_forward_ios shortcut-arrow"></text>
           </view>
-          <image
-            class="quick-deco"
-            src="/images/icons/icon-workspace-premium.svg"
-            mode="aspectFit"
-          />
+          <view class="shortcut-blue__deco">
+            <text class="iconfont icon-workspace_premium deco-icon"></text>
+          </view>
         </view>
-        <view
-          class="quick-card quick-card-white"
-          bindtap="onPostGame"
-          hover-class="quick-card-press"
-        >
-          <view class="quick-white-top">
-            <view class="quick-icon-circle">
-              <image
-                class="quick-icon-img"
-                src="/images/icons/icon-post-add-doc.svg"
-                mode="aspectFit"
-              />
+
+        <!-- Secondary Shortcut: My Matches -->
+        <view class="shortcut-white" bindtap="goToPublish">
+          <view class="shortcut-white__top">
+            <view class="shortcut-white__icon">
+              <text class="iconfont icon-post_add"></text>
             </view>
-            <text class="quick-white-title">发布球局</text>
+            <text class="shortcut-white__title">发布球局</text>
           </view>
-          <view class="quick-white-bottom">
-            <text class="quick-white-desc">没有合适的时间的球局？点击发布一个</text>
-            <image
-              class="quick-chevron"
-              src="/images/icons/icon-chevron-right.svg"
-              mode="aspectFit"
-            />
+          <view class="shortcut-white__footer">
+            <text class="shortcut-white__hint">没有合适的时间的球局？点击发布一个</text>
+            <text class="iconfont icon-chevron_right shortcut-chevron"></text>
           </view>
         </view>
       </view>
 
-      <view class="section-block">
+      <!-- Match List Section -->
+      <view class="match-section">
         <view class="section-head">
-          <view class="section-title-wrap">
-            <view class="section-bar"></view>
-            <text class="section-title">附近约局</text>
+          <view class="section-head__title-row">
+            <view class="section-head__bar"></view>
+            <text class="section-head__title">附近约局</text>
           </view>
-          <view class="filter-btn" bindtap="onFilterTap">
-            <text class="filter-text">筛选列表</text>
-            <image
-              class="filter-icon"
-              src="/images/icons/icon-tune.svg"
-              mode="aspectFit"
-            />
+          <view class="section-head__filter" bindtap="showFilter">
+            <text>筛选列表</text>
+            <text class="iconfont icon-tune"></text>
           </view>
         </view>
 
-        <view class="card-list">
-          <match-card
-            wx:for="{{matchList}}"
-            wx:key="id"
-            item="{{item}}"
-            bind:jointap="onJoinGame"
-            bind:cardtap="onCardDetail"
-          />
+        <view class="match-stack">
+          <view class="match-card" wx:for="{{matchList}}" wx:key="id" data-id="{{item.id}}" bindtap="goToMatchDetail">
+            <view class="match-card__head">
+              <view class="match-card__meta-row">
+                <view class="match-card__tags">
+                  <text class="tag tag--type-{{item.statusClass}}">{{item.statusText}}</text>
+                  <text wx:if="{{item.recruiting}}" class="tag tag--recruiting">招募中</text>
+                </view>
+                <view class="match-card__detail-link">
+                  <text>查看详情</text>
+                  <text class="iconfont icon-chevron_right"></text>
+                </view>
+              </view>
+              <text class="match-card__distance">{{item.distance}}</text>
+            </view>
+            <text class="match-card__venue">{{item.venueName}}</text>
+            <view class="match-card__foot">
+              <view class="match-card__meta">
+                <view class="match-card__meta-item">
+                  <text class="iconfont icon-schedule"></text>
+                  <text class="match-card__meta-text">{{item.time}}</text>
+                </view>
+                <view class="match-card__meta-item">
+                  <text class="iconfont icon-groups"></text>
+                  <text class="match-card__meta-text">{{item.needCount}} <text class="text-outline">/ {{item.totalCount}}</text></text>
+                </view>
+              </view>
+              <view class="match-card__join">立即加入</view>
+            </view>
+          </view>
         </view>
       </view>
     </view>
-    <view class="scroll-bottom-spacer"></view>
-  </scroll-view>
+  </view>
 </view>

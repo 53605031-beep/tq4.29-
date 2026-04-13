@@ -1,120 +1,112 @@
-<view class="page">
-  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
-  <view class="page-header">
-    <view class="header-nav">
-      <image
-        class="header-back"
-        src="/images/icons/icon-arrow-back.svg"
-        mode="aspectFit"
-        bindtap="onBack"
-      />
-      <text class="header-title">爱好兴趣信息分享助手</text>
-      <view class="header-settings-wrap" bindtap="onSettings">
-        <image
-          class="header-settings"
-          src="/images/icons/icon-settings.svg"
-          mode="aspectFit"
-        />
+<view class="page-profile">
+  <!-- TopAppBar -->
+  <view class="pf-top">
+    <view class="pf-top-inner">
+      <view class="pf-top-left">
+        <text class="iconfont icon-arrow_back pf-ic-back" bindtap="goBack"></text>
+        <text class="pf-top-title">爱好兴趣信息分享助手</text>
+      </view>
+      <view class="pf-top-right" bindtap="goToSettings">
+        <text class="iconfont icon-settings pf-ic-set"></text>
       </view>
     </view>
   </view>
 
-  <scroll-view class="main-scroll" scroll-y show-scrollbar="{{false}}">
-    <view class="main-inner">
-      <view class="profile-card">
-        <view class="profile-left">
-          <view class="avatar-wrap" bindlongpress="onAvatarLongPress">
-            <image
-              class="avatar-img"
-              src="/images/profile-avatar-placeholder.svg"
-              mode="aspectFill"
-            />
-            <view class="level-badge">{{userLevel}}</view>
-          </view>
-          <view class="profile-text">
-            <text class="user-name">{{userName}}</text>
-            <view class="tag-row">
-              <view class="tag tag-gold">
-                <image
-                  class="tag-icon"
-                  src="/images/icons/icon-trophy.svg"
-                  mode="aspectFit"
-                />
-                <text class="tag-text">黄金球员</text>
-              </view>
-              <view class="tag tag-credit">
-                <text class="tag-text">信誉分 100</text>
-              </view>
-            </view>
-          </view>
+  <view class="pf-main">
+    <!-- 用户信息卡 -->
+    <view class="pf-card pf-user-card">
+      <view class="pf-user-left">
+        <view class="pf-avatar-wrap">
+          <image class="pf-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+          <view class="pf-lv">{{userInfo.levelText}}</view>
         </view>
-        <view class="profile-points">
-          <text class="points-label">积分余额</text>
-          <text class="points-value">{{pointsDisplay}}</text>
-        </view>
-      </view>
-
-      <view class="section-task">
-        <view class="section-head">
-          <text class="section-title">任务中心</text>
-          <text class="section-link" bindtap="onGoSign">去签到</text>
-        </view>
-        <view class="task-card">
-          <view class="checkin-row">
-            <view class="checkin-left">
-              <view class="checkin-icon-box">
-                <image
-                  class="checkin-icon"
-                  src="/images/icons/icon-event-available.svg"
-                  mode="aspectFit"
-                />
-              </view>
-              <view class="checkin-texts">
-                <text class="checkin-title">每日签到</text>
-                <text class="checkin-sub">今日签到可领 +10 积分</text>
-              </view>
+        <view class="pf-meta">
+          <text class="pf-name">{{userInfo.nickname}}</text>
+          <view class="pf-tags">
+            <view class="pf-tag pf-tag-gold">
+              <text class="iconfont icon-workspace_premium pf-tag-ic"></text>
+              <text>{{userInfo.title}}</text>
             </view>
-            <view class="checkin-btn" bindtap="onCheckIn" hover-class="checkin-btn-press">
-              <text class="checkin-btn-text">立即签到</text>
+            <view class="pf-tag pf-tag-green">
+              <text>信誉分 {{userInfo.credits}}</text>
             </view>
-          </view>
-          <view class="reward-block">
-            <view class="reward-head">
-              <text class="reward-title">本月活跃奖励</text>
-              <text class="reward-num">{{progressLabel}}</text>
-            </view>
-            <view class="progress-track">
-              <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
-            </view>
-            <text class="reward-foot">再获 150 积分可解锁「球场霸主」勋章</text>
           </view>
         </view>
       </view>
-
-      <view class="section-more">
-        <text class="section-title section-title-pad">更多功能</text>
-        <view class="menu-card">
-          <view
-            wx:for="{{menuRows}}"
-            wx:key="id"
-            class="menu-row"
-            hover-class="menu-row-hover"
-            data-id="{{item.id}}"
-            bindtap="onMenuTap"
-          >
-            <view class="menu-left">
-              <image class="menu-icon" src="{{item.icon}}" mode="aspectFit" />
-              <text class="menu-title">{{item.title}}</text>
-            </view>
-            <image
-              class="menu-chevron"
-              src="/images/icons/icon-chevron-right.svg"
-              mode="aspectFit"
-            />
-          </view>
-        </view>
+      <view class="pf-points">
+        <text class="pf-points-cap">积分余额</text>
+        <text class="pf-points-val">{{userInfo.pointsStr}}</text>
       </view>
     </view>
-    <view class="scroll-bottom-spacer"></view>
-  </scroll-view>
+
+    <!-- 任务中心 -->
+    <view class="pf-sec-head">
+      <text class="pf-h3">任务中心</text>
+      <text class="pf-link" bindtap="doCheckin">去签到</text>
+    </view>
+    <view class="pf-card pf-task-card">
+      <view class="pf-checkin-row">
+        <view class="pf-checkin-left">
+          <view class="pf-cal-wrap">
+            <text class="iconfont icon-event_available pf-cal-ic"></text>
+          </view>
+          <view class="pf-checkin-text">
+            <text class="pf-line1">每日签到</text>
+            <text class="pf-line2">今日签到可领 +10 积分</text>
+          </view>
+        </view>
+        <view class="pf-sign-btn" bindtap="doCheckin">立即签到</view>
+      </view>
+      <view class="pf-prog">
+        <view class="pf-prog-head">
+          <text class="pf-prog-t">本月活跃奖励</text>
+          <text class="pf-prog-n">{{taskProgress.current}} / {{taskProgress.total}}</text>
+        </view>
+        <view class="pf-prog-bar">
+          <view class="pf-prog-fill" style="width: {{taskProgressPercent}}%;"></view>
+        </view>
+        <text class="pf-prog-tip">再获 150 积分可解锁「球场霸主」勋章</text>
+      </view>
+    </view>
+
+    <!-- 更多功能 -->
+    <text class="pf-h3 pf-h3-pad">更多功能</text>
+    <view class="pf-card pf-menu-card">
+      <view class="pf-menu-item" bindtap="goToRanking">
+        <view class="pf-menu-l">
+          <text class="iconfont icon-leaderboard pf-m-ic pf-m-sec"></text>
+          <text class="pf-m-t">排行榜</text>
+        </view>
+        <text class="iconfont icon-chevron_right pf-m-ar"></text>
+      </view>
+      <view class="pf-menu-item" bindtap="goToMatchHistory">
+        <view class="pf-menu-l">
+          <text class="iconfont icon-history pf-m-ic pf-m-pri"></text>
+          <text class="pf-m-t">对战记录</text>
+        </view>
+        <text class="iconfont icon-chevron_right pf-m-ar"></text>
+      </view>
+      <view class="pf-menu-item" bindtap="goToTraining">
+        <view class="pf-menu-l">
+          <text class="iconfont icon-analytics pf-m-ic pf-m-pri"></text>
+          <text class="pf-m-t">技术训练</text>
+        </view>
+        <text class="iconfont icon-chevron_right pf-m-ar"></text>
+      </view>
+      <view class="pf-menu-item" bindtap="goToMerchantApply">
+        <view class="pf-menu-l">
+          <text class="iconfont icon-storefront pf-m-ic pf-m-ter"></text>
+          <text class="pf-m-t">商家入驻</text>
+        </view>
+        <text class="iconfont icon-chevron_right pf-m-ar"></text>
+      </view>
+      <view class="pf-menu-item pf-menu-last" bindtap="goToAdmin">
+        <view class="pf-menu-l">
+          <text class="iconfont icon-admin pf-m-ic pf-m-pri"></text>
+          <text class="pf-m-t">管理员后台</text>
+        </view>
+        <text class="iconfont icon-chevron_right pf-m-ar"></text>
+      </view>
+    </view>
+  </view>
 </view>

@@ -1,0 +1,245 @@
+@import "../../styles/common.wxss";
+
+.page-discover {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #f5f6f7;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== TopAppBar ========== */
+.top-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  background-color: #f5f6f7;
+  box-shadow: 0 20rpx 40rpx -30rpx rgba(43, 108, 176, 0.08);
+}
+
+.top-app-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 48rpx 28rpx;
+  box-sizing: border-box;
+  min-height: 88rpx;
+}
+
+.top-app-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.top-app-bar__menu {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.top-app-bar__menu .iconfont {
+  font-size: 44rpx;
+  color: #2d60b3;
+}
+
+.top-app-bar__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 36rpx;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-app-bar__right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.top-app-bar__right .iconfont {
+  font-size: 44rpx;
+  color: #2d60b3;
+}
+
+/* ========== 主滚动区 ========== */
+.main-scroll {
+  flex: 1;
+  width: 100%;
+  height: 0;
+}
+
+.main-inner {
+  padding: 48rpx 40rpx 0;
+  padding-bottom: 240rpx;
+  box-sizing: border-box;
+}
+
+/* ========== 功能卡片网格 ========== */
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.card-item {
+  width: calc(50% - 8rpx);
+  aspect-ratio: 1 / 1.15;
+  background-color: #ffffff;
+  border-radius: 48rpx;
+  padding: 40rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-item:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+/* 发光效果 */
+.card-glow {
+  position: absolute;
+  top: -60rpx;
+  right: -60rpx;
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+  opacity: 0.5;
+  filter: blur(48rpx);
+}
+
+.card-glow-amber {
+  background-color: #fef3c7;
+}
+
+.card-glow-blue {
+  background-color: #dbeafe;
+}
+
+.card-glow-red {
+  background-color: #fee2e2;
+}
+
+.card-glow-emerald {
+  background-color: #d1fae5;
+}
+
+/* 图标容器 */
+.card-icon-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  margin-bottom: 24rpx;
+}
+
+.card-icon-wrap .iconfont {
+  font-size: 56rpx;
+  color: #ffffff;
+}
+
+.card-icon-amber {
+  background: linear-gradient(135deg, #f59e0b, #fde68a);
+}
+
+.card-icon-blue {
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+}
+
+.card-icon-red {
+  background: linear-gradient(135deg, #ef4444, #fb7185);
+}
+
+.card-icon-emerald {
+  background: linear-gradient(135deg, #10b981, #2dd4bf);
+}
+
+/* 文字 */
+.card-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.card-desc {
+  font-size: 24rpx;
+  color: #595c5d;
+  margin-top: 8rpx;
+}
+
+/* ========== Banner区 ========== */
+.banner-section {
+  margin-top: 48rpx;
+}
+
+.banner-card {
+  width: 100%;
+  height: 320rpx;
+  border-radius: 48rpx;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(135deg, #135da0 0%, #4b8bf5 50%, #75aef7 100%);
+  box-shadow: 0 16rpx 48rpx rgba(19, 93, 160, 0.25);
+}
+
+.banner-card:active {
+  transform: scale(0.98);
+}
+
+.banner-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 56rpx;
+}
+
+.banner-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.banner-subtitle {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 12rpx;
+}
+
+/* ========== 底部留白 ========== */
+.bottom-spacer {
+  height: 120rpx;
+}

@@ -4,65 +4,57 @@
   right: 0;
   bottom: 0;
   z-index: 50;
-  pointer-events: none;
-}
-
-.tab-bar-surface {
-  pointer-events: auto;
-  padding: 20rpx 56rpx 0;
-  padding-bottom: calc(40rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
   display: flex;
-  flex-direction: row;
   justify-content: space-around;
-  align-items: flex-end;
-  background-color: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(32rpx);
-  -webkit-backdrop-filter: blur(32rpx);
-  border-radius: 120rpx 120rpx 0 0;
-  box-shadow: 0 -12rpx 48rpx rgba(0, 0, 0, 0.07), 0 -4rpx 16rpx rgba(43, 102, 196, 0.05);
-  border-top: 1rpx solid rgba(255, 255, 255, 0.9);
+  align-items: center;
+  padding: 16rpx 64rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 -10rpx 40rpx rgba(0, 0, 0, 0.04);
+  border-radius: 80rpx 80rpx 0 0;
+  box-sizing: border-box;
 }
 
-.tab-item {
+.nav-item {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20rpx 28rpx;
-  border-radius: 999rpx;
-  transition: transform 0.2s ease;
+  padding: 24rpx 16rpx;
+  transition: all 0.3s ease-out;
 }
 
-.tab-item-active {
-  background: linear-gradient(145deg, #2b66c4 0%, #5b94e8 100%);
-  margin-top: -36rpx;
-  box-shadow: 0 12rpx 40rpx rgba(43, 102, 196, 0.35);
-  transform: scale(1);
+.nav-item:active {
+  transform: scale(0.9);
 }
 
-.tab-icon {
-  width: 40rpx;
-  height: 40rpx;
+.nav-ic {
+  font-size: 48rpx;
+  color: #94a3b8;
+  margin-bottom: 8rpx;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-.tab-label {
+.nav-label {
   font-size: 22rpx;
   font-weight: 600;
-  letter-spacing: 0.5rpx;
-  margin-top: 6rpx;
-  color: #8b9399;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  margin-top: 4rpx;
 }
 
-.tab-label-on {
+/* 激活状态 */
+.nav-item.active {
+  background: linear-gradient(135deg, #2d60b3 0%, #4b8bf5 100%);
+  box-shadow: 0 8rpx 24rpx rgba(45, 96, 179, 0.25);
+  border-radius: 50%;
+  padding: 24rpx;
+}
+
+.nav-item.active .nav-ic,
+.nav-item.active .nav-label {
   color: #ffffff;
-}
-
-.tab-item:not(.tab-item-active):active {
-  transform: scale(0.95);
-}
-
-.tab-item-active:active {
-  transform: scale(0.92);
 }

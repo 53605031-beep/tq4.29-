@@ -1,12 +1,12 @@
 {
   "pages": [
     "pages/home/home",
+    "pages/benefits/benefits",
+    "pages/profile/profile",
     "pages/match-record/match-record",
     "pages/post-game/post-game",
     "pages/post-success/post-success",
     "pages/merchant-dashboard/merchant-dashboard",
-    "pages/benefits/benefits",
-    "pages/profile/profile",
     "pages/admin-dashboard/admin-dashboard",
     "pages/merchant-entry/merchant-entry",
     "pages/settlement/settlement",

@@ -1,16 +1,17 @@
 <view class="tab-bar">
-  <view class="tab-bar-surface">
-    <view class="tab-item {{selected === 0 ? 'tab-item-active' : ''}}" data-index="0" bindtap="onSwitch">
-      <image class="tab-icon" src="{{selected === 0 ? '/images/icons/icon-sports-handball.svg' : '/images/icons/icon-sports-handball-gray.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 0 ? 'tab-label-on' : ''}}">约局</text>
-    </view>
-    <view class="tab-item {{selected === 1 ? 'tab-item-active' : ''}}" data-index="1" bindtap="onSwitch">
-      <image class="tab-icon" src="{{selected === 1 ? '/images/icons/icon-local-mall-white.svg' : '/images/icons/icon-local-mall.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 1 ? 'tab-label-on' : ''}}">福利站</text>
-    </view>
-    <view class="tab-item {{selected === 2 ? 'tab-item-active' : ''}}" data-index="2" bindtap="onSwitch">
-      <image class="tab-icon" src="{{selected === 2 ? '/images/icons/icon-person-white.svg' : '/images/icons/icon-person.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 2 ? 'tab-label-on' : ''}}">我的</text>
-    </view>
+  <!-- 约局 -->
+  <view class="nav-item {{selected === 0 ? 'active' : ''}}" data-index="0" bindtap="onSwitch">
+    <text class="iconfont icon-sports_handball nav-ic"></text>
+    <text class="nav-label">约局</text>
+  </view>
+  <!-- 福利站 -->
+  <view class="nav-item {{selected === 1 ? 'active' : ''}}" data-index="1" bindtap="onSwitch">
+    <text class="iconfont icon-local_mall nav-ic"></text>
+    <text class="nav-label">福利站</text>
+  </view>
+  <!-- 我的 -->
+  <view class="nav-item {{selected === 2 ? 'active' : ''}}" data-index="2" bindtap="onSwitch">
+    <text class="iconfont icon-person nav-ic"></text>
+    <text class="nav-label">我的</text>
   </view>
 </view>
