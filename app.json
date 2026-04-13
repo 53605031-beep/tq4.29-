@@ -4,6 +4,7 @@
     "pages/match-record/match-record",
     "pages/post-game/post-game",
     "pages/post-success/post-success",
+    "pages/discover/discover",
     "pages/merchant-dashboard/merchant-dashboard",
     "pages/benefits/benefits",
     "pages/profile/profile",
@@ -27,6 +28,10 @@
       {
         "pagePath": "pages/home/home",
         "text": "约局"
+      },
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现"
       },
       {
         "pagePath": "pages/benefits/benefits",

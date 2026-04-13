@@ -1,0 +1,41 @@
+<wxml
+  wx:if="{{type === 'card'}}"
+  class="entry-card"
+  bindtap="onTap"
+  hover-class="entry-card-press"
+>
+  <view class="entry-card-inner">
+    <view class="entry-glow entry-glow-{{theme}}"></view>
+    <view class="entry-icon-wrap entry-icon-{{theme}}">
+      <image
+        wx:if="{{icon}}"
+        class="entry-icon"
+        src="{{icon}}"
+        mode="aspectFit"
+      />
+    </view>
+    <view class="entry-text-wrap">
+      <text class="entry-title">{{title}}</text>
+      <text class="entry-desc">{{desc}}</text>
+    </view>
+  </view>
+</wxml>
+
+<view
+  wx:if="{{type === 'banner'}}"
+  class="entry-banner"
+  bindtap="onTap"
+  hover-class="entry-banner-press"
+>
+  <image
+    wx:if="{{icon}}"
+    class="banner-bg"
+    src="{{icon}}"
+    mode="aspectFill"
+  />
+  <view class="banner-overlay"></view>
+  <view class="banner-content">
+    <text class="banner-title">{{title}}</text>
+    <text class="banner-desc">{{desc}}</text>
+  </view>
+</view>

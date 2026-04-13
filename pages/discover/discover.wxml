@@ -1,0 +1,83 @@
+<view class="page">
+  <!-- 设计稿底图 -->
+  <image
+    class="design-reference"
+    src="/images/Main.png"
+    mode="widthFix"
+  />
+
+  <!-- 顶栏毛玻璃 -->
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="user-avatar" bindtap="onUserTap" hover-class="avatar-press">
+          <open-data type="userAvatarUrl"></open-data>
+        </view>
+        <text class="header-title">爱好兴趣信息分享助手</text>
+        <view class="notify-btn" bindtap="onNotifyTap" hover-class="notify-press">
+          <image
+            class="notify-icon"
+            src="/images/icons/icon-bell.svg"
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <scroll-view
+    class="main-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="main-inner">
+      <!-- 核心入口宫格卡片 -->
+      <view class="entry-grid">
+        <entry-card
+          title="每日抽奖"
+          desc="神秘好礼天天送"
+          icon="/images/icons/icon-auto-awesome.svg"
+          theme="amber"
+          bindtap="onDailyLottery"
+        />
+        <entry-card
+          title="台球训练营"
+          desc="专业技巧速成"
+          icon="/images/icons/icon-school.svg"
+          theme="blue"
+          bindtap="onTrainingCamp"
+        />
+        <entry-card
+          title="人人赛"
+          desc="全民竞技赢奖金"
+          icon="/images/icons/icon-trophy.svg"
+          theme="red"
+          bindtap="onEveryoneMatch"
+        />
+        <entry-card
+          title="每日游戏"
+          desc="轻松娱乐时光"
+          icon="/images/icons/icon-gamepad.svg"
+          theme="emerald"
+          bindtap="onDailyGame"
+        />
+      </view>
+
+      <!-- 推荐内容 -->
+      <view class="section-block">
+        <entry-card
+          type="banner"
+          title="天梯榜"
+          desc="查看全服顶尖球友排名"
+          icon="/images/discover-ladder-bg.jpg"
+          bindtap="onLadderRank"
+        />
+      </view>
+    </view>
+
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

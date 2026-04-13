@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "entry-card": "/components/entry-card/entry-card"
+  }
+}

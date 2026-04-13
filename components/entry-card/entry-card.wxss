@@ -1,0 +1,171 @@
+/* ---------- 入口卡片（方形） ---------- */
+.entry-card {
+  width: calc(50% - 10rpx);
+  aspect-ratio: 1 / 1;
+  border-radius: 24rpx;
+  background-color: #ffffff;
+  box-shadow: 0 12rpx 48rpx -12rpx rgba(0, 0, 0, 0.08);
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+  position: relative;
+}
+
+.entry-card-press {
+  opacity: 0.92;
+  transform: scale(0.96);
+}
+
+.entry-card-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 16rpx;
+  position: relative;
+  z-index: 2;
+}
+
+/* 光晕效果 */
+.entry-glow {
+  position: absolute;
+  top: -40rpx;
+  right: -40rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  opacity: 0.6;
+  filter: blur(40rpx);
+  z-index: 1;
+}
+
+.entry-glow-amber {
+  background-color: #fef3c7;
+}
+
+.entry-glow-blue {
+  background-color: #dbeafe;
+}
+
+.entry-glow-red {
+  background-color: #fee2e2;
+}
+
+.entry-glow-emerald {
+  background-color: #d1fae5;
+}
+
+/* 图标容器 */
+.entry-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+  box-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.1);
+}
+
+.entry-icon-amber {
+  background: linear-gradient(145deg, #fbbf24 0%, #fde68a 100%);
+}
+
+.entry-icon-blue {
+  background: linear-gradient(145deg, #2563eb 0%, #60a5fa 100%);
+}
+
+.entry-icon-red {
+  background: linear-gradient(145deg, #ef4444 0%, #fb7185 100%);
+}
+
+.entry-icon-emerald {
+  background: linear-gradient(145deg, #10b981 0%, #34d399 100%);
+}
+
+.entry-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* 文字 */
+.entry-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.entry-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1a1d1f;
+  letter-spacing: -0.3rpx;
+}
+
+.entry-desc {
+  font-size: 20rpx;
+  color: #595c5d;
+  margin-top: 4rpx;
+}
+
+/* ---------- 入口横条 ---------- */
+.entry-banner {
+  width: 100%;
+  height: 320rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(0, 0, 0, 0.08);
+}
+
+.entry-banner-press {
+  transform: scale(0.98);
+}
+
+.banner-bg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.banner-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.2) 50%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+}
+
+.banner-content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 48rpx;
+  gap: 12rpx;
+}
+
+.banner-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5rpx;
+}
+
+.banner-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}

@@ -1,5 +1,6 @@
 const TAB_LIST = [
   { pagePath: "/pages/home/home", text: "约局" },
+  { pagePath: "/pages/discover/discover", text: "发现" },
   { pagePath: "/pages/benefits/benefits", text: "福利站" },
   { pagePath: "/pages/profile/profile", text: "我的" }
 ];
@@ -23,14 +24,16 @@ Component({
 
   methods: {
     _updateSelected() {
-      const pages = getCurrentPages();
-      const currentPage = pages[pages.length - 1];
-      if (!currentPage) return;
-      const route = currentPage.route;
-      const tabIndex = TAB_LIST.findIndex(
-        (tab) => tab.pagePath === `/${route}`
-      );
-      this.setData({ selected: tabIndex !== -1 ? tabIndex : 0 });
+      setTimeout(() => {
+        const pages = getCurrentPages();
+        const currentPage = pages[pages.length - 1];
+        if (!currentPage) return;
+        const route = currentPage.route;
+        const tabIndex = TAB_LIST.findIndex(
+          (tab) => tab.pagePath === `/${route}`
+        );
+        this.setData({ selected: tabIndex !== -1 ? tabIndex : 0 });
+      }, 0);
     },
 
     onSwitch(e) {

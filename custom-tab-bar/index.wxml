@@ -5,12 +5,16 @@
       <text class="tab-label {{selected === 0 ? 'tab-label-on' : ''}}">约局</text>
     </view>
     <view class="tab-item {{selected === 1 ? 'tab-item-active' : ''}}" data-index="1" bindtap="onSwitch">
-      <image class="tab-icon" src="{{selected === 1 ? '/images/icons/icon-local-mall-white.svg' : '/images/icons/icon-local-mall.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 1 ? 'tab-label-on' : ''}}">福利站</text>
+      <image class="tab-icon" src="{{selected === 1 ? '/images/icons/icon-explore-white.svg' : '/images/icons/icon-explore.svg'}}" mode="aspectFit" />
+      <text class="tab-label {{selected === 1 ? 'tab-label-on' : ''}}">发现</text>
     </view>
     <view class="tab-item {{selected === 2 ? 'tab-item-active' : ''}}" data-index="2" bindtap="onSwitch">
-      <image class="tab-icon" src="{{selected === 2 ? '/images/icons/icon-person-white.svg' : '/images/icons/icon-person.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 2 ? 'tab-label-on' : ''}}">我的</text>
+      <image class="tab-icon" src="{{selected === 2 ? '/images/icons/icon-local-mall-white.svg' : '/images/icons/icon-local-mall.svg'}}" mode="aspectFit" />
+      <text class="tab-label {{selected === 2 ? 'tab-label-on' : ''}}">福利站</text>
+    </view>
+    <view class="tab-item {{selected === 3 ? 'tab-item-active' : ''}}" data-index="3" bindtap="onSwitch">
+      <image class="tab-icon" src="{{selected === 3 ? '/images/icons/icon-person-white.svg' : '/images/icons/icon-person.svg'}}" mode="aspectFit" />
+      <text class="tab-label {{selected === 3 ? 'tab-label-on' : ''}}">我的</text>
     </view>
   </view>
 </view>
