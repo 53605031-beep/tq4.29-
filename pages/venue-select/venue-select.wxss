@@ -1,0 +1,256 @@
+/* venue-select 页面样式 */
+.page {
+  min-height: 100vh;
+  background-color: #f5f6f7;
+}
+
+/* 顶部导航 */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  background-color: #f5f6f7;
+}
+
+.nav-left {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.nav-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #2c2f30;
+  letter-spacing: -0.02em;
+}
+
+.nav-spacer {
+  width: 64rpx;
+}
+
+/* 主内容 */
+.main-content {
+  padding: 0 32rpx;
+}
+
+/* 搜索框 */
+.search-bar {
+  margin-bottom: 32rpx;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #e6e8ea;
+  border-radius: 24rpx;
+  padding: 20rpx 28rpx;
+}
+
+.search-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* Tab 切换 */
+.tab-bar {
+  display: flex;
+  gap: 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.tab-item {
+  padding: 16rpx 32rpx;
+  border-radius: 9999rpx;
+  background-color: #e6e8ea;
+  transition: all 0.2s ease;
+}
+
+.tab-item-active {
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  box-shadow: 0 8rpx 24rpx rgba(19, 93, 160, 0.2);
+}
+
+.tab-text {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #595c5d;
+}
+
+.tab-text-active {
+  color: #ffffff;
+}
+
+/* 球房列表 */
+.venue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding-bottom: 200rpx;
+}
+
+.venue-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 24rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  transition: all 0.2s ease;
+}
+
+.venue-card-selected {
+  background-color: #ffffff;
+  border: 4rpx solid #135da0;
+  box-shadow: 0 16rpx 40rpx rgba(19, 93, 160, 0.08);
+}
+
+.venue-image-wrap {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.venue-image {
+  width: 100%;
+  height: 100%;
+}
+
+.venue-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.venue-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.venue-address {
+  font-size: 26rpx;
+  color: #595c5d;
+  margin-top: 4rpx;
+}
+
+.venue-meta {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.status-badge {
+  padding: 4rpx 16rpx;
+  border-radius: 9999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-badge-active {
+  background-color: #b0feb0;
+  color: #186428;
+}
+
+.status-badge-busy {
+  background-color: #ffc5a6;
+  color: #773400;
+}
+
+.distance-text {
+  font-size: 20rpx;
+  color: #abadae;
+}
+
+.venue-check {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background-color: #e6e8ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.venue-check-visible {
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  box-shadow: inset 0 2rpx 4rpx rgba(255, 255, 255, 0.2);
+}
+
+.check-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 32rpx 32rpx calc(env(safe-area-inset-bottom) + 32rpx);
+  background-color: #ffffff;
+  box-shadow: 0 -10rpx 40rpx rgba(0, 0, 0, 0.04);
+  border-radius: 32rpx 32rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.add-venue-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 100%;
+  padding: 24rpx 0;
+  background-color: #e6e8ea;
+  border-radius: 24rpx;
+}
+
+.add-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.add-venue-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #595c5d;
+}
+
+.confirm-btn {
+  width: 100%;
+  padding: 32rpx 0;
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 40rpx rgba(19, 93, 160, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-btn-text {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}

@@ -32,7 +32,7 @@ Page({
   },
 
   onSwitchVenue() {
-    wx.showToast({ title: "切换球房", icon: "none" });
+    wx.navigateTo({ url: "/pages/venue-select/venue-select" });
   },
 
   onTimeChange(e) {

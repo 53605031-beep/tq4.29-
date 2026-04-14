@@ -9,7 +9,7 @@ Page({
     progressPercent: 85,
     progressLabel: "850 / 1000",
     menuRows: [
-      { id: "rank", title: "排行榜", icon: "/images/icons/icon-leaderboard.svg" },
+      { id: "credit", title: "信用中心", icon: "/images/icons/icon-credit.svg" },
       { id: "history", title: "对战记录", icon: "/images/icons/icon-history.svg" },
       { id: "train", title: "技术训练", icon: "/images/icons/icon-analytics.svg" },
       { id: "merchant", title: "商家入驻", icon: "/images/icons/icon-store.svg" },
@@ -67,8 +67,8 @@ Page({
       wx.navigateTo({ url: "/pages/match-record/match-record" });
       return;
     }
-    if (id === "rank") {
-      wx.showToast({ title: "排行榜", icon: "none" });
+    if (id === "credit") {
+      wx.navigateTo({ url: "/pages/credit-center/credit-center" });
       return;
     }
     if (id === "train") {

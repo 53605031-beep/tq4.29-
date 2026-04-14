@@ -1,20 +1,16 @@
 <view class="page">
-  <!-- 设计稿底图 -->
-  <image
-    class="design-reference"
-    src="/images/Main.png"
-    mode="widthFix"
-  />
-
   <!-- 顶栏毛玻璃 -->
   <view class="page-top-frost">
     <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
     <view class="app-header">
       <view class="header-inner">
+        <!-- 用户头像 -->
         <view class="user-avatar" bindtap="onUserTap" hover-class="avatar-press">
           <open-data type="userAvatarUrl"></open-data>
         </view>
+        <!-- 标题 -->
         <text class="header-title">爱好兴趣信息分享助手</text>
+        <!-- 通知按钮 -->
         <view class="notify-btn" bindtap="onNotifyTap" hover-class="notify-press">
           <image
             class="notify-icon"
@@ -34,50 +30,123 @@
     show-scrollbar="{{false}}"
   >
     <view class="main-inner">
-      <!-- 核心入口宫格卡片 -->
+      <!-- 核心入口宫格卡片 2×2 -->
       <view class="entry-grid">
-        <entry-card
-          title="每日抽奖"
-          desc="神秘好礼天天送"
-          icon="/images/icons/icon-auto-awesome.svg"
-          theme="amber"
-          bindtap="onDailyLottery"
-        />
-        <entry-card
-          title="台球训练营"
-          desc="专业技巧速成"
-          icon="/images/icons/icon-school.svg"
-          theme="blue"
-          bindtap="onTrainingCamp"
-        />
-        <entry-card
-          title="人人赛"
-          desc="全民竞技赢奖金"
-          icon="/images/icons/icon-trophy.svg"
-          theme="red"
-          bindtap="onEveryoneMatch"
-        />
-        <entry-card
-          title="每日游戏"
-          desc="轻松娱乐时光"
-          icon="/images/icons/icon-gamepad.svg"
-          theme="emerald"
-          bindtap="onDailyGame"
-        />
+        <!-- 击打楚霸王 -->
+        <view class="cream-card" bindtap="onDailyLottery" hover-class="card-press">
+          <view class="card-icon icon-lottery">
+            <image src="/images/icons/icon-auto-awesome.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">击打楚霸王</view>
+            <view class="card-desc">神秘好礼天天送</view>
+          </view>
+        </view>
+
+        <!-- 台球训练营 -->
+        <view class="cream-card" bindtap="onTrainingCamp" hover-class="card-press">
+          <view class="card-icon icon-training">
+            <image src="/images/icons/icon-school.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">台球训练营</view>
+            <view class="card-desc">专业技巧速成</view>
+          </view>
+        </view>
+
+        <!-- 传统人人赛 -->
+        <view class="cream-card" bindtap="onEveryoneMatch" hover-class="card-press">
+          <view class="card-icon icon-match">
+            <image src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">传统人人赛</view>
+            <view class="card-desc">全民竞技赢奖金</view>
+          </view>
+        </view>
+
+        <!-- 每日线下小游戏 -->
+        <view class="cream-card" bindtap="onDailyGame" hover-class="card-press">
+          <view class="card-icon icon-game">
+            <image src="/images/icons/icon-gamepad.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">每日线下小游戏</view>
+            <view class="card-desc">轻松娱乐时光</view>
+          </view>
+        </view>
       </view>
 
-      <!-- 推荐内容 -->
-      <view class="section-block">
-        <entry-card
-          type="banner"
-          title="天梯榜"
-          desc="查看全服顶尖球友排名"
-          icon="/images/discover-ladder-bg.jpg"
-          bindtap="onLadderRank"
-        />
+      <!-- 天梯榜 - 升级版 -->
+      <view class="ladder-section">
+        <view class="ladder-card" bindtap="onLadderRank" hover-class="ladder-press">
+          <!-- 背景装饰光晕 -->
+          <view class="ladder-glow-bg"></view>
+          
+          <!-- 顶部HOT标签 -->
+          <view class="ladder-hot-tag">
+            <view class="hot-dot"></view>
+            <text>HOT</text>
+          </view>
+
+          <!-- 主内容区 -->
+          <view class="ladder-main">
+            <!-- 左侧文字 -->
+            <view class="ladder-left">
+              <view class="ladder-title-wrap">
+                <text class="ladder-title">天梯榜</text>
+                <!-- 皇冠装饰 -->
+                <view class="crown-icon">
+                  <image src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
+                </view>
+              </view>
+              <text class="ladder-desc">挑战全服巅峰，夺取荣耀排名</text>
+              
+              <!-- 参与人数 -->
+              <view class="ladder-stat">
+                <view class="stat-icon-wrap">
+                  <image src="/images/icons/icon-groups.svg" mode="aspectFit" />
+                </view>
+                <text class="stat-text">888+ 人正在火热争夺</text>
+              </view>
+            </view>
+
+            <!-- 右侧奖杯展示 -->
+            <view class="ladder-right">
+              <!-- 光环 -->
+              <view class="trophy-ring trophy-ring-1"></view>
+              <view class="trophy-ring trophy-ring-2"></view>
+              <view class="trophy-ring trophy-ring-3"></view>
+              
+              <!-- 奖杯 -->
+              <view class="trophy-main">
+                <image src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
+              </view>
+              
+              <!-- 粒子效果 -->
+              <view class="particle p1"></view>
+              <view class="particle p2"></view>
+              <view class="particle p3"></view>
+              <view class="particle p4"></view>
+              <view class="particle p5"></view>
+              <view class="particle p6"></view>
+              <view class="particle p7"></view>
+              <view class="particle p8"></view>
+            </view>
+          </view>
+
+          <!-- 底部排名提示 -->
+          <view class="ladder-bottom-bar">
+            <text class="rank-hint">查看我的排名</text>
+            <view class="arrow-icon">
+              <image src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
       </view>
     </view>
 
+    <!-- 底部留白 -->
     <view class="scroll-bottom-spacer"></view>
   </scroll-view>
 </view>

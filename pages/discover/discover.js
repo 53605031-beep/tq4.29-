@@ -34,8 +34,14 @@ Page({
     wx.showToast({ title: '每日游戏', icon: 'none' });
   },
 
+  onCommunity() {
+    wx.showToast({ title: '社区', icon: 'none' });
+  },
+
   onLadderRank() {
-    wx.showToast({ title: '天梯榜', icon: 'none' });
+    wx.navigateTo({
+      url: '/pages/ladder-rank/ladder-rank'
+    });
   },
 
   onUserTap() {

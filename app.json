@@ -11,7 +11,11 @@
     "pages/admin-dashboard/admin-dashboard",
     "pages/merchant-entry/merchant-entry",
     "pages/settlement/settlement",
-    "pages/match-waiting/match-waiting"
+    "pages/match-waiting/match-waiting",
+    "pages/add-venue/add-venue",
+    "pages/venue-select/venue-select",
+    "pages/credit-center/credit-center",
+    "pages/ladder-rank/ladder-rank"
   ],
   "window": {
     "navigationBarTextStyle": "black",

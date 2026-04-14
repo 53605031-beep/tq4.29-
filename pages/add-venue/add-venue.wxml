@@ -1,0 +1,159 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部导航栏 -->
+  <view class="top-nav">
+    <view class="nav-left" bindtap="onBack">
+      <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </view>
+    <text class="nav-title">添加球房</text>
+    <view class="nav-spacer"></view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+
+      <!-- 基础信息 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">基础信息</text>
+          <text class="section-tag">BASIC INFO</text>
+        </view>
+        <view class="form-card">
+          <!-- 球房名称 -->
+          <view class="form-item">
+            <view class="form-label">球房名称</view>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="请输入球房全称"
+              value="{{venueName}}"
+              bindinput="onVenueNameInput"
+            />
+          </view>
+          <!-- 详细地址 -->
+          <view class="form-item">
+            <view class="form-label">详细地址</view>
+            <view class="input-with-icon">
+              <input
+                class="form-input form-input-with-icon"
+                type="text"
+                placeholder="街道、门牌号等"
+                value="{{venueAddress}}"
+                bindinput="onVenueAddressInput"
+              />
+              <image class="input-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            </view>
+          </view>
+          <!-- 联系电话 -->
+          <view class="form-item form-item-last">
+            <view class="form-label">联系电话</view>
+            <input
+              class="form-input"
+              type="tel"
+              placeholder="球房前台电话"
+              value="{{venuePhone}}"
+              bindinput="onVenuePhoneInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <!-- 营业时间 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">营业时间</text>
+          <text class="section-tag">OPERATING HOURS</text>
+        </view>
+        <view class="form-card">
+          <view class="time-row">
+            <view class="time-col">
+              <view class="form-label form-label-sm">开始时间</view>
+              <picker mode="selector" range="{{startTimeOptions}}" bindchange="onStartTimeChange">
+                <view class="time-picker">
+                  <text class="time-picker-text">{{startTime}}</text>
+                  <image class="time-picker-icon" src="/images/icons/icon-expand-more.svg" mode="aspectFit" />
+                </view>
+              </picker>
+            </view>
+            <view class="time-arrow">
+              <image class="arrow-icon" src="/images/icons/icon-arrow-forward-ios.svg" mode="aspectFit" />
+            </view>
+            <view class="time-col">
+              <view class="form-label form-label-sm">结束时间</view>
+              <picker mode="selector" range="{{endTimeOptions}}" bindchange="onEndTimeChange">
+                <view class="time-picker">
+                  <text class="time-picker-text">{{endTime}}</text>
+                  <image class="time-picker-icon" src="/images/icons/icon-expand-more.svg" mode="aspectFit" />
+                </view>
+              </picker>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 球房设施 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">球房设施</text>
+          <text class="section-tag">FACILITIES</text>
+        </view>
+        <view class="facility-grid">
+          <view
+            wx:for="{{facilities}}"
+            wx:key="key"
+            class="facility-item {{item.checked ? 'facility-item-active' : ''}}"
+            bindtap="onToggleFacility"
+            data-index="{{index}}"
+          >
+            <image
+              class="facility-icon {{item.checked ? 'facility-icon-active' : ''}}"
+              src="{{item.icon}}"
+              mode="aspectFit"
+            />
+            <text class="facility-label {{item.checked ? 'facility-label-active' : ''}}">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 环境照片 -->
+      <view class="section section-last">
+        <view class="section-header">
+          <text class="section-title">环境照片</text>
+          <text class="section-tag">PHOTOS</text>
+        </view>
+        <view class="photo-grid">
+          <!-- 上传按钮 -->
+          <view class="photo-add" bindtap="onAddPhoto">
+            <image class="photo-add-icon" src="/images/icons/icon-add-photo-primary.svg" mode="aspectFit" />
+            <text class="photo-add-text">上传</text>
+          </view>
+          <!-- 已上传照片 -->
+          <view
+            wx:for="{{photos}}"
+            wx:key="*this"
+            class="photo-item"
+          >
+            <image class="photo-img" src="{{item}}" mode="aspectFill" />
+            <view class="photo-delete" bindtap="onDeletePhoto" data-index="{{index}}">
+              <image class="delete-icon" src="/images/icons/icon-delete.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+        <view class="photo-tip">
+          <text class="photo-tip-text">注：首张照片将作为球房封面展示，支持多选上传。</text>
+        </view>
+      </view>
+
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- 底部提交按钮 -->
+  <view class="submit-bar">
+    <view class="submit-btn {{canSubmit ? 'submit-btn-active' : 'submit-btn-disabled'}}" bindtap="onSubmit">
+      <image class="submit-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+      <text class="submit-btn-text">提交申请</text>
+    </view>
+  </view>
+</view>

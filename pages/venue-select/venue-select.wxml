@@ -1,0 +1,82 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部导航栏 -->
+  <view class="top-nav">
+    <view class="nav-left" bindtap="onBack">
+      <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </view>
+    <text class="nav-title">选择球房</text>
+    <view class="nav-spacer"></view>
+  </view>
+
+  <!-- 主内容 -->
+  <view class="main-content">
+    <!-- 搜索区域 -->
+    <view class="search-bar">
+      <view class="search-input-wrap">
+        <image class="search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+      </view>
+    </view>
+
+    <!-- Tab 切换 -->
+    <view class="tab-bar">
+      <view 
+        class="tab-item {{currentTab === 0 ? 'tab-item-active' : ''}}"
+        bindtap="onSwitchTab"
+        data-index="0"
+      >
+        <text class="tab-text {{currentTab === 0 ? 'tab-text-active' : ''}}">常用</text>
+      </view>
+      <view 
+        class="tab-item {{currentTab === 1 ? 'tab-item-active' : ''}}"
+        bindtap="onSwitchTab"
+        data-index="1"
+      >
+        <text class="tab-text {{currentTab === 1 ? 'tab-text-active' : ''}}">距离</text>
+      </view>
+    </view>
+
+    <!-- 球房列表 -->
+    <view class="venue-list">
+      <view 
+        wx:for="{{venues}}" 
+        wx:key="id"
+        class="venue-card {{selectedIndex === index ? 'venue-card-selected' : ''}}"
+        bindtap="onSelectVenue"
+        data-index="{{index}}"
+      >
+        <view class="venue-image-wrap">
+          <image class="venue-image" src="{{item.image}}" mode="aspectFill" />
+        </view>
+        <view class="venue-info">
+          <text class="venue-name">{{item.name}}</text>
+          <text class="venue-address">{{item.address}}</text>
+          <view class="venue-meta">
+            <view wx:if="{{item.status === 'active'}}" class="status-badge status-badge-active">
+              <text class="status-text">Active Now</text>
+            </view>
+            <view wx:if="{{item.status === 'busy'}}" class="status-badge status-badge-busy">
+              <text class="status-text">Busy</text>
+            </view>
+            <text class="distance-text">距离 {{item.distance}}</text>
+          </view>
+        </view>
+        <view class="venue-check {{selectedIndex === index ? 'venue-check-visible' : ''}}">
+          <image class="check-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部按钮 -->
+    <view class="bottom-actions">
+      <view class="add-venue-btn" bindtap="onAddVenue">
+        <image class="add-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+        <text class="add-venue-text">添加球房</text>
+      </view>
+      <view class="confirm-btn" bindtap="onConfirm">
+        <text class="confirm-btn-text">确认选择</text>
+      </view>
+    </view>
+  </view>
+</view>

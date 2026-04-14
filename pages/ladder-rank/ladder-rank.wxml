@@ -1,0 +1,159 @@
+<view class="page">
+  <!-- 顶栏毛玻璃（含状态栏占位）- 与首页一致 -->
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="header-left" bindtap="onBack">
+          <image class="header-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+          <text class="header-title">天梯榜单</text>
+        </view>
+        <view class="header-right">
+          <view class="header-action-btn" bindtap="onSearch">
+            <image class="header-action-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          </view>
+          <view class="header-help-btn" bindtap="onHelp">
+            <image class="header-help-icon" src="/images/icons/icon-info-tertiary.svg" mode="aspectFit" />
+            <text class="header-help-text">天梯说明</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Tab 切换 -->
+  <view class="tab-bar">
+    <view class="tab-bar-inner">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="index"
+      class="tab-item {{currentTab === index ? 'tab-item-active' : ''}}"
+      bindtap="onSwitchTab"
+      data-index="{{index}}"
+    >
+      <text class="tab-text {{currentTab === index ? 'tab-text-active' : ''}}">{{item}}</text>
+    </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+
+      <!-- 领奖台 -->
+      <view class="podium">
+        <!-- 亚军 -->
+        <view class="podium-item podium-item-2">
+          <view class="podium-avatar-wrap">
+            <view class="podium-avatar">
+              <image class="podium-avatar-img" src="{{podium[0].avatar}}" mode="aspectFill" />
+            </view>
+            <view class="podium-badge podium-badge-2">亚军</view>
+          </view>
+          <view class="podium-info">
+            <text class="podium-name">{{podium[0].name}}</text>
+            <view class="podium-score">
+              <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+              <text class="podium-score-text">{{podium[0].score}}</text>
+            </view>
+          </view>
+          <view class="podium-stand podium-stand-2">
+            <text class="podium-stand-num">2</text>
+          </view>
+        </view>
+
+        <!-- 冠军 -->
+        <view class="podium-item podium-item-1">
+          <view class="podium-avatar-wrap">
+            <view class="podium-crown">
+              <image class="crown-icon" src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
+            </view>
+            <view class="podium-avatar podium-avatar-1">
+              <image class="podium-avatar-img" src="{{podium[1].avatar}}" mode="aspectFill" />
+            </view>
+            <view class="podium-badge podium-badge-1">冠军</view>
+          </view>
+          <view class="podium-info">
+            <text class="podium-name podium-name-1">{{podium[1].name}}</text>
+            <view class="podium-score">
+              <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+              <text class="podium-score-text">{{podium[1].score}}</text>
+            </view>
+          </view>
+          <view class="podium-stand podium-stand-1">
+            <text class="podium-stand-num podium-stand-num-1">1</text>
+          </view>
+        </view>
+
+        <!-- 季军 -->
+        <view class="podium-item podium-item-3">
+          <view class="podium-avatar-wrap">
+            <view class="podium-avatar">
+              <image class="podium-avatar-img" src="{{podium[2].avatar}}" mode="aspectFill" />
+            </view>
+            <view class="podium-badge podium-badge-3">季军</view>
+          </view>
+          <view class="podium-info">
+            <text class="podium-name">{{podium[2].name}}</text>
+            <view class="podium-score">
+              <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+              <text class="podium-score-text">{{podium[2].score}}</text>
+            </view>
+          </view>
+          <view class="podium-stand podium-stand-3">
+            <text class="podium-stand-num">3</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 排名列表 -->
+      <view class="rank-list">
+        <view
+          wx:for="{{list}}"
+          wx:key="rank"
+          class="rank-item"
+        >
+          <view class="rank-left">
+            <text class="rank-num">{{item.rank}}</text>
+            <view class="rank-avatar-wrap">
+              <image class="rank-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            </view>
+            <view class="rank-user-info">
+              <text class="rank-user-name">{{item.name}}</text>
+              <view class="rank-rank-badge rank-rank-badge-{{item.rankType}}">
+                <text class="rank-rank-text">{{item.rankName}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="rank-right">
+            <text class="rank-score">{{item.score}}</text>
+            <text class="rank-winrate">胜率 {{item.winRate}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部留白 -->
+      <view class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 我的排名栏 -->
+  <view class="my-rank-bar">
+    <view class="my-rank-card">
+      <text class="my-rank-num">128</text>
+      <view class="my-rank-divider"></view>
+      <view class="my-rank-user">
+        <view class="my-rank-avatar-wrap">
+          <image class="my-rank-avatar" src="{{myRank.avatar}}" mode="aspectFill" />
+        </view>
+        <view class="my-rank-user-info">
+          <text class="my-rank-user-name">我 ({{myRank.name}})</text>
+          <text class="my-rank-user-rank">{{myRank.rankName}}</text>
+        </view>
+      </view>
+      <view class="my-rank-score-wrap">
+        <text class="my-rank-score">{{myRank.score}} 积分</text>
+        <text class="my-rank-winrate">胜率 {{myRank.winRate}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -6,7 +6,7 @@
     <view class="nav-left" bindtap="onBack">
       <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
     </view>
-    <text class="nav-title">球局详情</text>
+    <text class="nav-title">发布详情</text>
     <view class="nav-spacer"></view>
   </view>
 
@@ -15,7 +15,10 @@
       
       <!-- 选择球房 -->
       <view class="section">
-        <view class="section-label">选择球房</view>
+        <view class="section-label">
+          <text class="label-text">选择球房</text>
+          <text class="required-tag">必填</text>
+        </view>
         <view class="venue-card" bindtap="onSwitchVenue">
           <view class="venue-left">
             <view class="venue-icon-wrap">
@@ -34,7 +37,10 @@
 
       <!-- 开始时间 -->
       <view class="section">
-        <view class="section-label">开始时间</view>
+        <view class="section-label">
+          <text class="label-text">开始时间</text>
+          <text class="required-tag">必填</text>
+        </view>
         <picker mode="selector" range="{{timeOptions}}" bindchange="onTimeChange">
           <view class="time-picker">
             <text class="time-picker-text">{{selectedTimeText}}</text>
