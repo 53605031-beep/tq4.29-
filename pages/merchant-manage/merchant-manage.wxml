@@ -1,0 +1,98 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="top-bar">
+    <view class="merchant-info">
+      <text class="merchant-name">星爵台球竞技馆</text>
+      <view class="merchant-detail">
+        <text class="detail-item">
+          <text class="iconfont">&#xe7f2;</text>
+          朝阳区工体北路8号 3层
+        </text>
+        <text class="detail-item">
+          <text class="iconfont">&#xe7f1;</text>
+          10:00 - 02:00
+        </text>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="action-btn">
+        <text class="iconfont">&#xe7f3;</text>
+      </view>
+      <view class="avatar">
+        <image src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlT4S32SCNlopIn-MzxQ6xZxNW_HOFQzBYBkqmnzque8Rj4ogzZzVAeWZ5H-1yLjzwmVP06HNQFOrUfMzCw4gXaY8sIOAC-s22mSH15UeqsKxHZuwOznbeWWIbdYVUixEvGPKi3yO8gDIfnA7MmlcsY9f8BkwyyFnvRegBqsFDp758Af8yMKvFtpDpM2QQkooWsSbFRhDgt-6xls-5OvHpthp8kM4oSk649xj7iJo-tJsXacq00ujs5fe6p7w6j0amEmNksGxSz8i6" mode="aspectFill" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content">
+    <!-- 统计卡片 -->
+    <view class="stats-grid">
+      <view class="stats-card stats-card-main">
+        <text class="stats-label">Inventory Value</text>
+        <text class="stats-value">¥42,850.00</text>
+        <view class="stats-tags">
+          <text class="tag tag-success">运营中</text>
+          <text class="tag tag-warning">库存充足</text>
+        </view>
+        <text class="stats-bg-icon">&#xe7f4;</text>
+      </view>
+      <view class="stats-card stats-card-highlight">
+        <text class="iconfont highlight-icon">&#xe7f5;</text>
+        <text class="highlight-label">当前上架商品</text>
+        <text class="highlight-value">24</text>
+      </view>
+    </view>
+
+    <!-- 商品管理标题 -->
+    <view class="section-header">
+      <view class="section-title-row">
+        <text class="section-title">商品管理</text>
+        <text class="section-badge">Stock</text>
+      </view>
+      <view class="search-box">
+        <text class="iconfont search-icon">&#xe7f6;</text>
+        <input class="search-input" placeholder="搜索商品名称..." type="text" />
+      </view>
+    </view>
+
+    <!-- 商品列表 -->
+    <view class="product-grid">
+      <view class="product-card" wx:for="{{productList}}" wx:key="id">
+        <view class="product-image-wrap">
+          <image class="product-image" src="{{item.image}}" mode="aspectFill" />
+          <view class="product-tag {{item.stock === 0 ? 'tag-error' : ''}}">
+            {{item.stock === 0 ? '缺货' : item.category}}
+          </view>
+        </view>
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-price">
+            <text class="price-value">{{item.price}}</text>
+            <text class="price-label">Points</text>
+          </view>
+          <view class="product-bottom">
+            <view class="stock-info">
+              <text class="stock-label">当前库存</text>
+              <text class="stock-value {{item.stock === 0 ? 'error' : ''}}">{{item.stock}} 件</text>
+            </view>
+            <view class="switch-wrap">
+              <switch checked="{{item.onSale}}" bindchange="onSwitchChange" data-id="{{item.id}}" />
+              <text class="switch-label">{{item.onSale ? '上架' : '下架'}}</text>
+            </view>
+          </view>
+          <button class="edit-btn" bindtap="onEditProduct" data-id="{{item.id}}">
+            <text class="iconfont">&#xe7f7;</text>
+            编辑详情
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新增商品按钮 -->
+  <view class="fab" bindtap="onAddProduct">
+    <text class="iconfont fab-icon">&#xe7f8;</text>
+    <text class="fab-text">新增商品</text>
+  </view>
+</view>

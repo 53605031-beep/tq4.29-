@@ -12,7 +12,7 @@ Page({
       { id: "credit", title: "信用中心", icon: "/images/icons/icon-credit.svg" },
       { id: "history", title: "对战记录", icon: "/images/icons/icon-history.svg" },
       { id: "train", title: "技术训练", icon: "/images/icons/icon-analytics.svg" },
-      { id: "merchant", title: "商家入驻", icon: "/images/icons/icon-store.svg" },
+      { id: "merchant", title: "商家入驻和管理", icon: "/images/icons/icon-store.svg" },
       { id: "admin", title: "管理员后台", icon: "/images/icons/icon-admin-panel.svg" }
     ]
   },
@@ -60,7 +60,12 @@ Page({
       return;
     }
     if (id === "merchant") {
-      wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+      const merchantInfo = wx.getStorageSync("merchantInfo");
+      if (merchantInfo && merchantInfo.hallName) {
+        wx.navigateTo({ url: "/pages/merchant-manage/merchant-manage" });
+      } else {
+        wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+      }
       return;
     }
     if (id === "history") {

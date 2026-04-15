@@ -1,100 +1,98 @@
-# 聊天记录：球房管理平台页面开发
+# 聊天记录：天梯榜单页面开发
 
-**日期：** 2026-04-09  
-**会话主题：** 参照 HTML 原型，一比一还原"球房管理平台"管理员后台页面  
-**参考文件：** `d:\ai\ui\台球爱好兴趣信息分享助手\第二批9个\stitch_ui\_1\code.html`
+**日期：** 2026-04-14  
+**会话主题：** 发现页天梯榜跳转修复 + 顶部样式统一  
+**相关页面：** `pages/discover/discover`、`pages/ladder-rank/ladder-rank`
 
 ---
 
 ## 一、需求概述
 
-用户提供了管理员后台的 HTML 原型（含截图），要求在微信小程序项目中新增一页，视觉 1:1 还原该页面。页面包含：
-
-- 顶部导航栏（标题 + 管理员头像）
-- 实时数据概览（4 张指标卡）
-- 用户行为转化漏斗（梯形图表）
-- 待审核球房列表（可横向滚动）
-- 系统安全公告 + 快捷工具
-- 底部固定导航栏（4 个图标）
+用户反馈发现页的天梯榜卡片点击后跳转异常（原为 `wx.showToast` 提示），需要改为正确页面跳转。同时天梯榜页面顶部的标题结构显示有两行，要求与首页顶部的毛玻璃导航栏样式保持一致。
 
 ---
 
 ## 二、完成的工作
 
-### 1. 图标资源（15 个 SVG）
+### 1. 修复跳转逻辑（discover.js）
 
-| 文件名 | 用途 |
+| 文件 | 修改内容 |
 |---|---|
-| `icon-stadium.svg` | 球房图标（橙色） |
-| `icon-fact-check.svg` | 待审核图标 |
-| `icon-payments.svg` | 交易积分图标（绿色） |
-| `icon-trending-up.svg` | 趋势上升图标 |
-| `icon-equalizer.svg` | 环比增长图标 |
-| `icon-search.svg` | 搜索图标 |
-| `icon-filter-list.svg` | 筛选图标 |
-| `icon-print.svg` | 打印/导出报表图标 |
-| `icon-mail.svg` | 批量发送通知图标 |
-| `icon-home-filled.svg` | 底部导航首页图标（白底填充） |
-| `icon-chevron-left.svg` | 分页左箭头 |
-| `icon-groups-primary.svg` | 总用户数图标（蓝色） |
-| `icon-fact-check-white.svg` | 渐变卡片上的审核图标（白色） |
-| `icon-menu-dark.svg` | 顶部菜单图标（深色） |
-| `icon-fact-check-muted.svg` | 底部导航审核图标（灰色） |
-| `icon-stadium-muted.svg` | 底部导航球房图标（灰色） |
+| `pages/discover/discover.js` | 将 `onLadderRank()` 从 `wx.showToast` 改为 `wx.navigateTo` 跳转到 `/pages/ladder-rank/ladder-rank` |
 
-### 2. 页面文件（4 个）
-
-| 文件 | 说明 |
-|---|---|
-| `pages/admin-dashboard/admin-dashboard.wxml` | 页面结构 |
-| `pages/admin-dashboard/admin-dashboard.wxss` | 样式（含 clip-path 梯形漏斗） |
-| `pages/admin-dashboard/admin-dashboard.js` | 页面逻辑与 mock 数据 |
-| `pages/admin-dashboard/admin-dashboard.json` | 页面配置（navigationStyle: custom） |
-
-### 3. 路由注册
-
-`app.json` 的 `pages` 数组新增：
-```json
-"pages/admin-dashboard/admin-dashboard"
-```
-
-### 4. 跳转逻辑
-
-`pages/profile/profile.js` 的 `onMenuTap` 方法中，针对 `id === "admin"` 的菜单项改为：
+**代码修改：**
 ```javascript
-wx.navigateTo({ url: "/pages/admin-dashboard/admin-dashboard" });
+// 修改前
+onLadderRank() {
+  wx.showToast({ title: '天梯榜', icon: 'none' });
+}
+
+// 修改后
+onLadderRank() {
+  wx.navigateTo({
+    url: '/pages/ladder-rank/ladder-rank'
+  });
+}
 ```
 
+### 2. 天梯榜页面顶部样式重构
+
+#### WXML 结构调整（ladder-rank.wxml）
+
+**修改前：** 分离式顶部导航（`top-nav`）
+- 左侧：返回按钮（独立圆形按钮）
+- 中间：图标 + 标题（绝对定位居中）
+- 右侧：搜索按钮 + 天梯说明按钮
+
+**修改后：** 整块毛玻璃顶栏（`page-top-frost`）- 与首页/发现页一致
+- 左侧：返回箭头 + 渐变标题（"天梯榜单"）
+- 右侧：圆形搜索按钮 + 胶囊形"天梯说明"按钮
+- 整体毛玻璃效果：`backdrop-filter: blur(40rpx)`
+
+#### WXSS 样式统一（ladder-rank.wxss）
+
+| 样式类 | 修改说明 |
+|---|---|
+| `.page` | 改为 `flex` 纵向布局，背景色改为 `#f7f8fa`（与首页一致） |
+| `.page-top-frost` | 新增：毛玻璃整块顶栏，含阴影和边框 |
+| `.header-inner` | 调整 `padding` 为 `24rpx 48rpx`（与发现页一致） |
+| `.header-title` | 改为渐变文字：`linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%)` |
+| `.header-icon` | 移除 filter 染色（箭头本身为蓝色，染色会导致颜色异常） |
+| `.header-help-btn` | 主色统一为 `#2b66c4`（原 `#135da0`） |
+| `.tab-text-active` | 激活色改为 `#2b66c4` |
+| `.my-rank-card` | 背景色改为 `#2b66c4` |
+| `.main-scroll` | 改为 `flex: 1; height: 0;` 自适应布局 |
+| `.main-inner` | 调整 `padding-top` 为 `40rpx` |
+
+**修复的问题：**
+- 补全了缺失的 `.header-help-icon` 样式（`width: 28rpx; height: 28rpx;`）
+- 移除了返回箭头的 filter 染色滤镜，保持图标原始蓝色
+
 ---
 
-## 三、视觉还原对照
+## 三、技术要点
 
-| 模块 | HTML 原型 | 微信小程序实现 |
+1. **统一的顶部导航模式**：所有二级页面均采用 `page-top-frost` + `app-header` + `header-inner` 结构，确保视觉一致性
+2. **毛玻璃效果参数**：`backdrop-filter: blur(40rpx)` + 半透明背景 `rgba(247, 248, 250, 0.72)`
+3. **主色规范**：使用 `#2b66c4`（近似设计稿 `#2B66C4`）作为全局主色
+4. **渐变标题效果**：`-webkit-background-clip: text` 实现文字渐变
+5. **Flex 自适应布局**：`.page` 为纵向 flex，`.main-scroll` 设置 `flex: 1; height: 0;` 占满剩余空间
+
+---
+
+## 四、涉及的文件清单
+
+| 文件 | 类型 | 说明 |
 |---|---|---|
-| **顶栏** | `球房管理平台` 标题 + 管理员文字块 + 头像 | ✅ 完整还原，含菜单按钮 |
-| **4 张指标卡** | 总用户数（蓝白）/ 总入驻球房（橙色）/ 待审核申请（蓝紫渐变）/ 今日交易积分（绿白） | ✅ 渐变卡用 `background: linear-gradient`，角落有水印图标（opacity 0.03） |
-| **转化漏斗** | 4 级梯形，`clip-path: polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%)` | ✅ 微信小程序 WXSS 支持 `clip-path`，使用相同 polygon 值 |
-| **待审核表格** | `<table>` 横向滚动，含 Logo / 名称 / 时间 / 区域 / 状态 / 操作按钮 | ✅ `<scroll-view scroll-x>` 内嵌 flex 行，含分页控件 |
-| **公告卡片** | 半透明背景 + 右侧装饰圆 | ✅ `rgba(239,241,242,0.4)` + `border-radius: 50%` 装饰 |
-| **快捷工具** | 打印图标（蓝）/ 邮件图标（绿） | ✅ 两种不同背景色的工具行 |
-| **底部导航** | 4 个图标，首页渐变填充，其余灰色 | ✅ 固定定位 `position: fixed; bottom: 0` + `env(safe-area-inset-bottom)` |
+| `pages/discover/discover.js` | JS | 修复天梯榜卡片跳转逻辑 |
+| `pages/ladder-rank/ladder-rank.wxml` | WXML | 顶部结构改为毛玻璃整块 |
+| `pages/ladder-rank/ladder-rank.wxss` | WXSS | 样式全面重构，与首页对齐 |
+| `pages/ladder-rank/ladder-rank.js` | JS | 无修改（事件函数已完备） |
 
 ---
 
-## 四、技术细节
+## 五、后续���议
 
-- **单位：** 全部使用 `rpx`，适配各机型
-- **梯形漏斗：** 使用 `clip-path: polygon()` 实现梯形效果
-- **渐变卡片：** `background: linear-gradient(135deg, #135da0 0%, #75aef7 100%)`
-- **底部导航：** `position: fixed` + `border-radius: 48rpx 48rpx 0 0` 还原 HTML 的 `rounded-t-[2.5rem]`
-- **安全区适配：** `padding-bottom: calc(48rpx + env(safe-area-inset-bottom))`
-
----
-
-## 五、入口路径
-
-点击路径：`我的页面` → `管理员后台` 菜单项 → 进入 `球房管理平台` 页面
-
----
-
-*本记录由 AI 助手自动生成于 2026-04-09*
+1. 可考虑将 `page-top-frost` 相关样式抽离到全局样式文件 `/styles/common.wxss`，供所有页面复用
+2. 检查其他二级页面（如发布球局、个人中心等）的顶部导航，逐步统一为相同模式
+3. 若需保留 `icon-arrow-back.svg` 的原色，建议不要对其应用 filter 染色；若需统一颜色，可改为纯黑色图标再染色

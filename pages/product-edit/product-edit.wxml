@@ -1,0 +1,96 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <view class="top-bar">
+    <view class="top-bar-left">
+      <view class="back-btn" bindtap="onBack">
+        <text class="iconfont">&#xe7f0;</text>
+      </view>
+      <text class="page-title">编辑商品</text>
+    </view>
+    <view class="avatar">
+      <image src="https://lh3.googleusercontent.com/aida-public/AB6AXuAN75xNruuNiFvjvwl3LAvKFTXQUVXJrcmZPqt4NbtkvB_WZ9qG0m__kRweon_FL9onz7e6U72DmwM_p5OMnbvcAhJKcY79xe7AuW-6KwCDczHzsKf_hYl1_ImHPAnCh0X6DSfcM2JzYZqcPnefxlZw0RUNnbIRRyPfC4NH0OxjQLSQ3iFK69V3YSYQzIm80LYzrW9SdAghMY83K5s5uJaBfeRrg6aVMdlFTnH7hD-QOPjAFQNcL3vWQCeR1MpfiXJA0_VrdbnSRs2p" mode="aspectFill" />
+    </view>
+  </view>
+
+  <!-- 表单内容 -->
+  <view class="form-content">
+    <!-- 商品图片 -->
+    <view class="section image-section" bindtap="onChooseImage">
+      <view class="image-upload-wrap">
+        <image class="product-preview" src="{{productImage}}" mode="aspectFill" />
+        <view class="upload-overlay">
+          <view class="upload-btn">
+            <text class="iconfont upload-icon">&#xe7f9;</text>
+          </view>
+        </view>
+      </view>
+      <view class="image-tip">
+        <text class="tip-label">商品主图</text>
+        <text class="tip-action">点击更换</text>
+      </view>
+    </view>
+
+    <!-- 基础信息卡片 -->
+    <view class="card">
+      <view class="form-item">
+        <label class="form-label">商品名称</label>
+        <input class="form-input" type="text" value="{{productName}}" bindinput="onNameInput" placeholder="输入商品名称" />
+      </view>
+      <view class="form-item">
+        <label class="form-label">商品描述</label>
+        <textarea class="form-textarea" value="{{productDesc}}" bindinput="onDescInput" placeholder="型号: PH-2024 Pro..." rows="3" />
+      </view>
+    </view>
+
+    <!-- 统计数据 -->
+    <view class="stats-grid">
+      <view class="card stat-card">
+        <view class="form-item">
+          <label class="form-label">兑换积分</label>
+          <view class="input-wrap">
+            <input class="form-input with-icon" type="number" value="{{points}}" bindinput="onPointsInput" />
+            <text class="input-icon">&#xe7f5;</text>
+          </view>
+        </view>
+      </view>
+      <view class="card stat-card">
+        <view class="form-item">
+          <label class="form-label">当前库存</label>
+          <view class="input-wrap">
+            <input class="form-input with-icon" type="number" value="{{stock}}" bindinput="onStockInput" />
+            <text class="input-icon inventory-icon">&#xe7fa;</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 状态选择 -->
+    <view class="card status-card">
+      <label class="form-label">商品状态</label>
+      <view class="status-selector">
+        <view class="status-btn {{status === 'on' ? 'active' : ''}}" bindtap="onStatusChange" data-status="on">
+          上架
+        </view>
+        <view class="status-btn {{status === 'off' ? 'active' : ''}}" bindtap="onStatusChange" data-status="off">
+          下架
+        </view>
+      </view>
+    </view>
+
+    <!-- 删除按钮 -->
+    <view class="danger-zone">
+      <view class="delete-btn" bindtap="onDelete">
+        <text class="iconfont">&#xe7fb;</text>
+        删除商品
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部保存按钮 -->
+  <view class="bottom-bar">
+    <view class="save-btn" bindtap="onSave">
+      <text class="iconfont save-icon">&#xe7fc;</text>
+      保存修改
+    </view>
+  </view>
+</view>

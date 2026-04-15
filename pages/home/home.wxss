@@ -102,7 +102,7 @@
 .quick-card {
   flex: 1;
   min-width: 0;
-  border-radius: 30rpx;
+  border-radius: 64rpx;
   height: 280rpx;
   box-sizing: border-box;
   position: relative;
@@ -177,7 +177,7 @@
 .quick-card-white {
   padding: 36rpx;
   background-color: #ffffff;
-  border-radius: 30rpx;
+  border-radius: 64rpx;
   border: 1rpx solid rgba(0, 0, 0, 0.04);
   box-shadow: 0 8rpx 36rpx rgba(0, 0, 0, 0.06),
     0 2rpx 8rpx rgba(0, 0, 0, 0.03);

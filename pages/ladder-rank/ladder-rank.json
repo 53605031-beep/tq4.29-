@@ -1,4 +1,4 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "天梯榜单"
+  "navigationStyle": "custom",
+  "usingComponents": {}
 }
