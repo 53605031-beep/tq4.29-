@@ -1,0 +1,9 @@
+{
+  "name": "lottery-my-wins",
+  "version": "1.0.0",
+  "description": "获取我的中奖记录",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

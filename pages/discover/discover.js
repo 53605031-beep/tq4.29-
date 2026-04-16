@@ -19,11 +19,15 @@ Page({
   },
 
   onDailyLottery() {
-    wx.showToast({ title: '每日抽奖', icon: 'none' });
+    wx.navigateTo({
+      url: '/pages/lottery/lottery'
+    });
   },
 
   onTrainingCamp() {
-    wx.showToast({ title: '台球训练营', icon: 'none' });
+    wx.navigateTo({
+      url: '/pages/training-camp/training-camp'
+    });
   },
 
   onEveryoneMatch() {

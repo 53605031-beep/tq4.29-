@@ -1,0 +1,110 @@
+<view class="page">
+  <!-- 顶部导航栏 -->
+  <view class="page-top">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="nav-bar">
+      <view class="nav-left">
+        <view class="nav-back" bindtap="onBack">
+          <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+        </view>
+        <view class="nav-user-info">
+          <text class="nav-username">{{chatUser.name}}</text>
+          <text class="nav-user-status">在线</text>
+        </view>
+      </view>
+      <view class="nav-right">
+        <view class="nav-info-btn" bindtap="onInfo">
+          <image class="nav-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y bindscrolltoupper="onScrollUpper">
+    <view class="main-inner">
+      <!-- 球局摘要卡片 -->
+      <view class="match-summary-card">
+        <view class="summary-decoration"></view>
+        <view class="summary-left">
+          <text class="summary-tag">确认详情</text>
+          <text class="summary-title">{{matchInfo.venueName}}</text>
+          <view class="summary-meta">
+            <view class="summary-meta-item">
+              <image class="summary-meta-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+              <text class="summary-meta-text">{{matchInfo.dateTime}}</text>
+            </view>
+            <view class="summary-meta-item">
+              <image class="summary-meta-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+              <text class="summary-meta-text">{{matchInfo.format}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="summary-right">
+          <view class="summary-icon-wrap">
+            <image class="summary-icon" src="/images/icons/icon-confirmation.svg" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 聊天区域 -->
+      <view class="chat-area">
+        <!-- 时间分隔线 -->
+        <view class="time-divider">
+          <text class="time-divider-text">今天下午 {{timeStamp}}</text>
+        </view>
+
+        <!-- 消息列表 -->
+        <view class="message-list">
+          <block wx:for="{{messages}}" wx:key="id">
+            <!-- 对方消息 -->
+            <view class="message-item message-other" wx:if="{{item.type === 'other'}}">
+              <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" />
+              <view class="message-bubble message-bubble-other">
+                <text class="message-text">{{item.content}}</text>
+              </view>
+            </view>
+
+            <!-- 用户消息 -->
+            <view class="message-item message-user" wx:if="{{item.type === 'user'}}">
+              <view class="message-bubble message-bubble-user">
+                <text class="message-text message-text-user">{{item.content}}</text>
+              </view>
+              <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            </view>
+          </block>
+
+          <!-- 对方正在输入 -->
+          <view class="typing-indicator" wx:if="{{isTyping}}">
+            <text class="typing-text">{{chatUser.name}} 正在输入...</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部输入栏 -->
+  <view class="input-bar">
+    <view class="input-bar-inner">
+      <view class="input-add-btn" bindtap="onAddFile">
+        <image class="input-btn-icon" src="/images/icons/icon-add.svg" mode="aspectFit" />
+      </view>
+      <view class="input-wrapper">
+        <input
+          class="input-field"
+          type="text"
+          placeholder="给 {{chatUser.name}} 发送消息..."
+          value="{{inputValue}}"
+          bindinput="onInput"
+          bindconfirm="onSend"
+          confirm-type="send"
+        />
+        <view class="input-send-btn {{inputValue ? 'input-send-btn-active' : ''}}" bindtap="onSend">
+          <image class="send-icon" src="/images/icons/icon-send.svg" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="input-mic-btn" bindtap="onVoice">
+        <image class="input-btn-icon" src="/images/icons/icon-mic.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+</view>

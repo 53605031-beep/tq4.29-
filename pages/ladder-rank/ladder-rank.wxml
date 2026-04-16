@@ -125,8 +125,12 @@
             </view>
           </view>
           <view class="rank-right">
-            <text class="rank-score">{{item.score}}</text>
-            <text class="rank-winrate">胜率 {{item.winRate}}</text>
+            <view class="rank-record">
+              <text class="rank-win">{{item.winCount}}胜</text>
+              <text class="rank-sep">|</text>
+              <text class="rank-lose">{{item.loseCount}}负</text>
+            </view>
+            <text class="rank-score">{{item.score}}分</text>
           </view>
         </view>
       </view>

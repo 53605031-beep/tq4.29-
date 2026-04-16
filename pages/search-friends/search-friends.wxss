@@ -1,0 +1,388 @@
+/* search-friends 页面样式 - 1:1 还原设计稿 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f6f7;
+  box-sizing: border-box;
+}
+
+/* ========== 顶部导航 ========== */
+.page-top-frost {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(180deg, #e6e8ea 0%, #f5f6f7 100%);
+}
+
+.status-bar-block {
+  width: 100%;
+}
+
+.app-header {
+  padding: 0 48rpx;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.header-back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+}
+
+.header-back-btn:active {
+  background-color: rgba(255, 255, 255, 0.8);
+  transform: scale(0.9);
+}
+
+.header-back-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.header-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #2c2f30;
+  letter-spacing: -0.5rpx;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.header-action-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+}
+
+.header-action-btn:active {
+  background-color: rgba(255, 255, 255, 0.8);
+  transform: scale(0.9);
+}
+
+.header-action-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* ========== 主内容区 ========== */
+.main-content {
+  padding: 32rpx 48rpx 96rpx;
+}
+
+/* ========== 搜索框 ========== */
+.search-section {
+  margin-bottom: 48rpx;
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 32rpx;
+  width: 40rpx;
+  height: 40rpx;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  height: 112rpx;
+  padding: 0 48rpx 0 112rpx;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 32rpx;
+  font-size: 30rpx;
+  color: #2c2f30;
+  box-shadow: 0 20rpx 60rpx -15px rgba(0, 0, 0, 0.05);
+}
+
+.search-input::placeholder {
+  color: #757778;
+}
+
+/* ========== 最近搜索 ========== */
+.recent-section {
+  margin-bottom: 48rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+}
+
+.section-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: rgba(44, 47, 48, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.clear-btn {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #135da0;
+  opacity: 0.6;
+}
+
+.clear-btn:active {
+  opacity: 1;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+}
+
+.tag-item {
+  padding: 20rpx 40rpx;
+  background-color: #eff1f2;
+  border-radius: 9999rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #595c5d;
+  transition: all 0.2s ease;
+}
+
+.tag-item:active {
+  background-color: #dadddf;
+  transform: scale(0.95);
+}
+
+/* ========== 热门球友 ========== */
+.hot-section {
+  margin-bottom: 48rpx;
+}
+
+.hot-section .section-header {
+  margin-bottom: 32rpx;
+}
+
+.section-line {
+  flex: 1;
+  height: 2rpx;
+  margin-left: 24rpx;
+  background: linear-gradient(to right, #dadddf, transparent);
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  transition: all 0.3s ease;
+}
+
+.player-card:active {
+  transform: scale(0.98);
+}
+
+.player-avatar-wrap {
+  position: relative;
+  width: 96rpx;
+  height: 96rpx;
+  flex-shrink: 0;
+}
+
+.player-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.verified-badge {
+  position: absolute;
+  bottom: -8rpx;
+  right: -8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  background-color: #1e692c;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #eff1f2;
+}
+
+.verified-icon {
+  width: 20rpx;
+  height: 20rpx;
+}
+
+.player-info {
+  flex: 1;
+  margin-left: 32rpx;
+}
+
+.player-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.rank-badge {
+  font-size: 18rpx;
+  font-weight: 700;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  letter-spacing: 0.05em;
+}
+
+.rank-badge-tertiary {
+  background-color: rgba(176, 254, 176, 0.3);
+  color: #186428;
+}
+
+.rank-badge-secondary {
+  background-color: rgba(255, 197, 166, 0.3);
+  color: #773400;
+}
+
+.rank-badge-default {
+  background-color: #dadddf;
+  color: #595c5d;
+}
+
+.player-skill {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #595c5d;
+}
+
+.add-btn {
+  width: 64rpx;
+  height: 64rpx;
+  margin-left: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #eff1f2;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.player-card:active .add-btn {
+  background-color: #135da0;
+}
+
+.add-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.player-card:active .add-icon {
+  filter: brightness(10);
+}
+
+/* ========== 提示区域 ========== */
+.hint-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 96rpx;
+  margin-top: 128rpx;
+}
+
+.hint-icon-wrap {
+  width: 128rpx;
+  height: 128rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e6e8ea;
+  border-radius: 48rpx;
+  margin-bottom: 32rpx;
+}
+
+.hint-icon {
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.hint-text {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #595c5d;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.hint-link {
+  color: #135da0;
+}
+
+/* ========== 装饰光效 ========== */
+.glow-1 {
+  position: fixed;
+  top: -10%;
+  right: -10%;
+  width: 40%;
+  height: 40%;
+  background: radial-gradient(circle, rgba(19, 93, 160, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(100rpx);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-2 {
+  position: fixed;
+  bottom: -10%;
+  left: -10%;
+  width: 30%;
+  height: 30%;
+  background: radial-gradient(circle, rgba(150, 67, 0, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(80rpx);
+  pointer-events: none;
+  z-index: 0;
+}

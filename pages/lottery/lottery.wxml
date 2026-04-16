@@ -1,0 +1,150 @@
+<view class="page">
+  <!-- 冷却提示层（不遮挡卡片） -->
+  <view class="cooling-hint" wx:if="{{isCoolingDown && !isLoading}}">
+    <text class="cooling-hint-text">下次可抽取</text>
+    <text class="cooling-hint-time">{{countdownText}}</text>
+  </view>
+
+  <!-- 顶栏毛玻璃 -->
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="back-btn" bindtap="onBack" hover-class="back-press">
+          <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+        </view>
+        <text class="header-title">击打邪恶土拨鼠</text>
+        <view class="header-right">
+          <!-- 占位保持标题居中 -->
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <scroll-view
+    class="main-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
+    <view class="main-inner">
+      <!-- 奖池说明 -->
+      <view class="pool-info">
+        <view class="pool-header">
+          <text class="pool-title">今日奖池</text>
+          <text class="pool-date">{{today}}</text>
+        </view>
+        <view class="pool-desc">
+          <text class="pool-desc-text">今日抽中任意一张即中奖</text>
+        </view>
+      </view>
+
+      <!-- 抽奖状态 -->
+      <view class="draw-status">
+        <view class="status-left">
+          <text class="status-label">今日已抽</text>
+          <text class="count-num">{{myStats.todayDraws >= 1 ? '1' : '0'}}</text>
+          <text class="count-unit">/ 1 次</text>
+        </view>
+        <view class="status-right">
+          <text class="status-label">下次抽取</text>
+          <text class="next-time">{{countdownText}}</text>
+        </view>
+      </view>
+
+      <!-- 我的抽奖记录 -->
+      <view class="my-draws" wx:if="{{myDraws.length > 0}}">
+        <view class="draws-title">我的记录</view>
+        <view class="draws-list">
+          <view 
+            class="draw-item {{item.isWinner ? 'winner' : ''}}"
+            wx:for="{{myDraws}}"
+            wx:key="position"
+          >
+            <text class="draw-position">第{{item.position}}张</text>
+            <text class="draw-content">{{item.content}}</text>
+            <text class="draw-result" wx:if="{{item.isWinner}}">🎉 中奖</text>
+            <text class="draw-result normal" wx:else>✨ 普通</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡片网格 -->
+      <view class="card-grid">
+        <view 
+          wx:for="{{cards}}"
+          wx:key="position"
+          data-position="{{item.position}}"
+          bindtap="{{item.status === 'available' && !isCoolingDown ? 'onCardTap' : ''}}"
+          hover-class="{{item.status === 'available' && !isCoolingDown ? 'card-press' : ''}}"
+        >
+          <!-- 背面（可抽取） -->
+          <view class="card-item available {{isCoolingDown ? 'cooling' : ''}}" wx:if="{{item.status === 'available'}}">
+            <view class="card-back">
+              <text class="card-number">{{item.position}}</text>
+              <text class="card-hint">点击抽取</text>
+            </view>
+          </view>
+          
+          <!-- 正面（已抽取-他人） -->
+          <view class="card-item taken" wx:elif="{{item.drawnBy}}">
+            <view class="card-front other">
+              <text class="card-number small">{{item.position}}</text>
+              <text class="drawn-text">{{item.drawnBy}}</text>
+              <text class="drawn-hint">已抽取</text>
+            </view>
+          </view>
+
+          <!-- 正面（已抽取-自己） -->
+          <view class="card-item taken" wx:else>
+            <view class="card-front mine {{item.isWinner ? 'winner' : ''}}">
+              <text class="card-number small">{{item.position}}</text>
+              <text class="my-content">{{item.content}}</text>
+              <text class="my-result" wx:if="{{item.isWinner}}">🎉 中奖</text>
+              <text class="my-result normal" wx:else>✨ 普通</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 昨日中奖榜 -->
+      <view class="yesterday-winners">
+        <view class="winners-header">
+          <text class="winners-title">📢 昨日中奖榜</text>
+        </view>
+        
+        <block wx:if="{{yesterdayWinners.length > 0}}">
+          <view class="winner-list">
+            <view 
+              class="winner-item {{item.rank <= 2 ? 'top' : ''}}"
+              wx:for="{{yesterdayWinners}}"
+              wx:key="rank"
+            >
+              <view class="winner-rank">
+                <text wx:if="{{item.rank === 1}}">🥇</text>
+                <text wx:elif="{{item.rank === 2}}">🥈</text>
+                <text wx:else>{{item.rank}}</text>
+              </view>
+              <image class="winner-avatar" src="{{item.userAvatar}}" mode="aspectFill" />
+              <view class="winner-info">
+                <text class="winner-name">{{item.userName}}</text>
+                <text class="winner-detail">抽中 {{item.prize}}（第{{item.position}}张）</text>
+              </view>
+              <view class="winner-prize">
+                <text>{{item.prize}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+        
+        <view wx:else class="winners-empty">
+          <text>昨天无人中奖，运气都被用光啦 😢</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部留白 -->
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

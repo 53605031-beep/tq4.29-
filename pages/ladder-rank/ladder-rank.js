@@ -4,7 +4,7 @@ Page({
   data: {
     statusBarHeight: 20,
     currentTab: 0,
-    tabs: ["全国", "省市", "区县", "球房"],
+    tabs: ["球房霸榜", "胜率榜", "参赛榜"],
     podium: [
       {
         rank: 2,
@@ -29,10 +29,10 @@ Page({
       }
     ],
     list: [
-      { rank: 4, name: "陈大力", score: "2,450", winRate: "78.5%", rankName: "大师 III", rankType: "tertiary", avatar: "/images/avatar-placeholder-2.svg" },
-      { rank: 5, name: "张美美", score: "2,320", winRate: "74.2%", rankName: "大师 II", rankType: "secondary", avatar: "/images/avatar-placeholder-1.svg" },
-      { rank: 6, name: "李思远", score: "2,180", winRate: "69.8%", rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-2.svg" },
-      { rank: 7, name: "周杰", score: "2,050", winRate: "65.5%", rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-1.svg" }
+      { rank: 4, name: "陈大力", score: "2,450", winRate: "78.5%", winCount: 28, loseCount: 8, rankName: "大师 III", rankType: "tertiary", avatar: "/images/avatar-placeholder-2.svg" },
+      { rank: 5, name: "张美美", score: "2,320", winRate: "74.2%", winCount: 22, loseCount: 9, rankName: "大师 II", rankType: "secondary", avatar: "/images/avatar-placeholder-1.svg" },
+      { rank: 6, name: "李思远", score: "2,180", winRate: "69.8%", winCount: 18, loseCount: 10, rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-2.svg" },
+      { rank: 7, name: "周杰", score: "2,050", winRate: "65.5%", winCount: 15, loseCount: 11, rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-1.svg" }
     ],
     myRank: {
       rank: 128,
@@ -59,7 +59,7 @@ Page({
   },
 
   onSearch() {
-    wx.showToast({ title: "搜索", icon: "none" });
+    wx.navigateTo({ url: "/pages/search-friends/search-friends" });
   },
 
   onHelp() {

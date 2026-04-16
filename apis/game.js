@@ -1,82 +1,266 @@
 /**
- * 约局相关接口封装（当前为本地模拟数据，上线后替换为真实请求）
+ * 约局相关接口封装 - 云开发版本
+ * 一张一张来 约局系统
  */
-const MOCK_NEARBY_LIST = [
-  {
-    id: "1",
-    tagPrimary: { text: "活跃中", type: "tertiary" },
-    tagSecondary: { text: "招募中", type: "green" },
-    distanceText: "1.2km · 距离最近",
-    title: "乐动·奥森羽毛球中心",
-    timeText: "19:00 - 21:00",
-    needText: "缺2人",
-    totalSlots: 8
-  },
-  {
-    id: "2",
-    tagPrimary: { text: "热门局", type: "hot" },
-    tagSecondary: { text: "进行中", type: "orange" },
-    distanceText: "3.5km · 绝佳口碑",
-    title: "王者台球俱乐部（国贸店）",
-    timeText: "20:30 - 23:00",
-    needText: "缺1人",
-    totalSlots: 4
-  },
-  {
-    id: "3",
-    tagPrimary: { text: "常规局", type: "regular" },
-    tagSecondary: { text: "招募中", type: "green" },
-    distanceText: "0.8km · 步行可达",
-    title: "静安网球中心·5号场",
-    timeText: "明天 10:00",
-    needText: "缺3人",
-    totalSlots: 4
-  }
-];
 
-/**
- * 模拟用户当前进行中的球局数据
- * status: waiting(等待加入) | playing(进行中) | null(无进行中球局)
- */
-const MOCK_ONGOING_MATCH = {
-  id: "M20260412001",
-  status: "playing",
-  venue: "水晶宫台球俱乐部",
-  playerA: {
-    name: "张三",
-    avatar: "/images/avatar-placeholder-1.svg"
-  },
-  playerB: {
-    name: "李四",
-    avatar: "/images/avatar-placeholder-2.svg"
-  }
-};
+const userApi = require('./user.js');
 
-/**
- * 获取附近约局列表（模拟异步）
- * @returns {Promise<Array>}
- */
-function fetchNearbyGames() {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(MOCK_NEARBY_LIST);
-    }, 200);
+// ========== 工具函数 ==========
+
+function callCloudFunction(name, data = {}) {
+  return wx.cloud.callFunction({
+    name: name,
+    data: data
   });
 }
 
+// ========== 约局列表 ==========
+
 /**
- * 获取当前用户进行中的球局
- * @returns {Promise<Object|null>} 返回球局数据或null(无进行中球局)
+ * 获取附近约局列表
+ * @param {Object} options - { longitude, latitude }
  */
-function fetchOngoingMatch() {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(null);
-    }, 300);
-  });
+async function fetchNearbyGames(options = {}) {
+  try {
+    const res = await callCloudFunction('matchList', {
+      ...options,
+      status: 'recruiting' // 只获取招募中的
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '获取约局列表失败' };
+  } catch (e) {
+    console.error('fetchNearbyGames error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 获取我的进行中球局
+ */
+async function fetchOngoingMatch() {
+  try {
+    const res = await callCloudFunction('myMatch', {
+      action: 'getOngoing'
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return res.result;
+    }
+    return { success: false, data: null };
+  } catch (e) {
+    console.error('fetchOngoingMatch error:', e);
+    return { success: false, data: null };
+  }
+}
+
+// ========== 球局详情 ==========
+
+/**
+ * 获取球局详情
+ * @param {string} matchId - 球局ID
+ */
+async function getMatchDetail(matchId) {
+  try {
+    const res = await callCloudFunction('matchDetail', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '获取详情失败' };
+  } catch (e) {
+    console.error('getMatchDetail error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+// ========== 创建球局 ==========
+
+/**
+ * 创建新球局
+ * @param {Object} matchData - 球局数据
+ */
+async function createMatch(matchData) {
+  try {
+    const res = await callCloudFunction('createMatch', {
+      venueId: matchData.venueId,
+      venueName: matchData.venueName,
+      venueAddress: matchData.venueAddress,
+      sportType: matchData.sportType || '台球',
+      gameFormat: matchData.gameFormat || 5, // 抢5局
+      matchTime: matchData.matchTime,
+      payType: matchData.payType || 'aa', // aa / host / split
+      notes: matchData.notes || ''
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '创建失败' };
+  } catch (e) {
+    console.error('createMatch error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+// ========== 加入/退出球局 ==========
+
+/**
+ * 加入球局
+ * @param {string} matchId - 球局ID
+ */
+async function joinMatch(matchId) {
+  try {
+    const res = await callCloudFunction('joinMatch', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.result?.error || res.errMsg || '加入失败' };
+  } catch (e) {
+    console.error('joinMatch error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 退出球局
+ * @param {string} matchId - 球局ID
+ */
+async function leaveMatch(matchId) {
+  try {
+    const res = await callCloudFunction('leaveMatch', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true };
+    }
+    return { success: false, error: res.result?.error || res.errMsg || '退出失败' };
+  } catch (e) {
+    console.error('leaveMatch error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+// ========== 球局状态管理 ==========
+
+/**
+ * 更新球局状态
+ * @param {string} matchId - 球局ID
+ * @param {string} status - 状态 waiting/playing/completed/cancelled
+ */
+async function updateMatchStatus(matchId, status) {
+  try {
+    const res = await callCloudFunction('updateMatchStatus', {
+      matchId,
+      status
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true };
+    }
+    return { success: false, error: res.errMsg || '更新失败' };
+  } catch (e) {
+    console.error('updateMatchStatus error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 确认到场
+ * @param {string} matchId - 球局ID
+ */
+async function confirmArrival(matchId) {
+  try {
+    const res = await callCloudFunction('confirmArrival', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true };
+    }
+    return { success: false, error: res.errMsg || '确认失败' };
+  } catch (e) {
+    console.error('confirmArrival error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+// ========== 比赛结算 ==========
+
+/**
+ * 提交比赛结果
+ * @param {string} matchId - 球局ID
+ * @param {Object} result - 比赛结果 { winnerId, loserId, winnerScore, loserScore }
+ */
+async function submitResult(matchId, result) {
+  try {
+    const res = await callCloudFunction('submitResult', {
+      matchId,
+      ...result
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '提交失败' };
+  } catch (e) {
+    console.error('submitResult error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+// ========== 聊天相关 ==========
+
+/**
+ * 获取聊天记录
+ * @param {string} matchId - 球局ID
+ */
+async function getChatHistory(matchId) {
+  try {
+    const res = await callCloudFunction('getChatHistory', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data || [] };
+    }
+    return { success: false, data: [] };
+  } catch (e) {
+    console.error('getChatHistory error:', e);
+    return { success: false, data: [] };
+  }
+}
+
+/**
+ * 发送消息
+ * @param {string} matchId - 球局ID
+ * @param {string} content - 消息内容
+ */
+async function sendMessage(matchId, content) {
+  try {
+    const res = await callCloudFunction('sendMessage', {
+      matchId,
+      content
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '发送失败' };
+  } catch (e) {
+    console.error('sendMessage error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
 }
 
 module.exports = {
   fetchNearbyGames,
-  fetchOngoingMatch
+  fetchOngoingMatch,
+  getMatchDetail,
+  createMatch,
+  joinMatch,
+  leaveMatch,
+  updateMatchStatus,
+  confirmArrival,
+  submitResult,
+  getChatHistory,
+  sendMessage
 };

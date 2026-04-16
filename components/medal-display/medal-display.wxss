@@ -1,0 +1,212 @@
+/**
+ * 勋章展示组件样式
+ */
+
+/* ========== 容器 ========== */
+.medal-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+/* 紧凑模式（横向排列） */
+.medal-container.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+/* ========== 尺寸变体 ========== */
+.medal-container.small .medal-item {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.medal-container.small .medal-name {
+  font-size: 18rpx;
+}
+
+.medal-container.normal .medal-item {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.medal-container.normal .medal-name {
+  font-size: 22rpx;
+}
+
+.medal-container.large .medal-item {
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.medal-container.large .medal-name {
+  font-size: 26rpx;
+}
+
+/* ========== 勋章项 ========== */
+.medal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow: 
+    0 4rpx 12rpx rgba(0, 0, 0, 0.06),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.medal-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  border-radius: 20rpx 20rpx 0 0;
+}
+
+/* 稀有度边框色 */
+.medal-item.legendary::before {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 50%, #f59e0b 100%);
+  box-shadow: 0 0 12rpx rgba(251, 191, 36, 0.6);
+}
+
+.medal-item.epic::before {
+  background: linear-gradient(90deg, #a855f7 0%, #c084fc 50%, #a855f7 100%);
+  box-shadow: 0 0 12rpx rgba(168, 85, 247, 0.6);
+}
+
+.medal-item.rare::before {
+  background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+  box-shadow: 0 0 12rpx rgba(59, 130, 246, 0.6);
+}
+
+.medal-item.common::before {
+  background: linear-gradient(90deg, #64748b 0%, #94a3b8 50%, #64748b 100%);
+  box-shadow: 0 0 12rpx rgba(148, 163, 184, 0.4);
+}
+
+/* 点击效果 */
+.medal-item:active {
+  transform: scale(0.95);
+}
+
+/* 紧凑模式调整 */
+.compact .medal-item {
+  width: auto !important;
+  height: auto !important;
+  flex-direction: row;
+  padding: 12rpx 20rpx;
+  gap: 12rpx;
+}
+
+.compact .medal-icon-wrap {
+  width: 48rpx !important;
+  height: 48rpx !important;
+}
+
+.compact .medal-icon {
+  width: 32rpx !important;
+  height: 32rpx !important;
+}
+
+.compact .medal-name {
+  font-size: 22rpx !important;
+  white-space: nowrap;
+}
+
+/* ========== 勋章图标容器 ========== */
+.medal-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid rgba(0, 0, 0, 0.08);
+}
+
+/* 稀有度图标光晕 */
+.medal-item.legendary .medal-icon-wrap {
+  box-shadow: 0 0 16rpx rgba(251, 191, 36, 0.5);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.medal-item.epic .medal-icon-wrap {
+  box-shadow: 0 0 16rpx rgba(168, 85, 247, 0.5);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.medal-item.rare .medal-icon-wrap {
+  box-shadow: 0 0 16rpx rgba(59, 130, 246, 0.5);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* 普通勋章 */
+.medal-item.common .medal-icon-wrap {
+  box-shadow: 0 0 8rpx rgba(148, 163, 184, 0.4);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.medal-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+/* ========== 勋章名称 ========== */
+.medal-name {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #2c2f30;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ========== 空状态 ========== */
+.empty-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx;
+  color: #94a3b8;
+  font-size: 24rpx;
+}
+
+/* ========== 动画效果 ========== */
+@keyframes medal-glow {
+  0%, 100% {
+    box-shadow: 0 0 8rpx currentColor;
+  }
+  50% {
+    box-shadow: 0 0 16rpx currentColor;
+  }
+}
+
+.medal-item.legendary .medal-icon-wrap {
+  animation: medal-glow 2s ease-in-out infinite;
+  color: #fbbf24;
+}
+
+.medal-item.epic .medal-icon-wrap {
+  animation: medal-glow 2.5s ease-in-out infinite;
+  color: #c084fc;
+}
+
+.medal-item.rare .medal-icon-wrap {
+  animation: medal-glow 3s ease-in-out infinite;
+  color: #60a5fa;
+}

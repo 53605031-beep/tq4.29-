@@ -1,0 +1,100 @@
+<view class="page">
+  <!-- 顶部导航 -->
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="header-left">
+          <view class="header-back-btn" bindtap="onBack">
+            <image class="header-back-icon" src="/images/icons/icon-back.svg" mode="aspectFit"></image>
+          </view>
+          <text class="header-title">搜索球友</text>
+        </view>
+        <view class="header-right">
+          <view class="header-action-btn" bindtap="onMore">
+            <image class="header-action-icon" src="/images/icons/icon-more.svg" mode="aspectFit"></image>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="main-content">
+    <!-- 搜索框 -->
+    <view class="search-section">
+      <view class="search-wrap">
+        <image class="search-icon" src="/images/icons/icon-search.svg" mode="aspectFit"></image>
+        <input
+          class="search-input"
+          type="text"
+          placeholder="输入昵称或球友号..."
+          value="{{searchKey}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+          confirm-type="search"
+        />
+      </view>
+    </view>
+
+    <!-- 最近搜索 -->
+    <view class="recent-section" wx:if="{{recentSearches.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">最近搜索</text>
+        <text class="clear-btn" bindtap="onClearAll">清除全部</text>
+      </view>
+      <view class="tag-list">
+        <view
+          wx:for="{{recentSearches}}"
+          wx:key="index"
+          class="tag-item"
+          data-value="{{item}}"
+          bindtap="onTagTap"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 热门球友 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <text class="section-title">热门球友</text>
+        <view class="section-line"></view>
+      </view>
+      <view class="player-list">
+        <view
+          wx:for="{{hotPlayers}}"
+          wx:key="index"
+          class="player-card"
+        >
+          <view class="player-avatar-wrap">
+            <image class="player-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+            <view class="verified-badge" wx:if="{{item.verified}}">
+              <image class="verified-icon" src="/images/icons/icon-verified-user.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+          <view class="player-info">
+            <view class="player-name-row">
+              <text class="player-name">{{item.name}}</text>
+              <text class="rank-badge rank-badge-{{item.rankType}}">{{item.rankName}}</text>
+            </view>
+            <text class="player-skill">{{item.skill}}</text>
+          </view>
+          <view class="add-btn" bindtap="onAddFriend">
+            <image class="add-icon" src="/images/icons/icon-person-add.svg" mode="aspectFit"></image>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提示区域 -->
+    <view class="hint-section">
+      <view class="hint-icon-wrap">
+        <image class="hint-icon" src="/images/icons/icon-groups.svg" mode="aspectFit"></image>
+      </view>
+      <text class="hint-text">没找到合适的球友？\n试试搜索感兴趣的<text class="hint-link">运动场馆</text></text>
+    </view>
+  </view>
+
+  <!-- 装饰光效 -->
+  <view class="glow-1"></view>
+  <view class="glow-2"></view>
+</view>

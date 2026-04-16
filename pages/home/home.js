@@ -75,6 +75,6 @@ Page({
 
   onCardDetail(e) {
     const { id } = e.detail;
-    wx.showToast({ title: "详情 " + id, icon: "none" });
+    wx.navigateTo({ url: `/pages/join-match-detail/join-match-detail?matchId=${id}` });
   }
 });

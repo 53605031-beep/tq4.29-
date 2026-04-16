@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "config": {
+    "timeout": 30000
+  }
+}

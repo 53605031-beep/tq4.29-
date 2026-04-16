@@ -1,0 +1,21 @@
+<view class="medal-container {{compact ? 'compact' : ''}} {{size}}">
+  <block wx:if="{{displayMedals.length > 0}}">
+    <view 
+      class="medal-item {{getMedalClass(item.rarity)}}"
+      wx:for="{{displayMedals}}"
+      wx:key="id"
+      data-medal="{{item}}"
+      bindtap="onMedalTap"
+    >
+      <view class="medal-icon-wrap">
+        <image class="medal-icon" src="{{item.icon}}" mode="aspectFit" />
+      </view>
+      <text class="medal-name" wx:if="{{!compact}}">{{item.name}}</text>
+    </view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty-hint" wx:else>
+    <text>暂无勋章</text>
+  </view>
+</view>

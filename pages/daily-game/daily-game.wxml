@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="back-btn" bindtap="onBackTap" hover-class="back-press">
+          <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+        </view>
+        <text class="header-title">每日线下小游戏</text>
+        <view class="placeholder-btn"></view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="main-inner">
+      <view class="hero-section">
+        <view class="hero-icon-wrap icon-game">
+          <image class="hero-icon" src="/images/icons/icon-gamepad.svg" mode="aspectFit" />
+        </view>
+        <text class="hero-title">轻松娱乐时光</text>
+        <text class="hero-desc">趣味互动小游戏，好友聚会必备</text>
+      </view>
+
+      <view class="content-section">
+        <view class="section-title">今日推荐游戏</view>
+        <view class="game-list">
+          <view class="game-item" wx:for="{{games}}" wx:key="id">
+            <view class="game-thumb">
+              <image src="{{item.thumb}}" mode="aspectFill" />
+            </view>
+            <view class="game-info">
+              <text class="game-name">{{item.name}}</text>
+              <text class="game-players">{{item.players}} 人已玩</text>
+            </view>
+            <view class="play-btn">去玩</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

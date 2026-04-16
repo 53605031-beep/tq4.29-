@@ -1,0 +1,569 @@
+/**
+ * 抽奖页面样式 - 击打邪恶土拨鼠
+ * Creamy & Vibrant Light 设计系统
+ */
+@import "../../styles/common.wxss";
+
+/* ========== 页面基础 ========== */
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f5f6f7;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* ========== 冷却提示（不遮挡卡片） ========== */
+.cooling-hint {
+  position: fixed;
+  top: 200rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16rpx);
+  -webkit-backdrop-filter: blur(16rpx);
+  border-radius: 40rpx;
+  padding: 24rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+
+.cooling-hint-text {
+  font-size: 22rpx;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cooling-hint-time {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #ef4444;
+  font-family: 'SF Mono', 'Menlo', monospace;
+  letter-spacing: 2rpx;
+}
+
+/* ========== 顶栏毛玻璃 ========== */
+.page-top-frost {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  background-color: rgba(245, 246, 247, 0.8);
+  backdrop-filter: blur(48rpx);
+  -webkit-backdrop-filter: blur(48rpx);
+  box-shadow: 0 8rpx 40rpx rgba(19, 93, 160, 0.05);
+}
+
+.status-bar-block {
+  width: 100%;
+  background-color: transparent;
+}
+
+.app-header {
+  background-color: transparent;
+}
+
+.header-inner {
+  padding: 24rpx 48rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+/* 返回按钮 */
+.back-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.back-press {
+  opacity: 0.7;
+  transform: scale(0.92);
+}
+
+.back-icon {
+  width: 44rpx;
+  height: 44rpx;
+  filter: brightness(0) saturate(100%) invert(35%) sepia(58%) saturate(1200%) hue-rotate(195deg) brightness(95%) contrast(92%);
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: -0.6rpx;
+  color: #1a365d;
+  flex: 1;
+  text-align: center;
+}
+
+.header-right {
+  width: 80rpx;
+  flex-shrink: 0;
+}
+
+/* ========== 主滚动区 ========== */
+.main-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+}
+
+.main-inner {
+  padding: 48rpx 32rpx 0;
+}
+
+/* ========== 奖池说明 ========== */
+.pool-info {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 32rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 
+    0 10rpx 40rpx -10rpx rgba(0, 0, 0, 0.06),
+    0 4rpx 6rpx -2rpx rgba(0, 0, 0, 0.02);
+}
+
+.pool-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.pool-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.pool-date {
+  font-size: 22rpx;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.pool-desc {
+  text-align: center;
+  padding: 8rpx 0;
+}
+
+.pool-desc-text {
+  font-size: 26rpx;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.pool-prizes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+}
+
+.prize-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.prize-photo {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid #f59e0b;
+  box-shadow: 0 8rpx 24rpx rgba(245, 158, 11, 0.3);
+}
+
+.prize-name {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2c2f30;
+}
+
+.prize-vs {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #ef4444;
+  padding: 16rpx;
+}
+
+/* ========== 抽奖状态 ========== */
+.draw-status {
+  display: flex;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 24rpx 32rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.status-label {
+  font-size: 22rpx;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.status-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.count-num {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #2b66c4;
+  line-height: 1;
+}
+
+.count-unit {
+  font-size: 22rpx;
+  color: #64748b;
+}
+
+.next-time {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #10b981;
+}
+
+/* ========== 我的抽奖记录 ========== */
+.my-draws {
+  margin-bottom: 32rpx;
+}
+
+.draws-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1a365d;
+  margin-bottom: 16rpx;
+  padding-left: 8rpx;
+}
+
+.draws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.draw-item {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.03);
+  border-left: 6rpx solid #e2e8f0;
+}
+
+.draw-item.winner {
+  border-left-color: #f59e0b;
+  background: linear-gradient(90deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.draw-position {
+  font-size: 22rpx;
+  color: #64748b;
+  min-width: 80rpx;
+}
+
+.draw-content {
+  flex: 1;
+  font-size: 26rpx;
+  color: #2c2f30;
+  font-weight: 600;
+}
+
+.draw-result {
+  font-size: 22rpx;
+  color: #f59e0b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.draw-result.normal {
+  color: #94a3b8;
+}
+
+/* ========== 卡片网格 ========== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12rpx;
+  margin-bottom: 48rpx;
+}
+
+.card-item {
+  aspect-ratio: 1;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.card-press {
+  transform: scale(0.95);
+  box-shadow: 0 8rpx 16rpx rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 可抽取状态 */
+.card-item.available {
+  background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+  border: 2rpx solid #fbbf24;
+  box-shadow: 
+    0 4rpx 12rpx rgba(251, 191, 36, 0.2),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.5);
+}
+
+/* 冷却中卡片变灰 */
+.card-item.available.cooling {
+  background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-color: #94a3b8;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+.card-item.available.cooling .card-number {
+  color: #94a3b8;
+}
+
+.card-item.available.cooling .card-hint {
+  color: #94a3b8;
+}
+
+.card-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  width: 100%;
+  height: 100%;
+}
+
+.card-number {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #92400e;
+  line-height: 1;
+}
+
+.card-hint {
+  font-size: 18rpx;
+  color: #b45309;
+  font-weight: 500;
+  transform: scale(0.9);
+}
+
+/* 已抽取（他人） */
+.card-item.taken {
+  background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
+  border: 2rpx solid #94a3b8;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-front.other {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  width: 100%;
+  height: 100%;
+}
+
+.card-front .card-number.small {
+  font-size: 20rpx;
+  color: #64748b;
+}
+
+.drawn-text {
+  font-size: 18rpx;
+  color: #475569;
+  font-weight: 600;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawn-hint {
+  font-size: 16rpx;
+  color: #94a3b8;
+}
+
+/* 已抽取（自己） */
+.card-front.mine {
+  background: linear-gradient(145deg, #dbeafe 0%, #bfdbfe 100%);
+  border: 2rpx solid #3b82f6;
+  box-shadow: 0 4rpx 12rpx rgba(59, 130, 246, 0.2);
+}
+
+.card-front.mine.winner {
+  background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 4rpx 12rpx rgba(245, 158, 11, 0.3);
+}
+
+.my-content {
+  font-size: 16rpx;
+  color: #1e40af;
+  font-weight: 600;
+  text-align: center;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+  margin-bottom: 4rpx;
+}
+
+.my-result {
+  font-size: 16rpx;
+  font-weight: 700;
+}
+
+.my-result.normal {
+  color: #64748b;
+}
+
+/* ========== 昨日中奖榜 ========== */
+.yesterday-winners {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 32rpx;
+  box-shadow: 0 10rpx 40rpx -10rpx rgba(0, 0, 0, 0.06);
+}
+
+.winners-header {
+  margin-bottom: 24rpx;
+}
+
+.winners-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1a365d;
+}
+
+.winner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.winner-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx;
+  background: #f8fafc;
+  border-radius: 16rpx;
+  transition: all 0.2s ease;
+}
+
+.winner-item.top {
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2rpx solid #f59e0b;
+}
+
+.winner-rank {
+  font-size: 40rpx;
+  line-height: 1;
+  min-width: 48rpx;
+  text-align: center;
+}
+
+.winner-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  border: 2rpx solid #e2e8f0;
+}
+
+.winner-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.winner-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.winner-detail {
+  font-size: 22rpx;
+  color: #64748b;
+}
+
+.winner-prize {
+  padding: 8rpx 16rpx;
+  background: #f59e0b;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.winners-empty {
+  text-align: center;
+  padding: 60rpx 40rpx;
+  color: #94a3b8;
+  font-size: 26rpx;
+}
+
+/* ========== 底部留白 ========== */
+.scroll-bottom-spacer {
+  height: 280rpx;
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+  color: #94a3b8;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 16rpx;
+}
+
+.empty-text {
+  font-size: 26rpx;
+}

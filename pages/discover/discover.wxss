@@ -169,7 +169,26 @@
   background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
 }
 
-/* 卡片文字 */
+/* ========== 抽奖卡片角标 ========== */
+.lottery-card {
+  position: relative;
+}
+
+.lottery-badge {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 18rpx;
+  font-weight: 700;
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(239, 68, 68, 0.4);
+  letter-spacing: 0.5rpx;
+}
+
+/* ========== 卡片文字 ========== */
 .card-content {
   display: flex;
   flex-direction: column;

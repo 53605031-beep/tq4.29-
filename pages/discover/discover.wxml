@@ -32,14 +32,17 @@
     <view class="main-inner">
       <!-- 核心入口宫格卡片 2×2 -->
       <view class="entry-grid">
-        <!-- 击打楚霸王 -->
-        <view class="cream-card" bindtap="onDailyLottery" hover-class="card-press">
+        <!-- 击打邪恶土拨鼠 -->
+        <view class="cream-card lottery-card" bindtap="onDailyLottery" hover-class="card-press">
           <view class="card-icon icon-lottery">
             <image src="/images/icons/icon-auto-awesome.svg" mode="aspectFit" />
           </view>
           <view class="card-content">
-            <view class="card-title">击打楚霸王</view>
-            <view class="card-desc">神秘好礼天天送</view>
+            <view class="card-title">击打邪恶土拨鼠</view>
+            <view class="card-desc">🔥 今日36张卡，2张中大奖</view>
+          </view>
+          <view class="lottery-badge">
+            <text>火热进行中</text>
           </view>
         </view>
 

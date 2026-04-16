@@ -1,0 +1,8 @@
+{
+  "name": "matchDetail",
+  "version": "1.0.0",
+  "description": "获取球局详情",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="back-btn" bindtap="onBackTap" hover-class="back-press">
+          <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+        </view>
+        <text class="header-title">传统人人赛</text>
+        <view class="placeholder-btn"></view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="main-inner">
+      <view class="hero-section">
+        <view class="hero-icon-wrap icon-match">
+          <image class="hero-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+        </view>
+        <text class="hero-title">全民竞技赢奖金</text>
+        <text class="hero-desc">实时匹配对手，公平竞技比拼</text>
+      </view>
+
+      <view class="content-section">
+        <view class="section-title">进行中的比赛</view>
+        <view class="match-list">
+          <view class="match-item" wx:for="{{matches}}" wx:key="id">
+            <view class="match-info">
+              <text class="match-name">{{item.name}}</text>
+              <text class="match-time">{{item.time}}</text>
+              <view class="match-prize">
+                <image class="prize-icon" src="/images/icons/icon-credit.svg" mode="aspectFit" />
+                <text>奖金 {{item.prize}}</text>
+              </view>
+            </view>
+            <view class="join-btn">立即参加</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

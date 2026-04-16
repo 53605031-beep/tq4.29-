@@ -15,7 +15,11 @@
     "pages/add-venue/add-venue",
     "pages/venue-select/venue-select",
     "pages/credit-center/credit-center",
-    "pages/ladder-rank/ladder-rank"
+    "pages/ladder-rank/ladder-rank",
+    "pages/search-friends/search-friends",
+    "pages/join-match-detail/join-match-detail",
+    "pages/chat-dialog/chat-dialog",
+    "pages/lottery/lottery"
   ],
   "window": {
     "navigationBarTextStyle": "black",

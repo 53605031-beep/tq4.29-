@@ -1,0 +1,8 @@
+{
+  "name": "matchChat",
+  "version": "1.0.0",
+  "description": "球局聊天功能",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

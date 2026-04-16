@@ -27,6 +27,7 @@
 
 .app-header {
   background-color: transparent;
+  padding-right: 168rpx;
 }
 
 .header-inner {
@@ -442,23 +443,45 @@
 }
 
 .rank-right {
-  text-align: right;
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4rpx;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
 }
 
 .rank-score {
-  font-size: 32rpx;
+  font-size: 36rpx;
   font-weight: 900;
   color: #135da0;
+  letter-spacing: 0.3rpx;
 }
 
-.rank-winrate {
-  font-size: 20rpx;
+.rank-record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  font-size: 32rpx;
   font-weight: 700;
-  color: rgba(44, 47, 48, 0.4);
+  padding: 4rpx 12rpx;
+  background-color: #f7f8fa;
+  border-radius: 12rpx;
+}
+
+.rank-win {
+  font-size: 32rpx;
+  color: #186428;
+}
+
+.rank-sep {
+  opacity: 0.3;
+}
+
+.rank-lose {
+  font-size: 32rpx;
+  color: #b31b25;
 }
 
 /* 底部留白 */
@@ -479,14 +502,14 @@
 }
 
 .my-rank-card {
-  width: 100%;
-  background-color: #2b66c4;
+  margin: 0 32rpx;
+  background-color: #1a1a1a;
   border-radius: 24rpx;
   padding: 24rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 20rpx 60rpx rgba(19, 93, 160, 0.2);
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
   border: 2rpx solid rgba(255, 255, 255, 0.1);
   pointer-events: auto;
 }

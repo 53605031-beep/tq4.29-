@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "config": {
+    "timeout": 30000
+  },
+  "triggers": [
+    {
+      "name": "dailyTrigger",
+      "type": "timer",
+      "config": "0 0 0 * * * *"
+    }
+  ]
+}
