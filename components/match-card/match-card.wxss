@@ -100,6 +100,32 @@
   line-height: 1.28;
 }
 
+.host-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 12rpx;
+  gap: 8rpx;
+}
+
+.host-avatar {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.host-name {
+  font-size: 24rpx;
+  color: #595c5d;
+  font-weight: 500;
+}
+
+.host-label {
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
 /* 底部：左「时间 + 人数」横向，右胖圆角按钮 —— 对齐设计稿比例 */
 .match-card-footer {
   display: flex;

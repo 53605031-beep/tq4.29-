@@ -35,7 +35,22 @@
           </view>
         </view>
         <text class="player-name {{playerA.isWinner ? '' : 'muted'}}">{{playerA.name}}</text>
-        <view class="result-btn {{playerA.isWinner ? 'btn-win' : ''}}">胜</view>
+        <view class="result-btn {{playerA.isWinner ? 'btn-win' : ''}}" bindtap="onSetWinner" data-player="A">
+          {{playerA.isWinner ? '胜' : '负'}}
+        </view>
+        <!-- 比分输入 -->
+        <view class="score-input-wrap">
+          <text class="score-input-label">比分</text>
+          <input
+            class="score-input"
+            type="number"
+            value="{{playerA.score}}"
+            bindchange="onScoreChange"
+            data-player="A"
+            min="0"
+            max="{{maxScore}}"
+          />
+        </view>
       </view>
 
       <!-- VS -->
@@ -50,7 +65,22 @@
           </view>
         </view>
         <text class="player-name {{playerB.isWinner ? '' : 'muted'}}">{{playerB.name}}</text>
-        <view class="result-btn {{playerB.isWinner ? 'btn-win' : ''}}">负</view>
+        <view class="result-btn {{playerB.isWinner ? 'btn-win' : ''}}" bindtap="onSetWinner" data-player="B">
+          {{playerB.isWinner ? '胜' : '负'}}
+        </view>
+        <!-- 比分输入 -->
+        <view class="score-input-wrap">
+          <text class="score-input-label">比分</text>
+          <input
+            class="score-input"
+            type="number"
+            value="{{playerB.score}}"
+            bindchange="onScoreChange"
+            data-player="B"
+            min="0"
+            max="{{maxScore}}"
+          />
+        </view>
       </view>
     </view>
 
@@ -67,7 +97,7 @@
               </view>
             </block>
           </view>
-          <text class="score-label">抢7胜</text>
+          <text class="score-label">抢{{maxScore}}胜</text>
         </view>
 
         <view class="score-divider"></view>
@@ -82,7 +112,7 @@
               </view>
             </block>
           </view>
-          <text class="score-label">抢7胜</text>
+          <text class="score-label">抢{{maxScore}}胜</text>
         </view>
       </view>
     </view>
@@ -98,13 +128,21 @@
         <text class="stat-value stat-blue">{{scoreChange}} <text class="stat-unit">积分</text></text>
       </view>
     </view>
+
+    <!-- 提示 -->
+    <view class="tips-card">
+      <text class="tips-text">点击"胜/负"按钮选择胜者，点击比分输入实际比分后确认结算</text>
+    </view>
   </view>
 
   <!-- 底部确认按钮 -->
   <view class="bottom-bar">
-    <view class="confirm-btn" bindtap="onConfirmSettlement">
+    <view class="confirm-btn" bindtap="onConfirmSettlement" wx:if="{{!scoreSubmitted}}">
       <text class="confirm-text">确认结算</text>
       <text class="confirm-icon">✓</text>
+    </view>
+    <view class="confirm-btn confirmed-btn" wx:if="{{scoreSubmitted}}">
+      <text class="confirm-text">已结算</text>
     </view>
   </view>
 

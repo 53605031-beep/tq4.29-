@@ -1,0 +1,59 @@
+<view class="container">
+  <!-- 通知列表 -->
+  <view wx:if="{{isLoading && notificationList.length === 0}}" class="loading-wrap">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <view wx:elif="{{loadError && notificationList.length === 0}}" class="empty-wrap">
+  <view class="empty-icon">
+    <image class="empty-icon-img" src="/images/icons/icon-notification.svg" mode="aspectFit" />
+  </view>
+    <text class="empty-text">加载失败</text>
+    <text class="empty-sub-text">请下拉刷新重试</text>
+  </view>
+
+  <view wx:elif="{{isEmpty}}" class="empty-wrap">
+  <view class="empty-icon">
+    <image class="empty-icon-img" src="/images/icons/icon-notification.svg" mode="aspectFit" />
+  </view>
+    <text class="empty-text">暂无通知</text>
+  </view>
+
+  <view wx:else class="notification-list">
+    <view
+      wx:for="{{notificationList}}"
+      wx:key="_id"
+      class="notification-item {{item.isNew ? 'is-new' : ''}}"
+      bindtap="onNotificationTap"
+      data-item="{{item}}"
+    >
+      <view class="notification-icon-wrap" style="background-color: {{item.iconColor}}20;">
+        <view class="notification-icon {{item.iconType === 'check_circle' ? 'icon-check' : ''}} {{item.iconType === 'cancel' ? 'icon-cancel' : ''}} {{item.iconType === 'chat' ? 'icon-chat' : ''}} {{item.iconType === 'notifications' ? 'icon-notify' : ''}}">
+          <image wx:if="{{item.iconType === 'check_circle'}}" class="icon-img" src="/images/icons/icon-check.svg" mode="aspectFit" />
+          <image wx:elif="{{item.iconType === 'cancel'}}" class="icon-img" src="/images/icons/icon-close.svg" mode="aspectFit" />
+          <image wx:elif="{{item.iconType === 'chat'}}" class="icon-img" src="/images/icons/icon-chat.svg" mode="aspectFit" />
+          <image wx:else class="icon-img" src="/images/icons/icon-notification.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="notification-content">
+        <view class="notification-header">
+          <text class="notification-title">{{item.title}}</text>
+          <text class="notification-time">{{item.time}}</text>
+        </view>
+        <text class="notification-desc">{{item.content}}</text>
+      </view>
+
+      <view wx:if="{{item.isNew}}" class="unread-dot"></view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view wx:if="{{isLoading && notificationList.length > 0}}" class="loading-more">
+    <text class="loading-more-text">加载中...</text>
+  </view>
+
+  <view wx:if="{{!hasMore && notificationList.length > 0}}" class="no-more">
+    <text class="no-more-text">— 没有更多了 —</text>
+  </view>
+</view>

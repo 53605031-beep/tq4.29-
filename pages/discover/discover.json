@@ -1,4 +1,6 @@
 {
   "navigationStyle": "custom",
-  "usingComponents": {}
+  "usingComponents": {
+    "notification-bar": "/components/notification-bar/notification-bar"
+  }
 }

@@ -1,9 +1,0 @@
-{
-  "name": "lottery-ranking",
-  "version": "1.0.0",
-  "description": "天梯榜单",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

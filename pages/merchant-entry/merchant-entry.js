@@ -1,26 +1,15 @@
-const { getNavLayout } = require("../../utils/system.js");
-
-const HEADER_AVATAR =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuC798BcCcHzmP3JB3gCZXljrVo9KldnLBNU_Vr1Nd2msxPA7BpwPGOiom4WzETl3F26kmABKkK_W8CCGAM2G-JmobkeHqkfRvQmTGi7NSiqBf_8cs2f62XF5BunuRVOoPj_C4iaCU0S7ehGVXe42apxIQDCMiodr-F3jptlXpLknOUdaJaYtMXlc-IlTPO-QOAec2I4UPZV-vWVw-IbJSbYp7Q59xxonRSQsJbYnfekwg87_S18TwMxCFHbJVZGWOxftT4EpyWaMniA";
-
-const HERO_AVATAR_1 =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuCwQHn3D6gb4VXQRwpdw-Mte9noTTIkCo8v3Bf39oLSV7pC_1Kot-XuDSk2q47rt-tmTa1BX2UfkT5mu2-e7rMv4WCer8f5K7RwSCyi2T0lPmgViKCW8qyYCG5mcCLKyEpRy4BhuqAo4yDQ_PuLHKqkEszm7txxrJGWl8TPwzPMyggP6H3uYJL9ksP5CzqL9pyd9goSOzLSCDfhhoo_6J_hJY_c0uPLY4kuwgbywlZt_UIGyw7o4-IUrjyc8Md0QOcrf6yHO9OW-jju";
-
-const HERO_AVATAR_2 =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuAGT9gg0xjf_UfACSWeHNI6EDdwlROMt-s_t1HAmkYqIsA_DasYtvboHyghtN90txQAwZevopYjoYsv8q33mH1994WvdlLVAUi60dK21kWTQHNi1mv4tclkpQydQT0l5g772Vzx2UO_BmxD6VaDLR6B-DuSWKDAoODcTeqVNIKTdRAg5JP5RSEn-X_CzLFZSt9g0cGIvtp8a1eJgsEGPwsqMxICVrDM2L6vBCo2EyRS-G2zcMYqKGh0lHHCt_l4dyJ_SzGCKdGzetzy";
-
-const POOL_BG =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuBR2Grgx7r1k2VLhAshIenFL8MYorqCiwfxsl7arO0Ou_GQGg36DbzTkd5fTmcvah8iCtwXAZGK0QzJn2sobm3LGVTtFg0xJeOP6wTKoyQhzP7psyz4AiylJMfiaBW7HDkQ_asXxTp8niI2KrCzX10JottrYdZlSfAul--627hyXNEI9b8l8hWs83e55bQrrz2e9R5dS8ZTiz6Nfh52r-pnVd5_ExVugQApWVVCTUpYPLm2dTZxHM_ev3wNFlLQFFs6-X4bpCkwraye";
+const { getNavLayout, uploadImagesToCloud } = require("../../utils/system.js");
+const { submitMerchantApplication, getMyInfo, getMerchantApplications } = require("../../apis/user.js");
 
 const MAX_PHOTOS = 5;
 
 Page({
   data: {
     statusBarHeight: 20,
-    headerAvatar: HEADER_AVATAR,
-    heroAvatar1: HERO_AVATAR_1,
-    heroAvatar2: HERO_AVATAR_2,
-    poolBg: POOL_BG,
+    headerAvatar: "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
+    heroAvatar1: "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
+    heroAvatar2: "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
+    poolBg: "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
     form: {
       hallName: "",
       address: "",
@@ -28,46 +17,67 @@ Page({
       phone: ""
     },
     photoPaths: [],
-    licensePath: ""
+    licensePath: "",
+    isSubmitting: false
   },
 
   onLoad() {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
-
-    // 检查商家入驻状态
-    const merchantInfo = wx.getStorageSync("merchantInfo");
-    if (merchantInfo && merchantInfo.hallName) {
-      if (merchantInfo.approved) {
-        // 已审核通过 → 直接跳转商家后台
-        wx.redirectTo({
-          url: "/pages/merchant-dashboard/merchant-dashboard"
-        });
-        return;
-      } else {
-        // 已提交待审核 → 显示提示
-        wx.showToast({ title: "您的申请正在审核中，请耐心等待", icon: "none", duration: 3000 });
-      }
-    }
+    this.checkMerchantStatus();
   },
 
-  onMenuTap() {
-    wx.navigateBack({
-      fail: () => {
-        wx.switchTab({ url: "/pages/profile/profile" });
+  async checkMerchantStatus() {
+    const [infoRes, appsRes] = await Promise.all([getMyInfo(), getMerchantApplications({ type: 'merchant', myOnly: true })]);
+
+    if (infoRes.success && infoRes.data) {
+      if (infoRes.data.isMerchant) {
+        wx.redirectTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
+        return;
       }
-    });
+    }
+
+    if (appsRes.success && appsRes.data?.list?.length > 0) {
+      const list = appsRes.data.list;
+      // 检查是否有被拒绝的申请
+      const rejectedApp = list.find(a => a.status === 'rejected');
+      if (rejectedApp) {
+        wx.showModal({
+          title: '入驻申请未通过',
+          content: `您的商家入驻申请未通过审核${rejectedApp.hallName ? `（球房："${rejectedApp.hallName}"）` : ''}，请重新提交。`,
+          showCancel: false,
+          confirmText: '重新申请',
+          success: (res) => {
+            if (res.confirm) {
+              // 可以清空之前的申请记录，让用户重新填写
+              // 或者直接留在页面让用户修改
+            }
+          }
+        });
+        return;
+      }
+      // 检查是否有待审核的申请
+      const pendingApp = list.find(a => a.status === 'pending');
+      if (pendingApp) {
+        wx.showModal({
+          title: '已有待审核申请',
+          content: `您的球房"${pendingApp.hallName}"正在审核中，请耐心等待`,
+          showCancel: false,
+          confirmText: '我知道了',
+          complete: () => wx.navigateBack()
+        });
+        return;
+      }
+    }
   },
 
   onInput(e) {
     const { field } = e.currentTarget.dataset;
     const { value } = e.detail;
 
-    // 正在打字：存到临时变量，不触发 setData，避免和键盘渲染打架
     this._inputDraft = this._inputDraft || {};
     this._inputDraft[field] = value;
 
-    // 防抖：打字期间不立即同步，300ms 后统一存 data（相当于自然停顿时自动保存）
     if (this._inputTimer) clearTimeout(this._inputTimer);
     this._inputTimer = setTimeout(() => {
       if (this._inputDraft) {
@@ -138,8 +148,7 @@ Page({
     this.setData({ photoPaths: next });
   },
 
-  onSubmit() {
-    // 提交前立即把打字草稿刷入 data，避免刚打完字还没触发防抖就提交
+  async onSubmit() {
     if (this._inputTimer) {
       clearTimeout(this._inputTimer);
       if (this._inputDraft) {
@@ -151,6 +160,7 @@ Page({
         this._inputDraft = null;
       }
     }
+
     const { hallName, address, contactName, phone } = this.data.form;
     if (!hallName.trim()) {
       wx.showToast({ title: "请填写球房名称", icon: "none" });
@@ -168,23 +178,103 @@ Page({
       wx.showToast({ title: "请填写联系电话", icon: "none" });
       return;
     }
+    const phoneRegex = /^1[3-9]\d{9}$/;
+    if (!phoneRegex.test(phone.trim())) {
+      wx.showToast({ title: "手机号格式不正确，请重新填写", icon: "none" });
+      return;
+    }
 
-    // 存入本地存储，商家后台直接读取
-    wx.setStorageSync("merchantInfo", {
+    if (this.data.isSubmitting) return;
+    this.setData({ isSubmitting: true });
+
+    let finalPhotoUrls = this.data.photoPaths;
+    let finalLicenseUrl = this.data.licensePath;
+
+    // 上传球房照片
+    if (this.data.photoPaths.length > 0) {
+      wx.showLoading({ title: "上传球房照片...", mask: true });
+      const photoResult = await uploadImagesToCloud(this.data.photoPaths, 'venues/photos/');
+      wx.hideLoading();
+      if (photoResult.success && photoResult.fileIDs && photoResult.fileIDs.length > 0) {
+        finalPhotoUrls = photoResult.fileIDs;
+      } else if (photoResult.errors && photoResult.errors.length > 0) {
+        const confirmed = await new Promise(resolve => {
+          wx.showModal({
+            title: "部分图片上传失败",
+            content: photoResult.errors[0] + "，是否继续提交？",
+            success: (r) => resolve(r.confirm)
+          });
+        });
+        if (!confirmed) {
+          this.setData({ isSubmitting: false });
+          return;
+        }
+      }
+    }
+
+    // 上传营业执照
+    if (this.data.licensePath) {
+      wx.showLoading({ title: "上传营业执照...", mask: true });
+      const licenseResult = await uploadImagesToCloud([this.data.licensePath], 'venues/licenses/');
+      wx.hideLoading();
+      if (licenseResult.success && licenseResult.fileIDs && licenseResult.fileIDs.length > 0) {
+        finalLicenseUrl = licenseResult.fileIDs[0];
+      } else {
+        const confirmed = await new Promise(resolve => {
+          wx.showModal({
+            title: "营业执照上传失败",
+            content: "是否继续提交？",
+            success: (r) => resolve(r.confirm)
+          });
+        });
+        if (!confirmed) {
+          this.setData({ isSubmitting: false });
+          return;
+        }
+      }
+    }
+
+    // 统一调用提交
+    await this.doSubmit(hallName, address, contactName, phone, finalPhotoUrls, finalLicenseUrl);
+  },
+
+  async doSubmit(hallName, address, contactName, phone, photoUrls, licenseUrl) {
+    wx.showLoading({ title: "提交中...", mask: true });
+
+    const res = await submitMerchantApplication({
       hallName: hallName.trim(),
       address: address.trim(),
       contactName: contactName.trim(),
       phone: phone.trim(),
-      hours: "10:00 - 02:00",
-      approved: false,  // 待审核状态
-      approvedAt: Date.now()
+      photoUrls,
+      licenseUrl
     });
 
-    wx.showToast({ title: "提交成功，请等待管理员审核", icon: "none" });
+    wx.hideLoading();
+    this.setData({ isSubmitting: false });
 
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 1500);
+    if (res && res.success) {
+      wx.showToast({ title: "提交成功，请等待管理员审核", icon: "none", duration: 3000 });
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 2000);
+    } else {
+      const msg = res && res.error ? res.error : "提交失败，请重试";
+      wx.showModal({
+        title: "提交失败",
+        content: msg,
+        showCancel: false,
+        confirmText: "我知道了"
+      });
+    }
+  },
+
+  onMenuTap() {
+    wx.navigateBack({
+      fail: () => {
+        wx.switchTab({ url: "/pages/profile/profile" });
+      }
+    });
   },
 
   onNavHome() {

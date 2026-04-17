@@ -1,0 +1,8 @@
+{
+  "name": "sendMessage",
+  "version": "1.0.0",
+  "description": "发送球局聊天消息",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

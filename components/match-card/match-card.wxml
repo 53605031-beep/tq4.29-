@@ -14,6 +14,11 @@
       <text class="distance-text">{{item.distanceText}}</text>
     </view>
     <view class="venue-title">{{item.title}}</view>
+    <view class="host-row" wx:if="{{item.host}}">
+      <image class="host-avatar" src="{{item.host.avatar || '/images/avatar-placeholder-1.svg'}}" mode="aspectFill" />
+      <text class="host-name">{{item.host.name}}</text>
+      <text class="host-label">发起</text>
+    </view>
   </view>
   <view class="match-card-footer">
     <view class="footer-meta">

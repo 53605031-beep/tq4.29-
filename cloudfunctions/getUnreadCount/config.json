@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "requiredPrivatePermissions": [],
+  "desc": "获取用户未读通知数量"
+}

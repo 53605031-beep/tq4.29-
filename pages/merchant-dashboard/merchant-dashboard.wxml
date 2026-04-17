@@ -29,8 +29,11 @@
     </view>
   </view>
 
-  <scroll-view class="main-scroll" scroll-y>
+  <scroll-view class="main-scroll" scroll-y bindrefresherrefresh="onPullDownRefresh" refresher-enabled>
     <view class="main-inner">
+
+      <!-- 消息通知横幅 -->
+      <notification-bar />
 
       <!-- 统计卡片区 -->
       <view class="stats-grid">
@@ -96,6 +99,10 @@
               <view class="edit-btn" bindtap="onEditProduct" data-id="{{item.id}}">
                 <image class="edit-icon" src="/images/icons/icon-tune.svg" mode="aspectFit" />
                 <text class="edit-btn-text">编辑详情</text>
+              </view>
+              <view class="delete-btn" bindtap="onDeleteProduct" data-id="{{item.id}}">
+                <image class="edit-icon" src="/images/icons/icon-delete.svg" mode="aspectFit" />
+                <text class="delete-btn-text">删除商品</text>
               </view>
             </view>
           </view>

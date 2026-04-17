@@ -1,110 +1,172 @@
+const { getNavLayout, uploadImagesToCloud } = require("../../utils/system.js");
+const { getProduct, updateProduct } = require("../../apis/merchant.js");
+
+const MAX_PHOTOS = 5;
+
 Page({
   data: {
-    productId: '',
-    productImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAIkJeZYodyrBKzeww0nv5L5Q_-4rBro8OsIF3sayqbHa5o3EArgeaUJvpjMd7FoqaDtAtowQaxXyJ991gvDOat3G_sa87Z2bLqqRF8WhCpFpYsPPEpWXgQ3loRSipgyDpcQDUkH_Jnmrk-ecuAdLxTTB8siIRKxKVAaEHke4d34DN909Z2D9ylBe_MaIZ7_I4ldCakz1LEjSBGwHUp3ldHuwyZp-ZnXW1Ec3qxF4OocPboHJDAmKS8WMYTs1-1SMO943gm5L-FInHf',
-    productName: '幻影碳素职业球杆',
-    productDesc: '型号: PH-2024 Pro',
-    points: '2800',
-    stock: '12',
-    status: 'on'
+    statusBarHeight: 20,
+    productId: "",
+    form: {
+      name: "",
+      category: "",
+      price: "",
+      stock: "",
+      description: "",
+      inStock: true
+    },
+    photoPaths: [],
+    originalPhotoUrls: [],
+    isSubmitting: false,
+    isLoading: false
   },
 
   onLoad(options) {
+    const nav = getNavLayout();
+    this.setData({ statusBarHeight: nav.statusBarHeight });
+
     if (options.id) {
       this.setData({ productId: options.id });
-      this.loadProductDetail(options.id);
+      this.loadProduct(options.id);
+    } else {
+      wx.showToast({ title: "参数错误", icon: "none" });
+      setTimeout(() => wx.navigateBack(), 1500);
     }
   },
 
-  async loadProductDetail(id) {
-    // 实际项目中调用接口获取商品详情
-    // const res = await fetch('/apis/merchant/product/detail', { id });
-    // this.setData({ ...res.data });
+  async loadProduct(id) {
+    this.setData({ isLoading: true });
+    wx.showLoading({ title: "加载中...", mask: true });
+
+    const res = await getProduct(id);
+    wx.hideLoading();
+    this.setData({ isLoading: false });
+
+    if (res.success && res.data) {
+      const p = res.data;
+      this.setData({
+        form: {
+          name: p.name,
+          category: p.category || "",
+          price: String(p.price),
+          stock: String(p.stock),
+          description: p.description || "",
+          inStock: p.inStock
+        },
+        photoPaths: p.photoUrls || [],
+        originalPhotoUrls: p.photoUrls || []
+      });
+    } else {
+      wx.showToast({ title: "加载失败", icon: "none" });
+      setTimeout(() => wx.navigateBack(), 1500);
+    }
   },
 
-  onBack() {
-    wx.navigateBack();
+  onInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail.value;
+    this.setData({ [`form.${field}`]: value });
   },
 
-  onChooseImage() {
+  onToggleInStock(e) {
+    this.setData({ "form.inStock": e.detail.value });
+  },
+
+  onChoosePhotos() {
+    const { photoPaths } = this.data;
+    const remain = MAX_PHOTOS - photoPaths.length;
+    if (remain <= 0) {
+      wx.showToast({ title: "最多5张", icon: "none" });
+      return;
+    }
     wx.chooseImage({
-      count: 1,
-      sizeType: ['compressed'],
-      sourceType: ['album', 'camera'],
+      count: remain,
+      sizeType: ["compressed"],
+      sourceType: ["album", "camera"],
       success: (res) => {
-        this.setData({ productImage: res.tempFilePaths[0] });
+        const next = [...photoPaths, ...res.tempFilePaths].slice(0, MAX_PHOTOS);
+        this.setData({ photoPaths: next });
       }
     });
   },
 
-  onNameInput(e) {
-    this.setData({ productName: e.detail.value });
-  },
-
-  onDescInput(e) {
-    this.setData({ productDesc: e.detail.value });
-  },
-
-  onPointsInput(e) {
-    this.setData({ points: e.detail.value });
-  },
-
-  onStockInput(e) {
-    this.setData({ stock: e.detail.value });
-  },
-
-  onStatusChange(e) {
-    const { status } = e.currentTarget.dataset;
-    this.setData({ status });
-  },
-
-  onDelete() {
-    wx.showModal({
-      title: '确认删除',
-      content: '确定要删除该商品吗？此操作不可撤销。',
-      confirmColor: '#b31b25',
-      success: (res) => {
-        if (res.confirm) {
-          this.deleteProduct();
-        }
-      }
+  onRemovePhoto(e) {
+    const { index } = e.currentTarget.dataset;
+    const { photoPaths } = this.data;
+    this.setData({
+      photoPaths: photoPaths.filter((_, i) => i !== index)
     });
   },
 
-  async deleteProduct() {
-    // 实际项目中调用接口删除商品
-    // await fetch('/apis/merchant/product/delete', { id: this.data.productId });
-    wx.showToast({ title: '删除成功', icon: 'success' });
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 1500);
-  },
+  async onSubmit() {
+    const { form, photoPaths, productId } = this.data;
+    const { name, category, price, stock, description, inStock } = form;
 
-  onSave() {
-    if (!this.data.productName) {
-      wx.showToast({ title: '请输入商品名称', icon: 'none' });
+    if (!name.trim()) {
+      wx.showToast({ title: "请填写商品名称", icon: "none" });
+      return;
+    }
+    if (!price.trim() || isNaN(Number(price)) || Number(price) <= 0) {
+      wx.showToast({ title: "请填写正确的价格", icon: "none" });
+      return;
+    }
+    if (!stock.trim() || isNaN(Number(stock)) || Number(stock) < 0) {
+      wx.showToast({ title: "请填写正确的库存", icon: "none" });
       return;
     }
 
-    wx.showLoading({ title: '保存中...' });
+    this.setData({ isSubmitting: true });
 
-    // 实际项目中调用接口保存
-    // const res = await fetch('/apis/merchant/product/save', {
-    //   id: this.data.productId,
-    //   name: this.data.productName,
-    //   desc: this.data.productDesc,
-    //   points: this.data.points,
-    //   stock: this.data.stock,
-    //   status: this.data.status,
-    //   image: this.data.productImage
-    // });
-
-    setTimeout(() => {
+    let finalPhotoUrls = photoPaths;
+    if (photoPaths.length > 0) {
+      wx.showLoading({ title: "上传商品图片...", mask: true });
+      const photoResult = await uploadImagesToCloud(photoPaths, 'products/');
       wx.hideLoading();
-      wx.showToast({ title: '保存成功', icon: 'success' });
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
-    }, 800);
+      if (photoResult.success && photoResult.fileIDs && photoResult.fileIDs.length > 0) {
+        finalPhotoUrls = photoResult.fileIDs;
+      } else if (photoResult.errors && photoResult.errors.length > 0) {
+        const confirmed = await new Promise(resolve => {
+          wx.showModal({
+            title: "部分图片上传失败",
+            content: photoResult.errors[0] + "，是否继续提交？",
+            success: (r) => resolve(r.confirm)
+          });
+        });
+        if (!confirmed) {
+          this.setData({ isSubmitting: false });
+          return;
+        }
+      }
+    }
+
+    await this.doUpdateProduct(productId, name, category, price, stock, description, finalPhotoUrls, inStock);
+  },
+
+  async doUpdateProduct(productId, name, category, price, stock, description, photoUrls, inStock) {
+    wx.showLoading({ title: "保存中...", mask: true });
+
+    const res = await updateProduct(productId, {
+      name: name.trim(),
+      category: category.trim(),
+      price: Number(price),
+      stock: Number(stock),
+      description: description.trim(),
+      photoUrls,
+      inStock
+    });
+
+    wx.hideLoading();
+    this.setData({ isSubmitting: false });
+
+    if (res.success) {
+      wx.showToast({ title: "保存成功", icon: "success" });
+      setTimeout(() => wx.navigateBack(), 1500);
+    } else {
+      wx.showToast({ title: res.error || "保存失败", icon: "none" });
+    }
+  },
+
+  onBack() {
+    wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/profile/profile" }) });
   }
 });

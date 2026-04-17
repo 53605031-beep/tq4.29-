@@ -1,0 +1,9 @@
+{
+  "name": "get-merchant-applications",
+  "version": "1.0.0",
+  "description": "获取商家申请列表",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

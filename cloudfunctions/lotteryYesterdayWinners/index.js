@@ -16,43 +16,50 @@ exports.main = async (event, context) => {
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayStr = formatDate(yesterday);
 
-  // 获取昨日中奖记录
-  const winnersRes = await db.collection('draw-records')
-    .where({
-      date: yesterdayStr,
-      isWinner: true
-    })
-    .orderBy('drawTime', 'asc')
-    .get();
+  try {
+    // 获取昨日中奖记录
+    const winnersRes = await db.collection('draw-records')
+      .where({
+        date: yesterdayStr,
+        isWinner: true
+      })
+      .orderBy('drawTime', 'asc')
+      .get();
 
-  const winners = await Promise.all(winnersRes.data.map(async (w, idx) => {
-    // 查询用户信息
-    let userName = '神秘玩家';
-    let userAvatar = '';
-    try {
-      const userRes = await db.collection('users').where({ userId: w.userId }).get();
-      if (userRes.data.length > 0) {
-        userName = userRes.data[0].nickname || '神秘玩家';
-        userAvatar = userRes.data[0].avatarUrl || '';
+    const winners = await Promise.all(winnersRes.data.map(async (w, idx) => {
+      let userName = '神秘玩家';
+      let userAvatar = '';
+      try {
+        const userRes = await db.collection('users').where({ userId: w.userId }).get();
+        if (userRes.data.length > 0) {
+          userName = userRes.data[0].nickName || '神秘玩家';
+          userAvatar = userRes.data[0].avatarUrl || '';
+        }
+      } catch (e) {
+        console.error('获取中奖用户信息失败:', e);
       }
-    } catch (e) {}
+
+      return {
+        rank: idx + 1,
+        userId: w.userId,
+        userName: userName,
+        userAvatar: userAvatar,
+        position: w.position,
+        content: w.content,
+        drawTime: w.drawTime
+      };
+    }));
 
     return {
-      rank: idx + 1,
-      userId: w.userId,
-      userName: userName,
-      userAvatar: userAvatar,
-      position: w.position,
-      content: w.content,
-      drawTime: w.drawTime
+      success: true,
+      data: {
+        date: yesterdayStr,
+        winners: winners
+      }
     };
-  }));
 
-  return {
-    success: true,
-    data: {
-      date: yesterdayStr,
-      winners: winners
-    }
-  };
+  } catch (e) {
+    console.error('lotteryYesterdayWinners error:', e);
+    return { success: false, error: e.message || '获取中奖名单失败' };
+  }
 };

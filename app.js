@@ -2,7 +2,6 @@ const { login } = require('./apis/user.js');
 
 App({
   onLaunch() {
-    // 初始化云开发
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
     } else {
@@ -12,44 +11,26 @@ App({
       });
     }
 
-    // 启动时自动登录
-    this.doLogin();
+    this.autoLogin();
   },
 
-  /**
-   * 自动登录
-   */
-  doLogin() {
-    wx.login({
-      success: () => {
-        // 获取微信用户信息
-        wx.getUserProfile({
-          desc: '用于完善用户资料',
-          success: (res) => {
-            const userInfo = res.userInfo;
-            login({
-              nickName: userInfo.nickName,
-              avatarUrl: userInfo.avatarUrl,
-              gender: userInfo.gender
-            }).then(result => {
-              if (result.success) {
-                console.log('用户登录成功', result.data.isNew ? '(新用户)' : '(老用户)');
-              } else {
-                console.error('登录失败:', result.error);
-              }
-            });
-          },
-          fail: () => {
-            // 用户拒绝授权，也进行匿名登录
-            login({}).then(result => {
-              if (result.success) {
-                console.log('匿名登录成功');
-              }
-            });
-          }
-        });
-      }
-    });
+  autoLogin() {
+    const nickName = '球友' + Math.floor(1000 + Math.random() * 9000);
+    console.log('开始自动登录，随机昵称:', nickName);
+    
+    login({ nickName, avatarUrl: '', gender: 0 })
+      .then(result => {
+        console.log('登录结果:', JSON.stringify(result));
+        if (result.success) {
+          const userInfo = wx.getStorageSync('userInfo');
+          console.log('保存的用户信息:', JSON.stringify(userInfo));
+        } else {
+          console.error('登录失败:', result.error);
+        }
+      })
+      .catch(e => {
+        console.error('登录异常:', e);
+      });
   },
 
   globalData: {}

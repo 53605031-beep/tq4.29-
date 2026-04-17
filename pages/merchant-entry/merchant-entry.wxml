@@ -19,6 +19,9 @@
 
   <!-- 整页滚动区域 -->
   <view class="content-wrap">
+    <!-- 消息通知横幅 -->
+    <notification-bar />
+
     <view class="hero-card">
       <view class="hero-text-col">
         <text class="hero-title">开启您的专业球房之旅</text>

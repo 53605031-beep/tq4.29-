@@ -487,7 +487,7 @@
 
 .table-inner {
   display: inline-block;
-  min-width: 1200rpx;
+  min-width: 1520rpx;
   vertical-align: top;
 }
 
@@ -510,8 +510,13 @@
 }
 
 .th-name {
-  flex: 0 0 340rpx;
-  width: 340rpx;
+  flex: 0 0 480rpx;
+  width: 480rpx;
+}
+
+.th-contact {
+  flex: 0 0 220rpx;
+  width: 220rpx;
 }
 
 .th-time {
@@ -551,15 +556,15 @@
 }
 
 .td-name {
-  flex: 0 0 340rpx;
-  width: 340rpx;
-  gap: 32rpx;
+  flex: 0 0 480rpx;
+  width: 480rpx;
+  gap: 24rpx;
 }
 
 .merchant-logo-wrap {
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 24rpx;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
   overflow: hidden;
   background-color: #e6e8ea;
   flex-shrink: 0;
@@ -580,14 +585,37 @@
 }
 
 .merchant-name {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 700;
   color: #2c2f30;
+  word-break: break-all;
 }
 
 .merchant-id {
   font-size: 24rpx;
   color: #595c5d;
+  word-break: break-all;
+  line-height: 1.4;
+}
+
+.td-contact {
+  flex: 0 0 220rpx;
+  width: 220rpx;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8rpx;
+  white-space: normal;
+}
+
+.contact-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+}
+
+.contact-phone {
+  font-size: 24rpx;
+  color: #135da0;
 }
 
 .td-time {
@@ -669,6 +697,19 @@
 }
 
 .btn-pass-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.btn-detail {
+  padding: 16rpx 32rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.btn-detail-text {
   font-size: 24rpx;
   font-weight: 700;
   color: #ffffff;

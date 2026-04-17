@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "requiredPrivatePermissions": [],
+  "desc": "写入用户通知"
+}

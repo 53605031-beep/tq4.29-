@@ -28,6 +28,9 @@
     show-scrollbar="{{false}}"
   >
     <view class="main-inner">
+      <!-- 消息通知横幅 -->
+      <notification-bar />
+
       <view class="quick-grid">
         <view
           class="quick-card quick-card-primary"

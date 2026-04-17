@@ -1,0 +1,139 @@
+.container {
+  min-height: 100vh;
+  background-color: #f5f6f7;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.loading-wrap,
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 200rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-icon-img {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.notification-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-img {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #595c5d;
+}
+
+.empty-sub-text {
+  font-size: 24rpx;
+  color: #abadae;
+  margin-top: 12rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #757778;
+}
+
+.notification-list {
+  padding: 24rpx;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 16rpx;
+  position: relative;
+}
+
+.notification-item.is-new {
+  background-color: #fff9f2;
+}
+
+.notification-icon-wrap {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-icon {
+  font-size: 40rpx;
+}
+
+.notification-content {
+  flex: 1;
+  margin-left: 24rpx;
+  overflow: hidden;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.notification-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2c2f30;
+}
+
+.notification-time {
+  font-size: 22rpx;
+  color: #abadae;
+}
+
+.notification-desc {
+  font-size: 26rpx;
+  color: #595c5d;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.unread-dot {
+  width: 16rpx;
+  height: 16rpx;
+  background-color: #b31b25;
+  border-radius: 50%;
+  position: absolute;
+  top: 32rpx;
+  right: 32rpx;
+}
+
+.loading-more,
+.no-more {
+  padding: 32rpx;
+  text-align: center;
+}
+
+.loading-more-text,
+.no-more-text {
+  font-size: 24rpx;
+  color: #abadae;
+}

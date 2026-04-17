@@ -1,0 +1,8 @@
+{
+  "name": "updateMatchStatus",
+  "version": "1.0.0",
+  "description": "更新球局状态",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

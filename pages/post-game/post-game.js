@@ -1,20 +1,23 @@
 const { getNavLayout } = require("../../utils/system.js");
+const { createMatch } = require("../../apis/game.js");
 
 Page({
   data: {
     statusBarHeight: 20,
     venue: {
-      name: "乔氏台球会馆 (高新店)",
-      address: "高新区科技路10号华奥大厦2层"
+      name: "",
+      address: "",
+      id: ""
     },
     timeOptions: ["14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"],
-    selectedTimeIndex: 2,
-    selectedTimeText: "14:30",
+    selectedTimeIndex: -1,
+    selectedTimeText: "",
     currentGameType: 1,
     currentFormat: 5,
     currentPayType: 1,
     canSubmit: false,
-    actionHintText: "请先选择球房和时间"
+    actionHintText: "请先选择球房和时间",
+    isPublishing: false
   },
 
   onLoad(options) {
@@ -70,12 +73,40 @@ Page({
     });
   },
 
-  onPublish() {
-    if (!this.data.canSubmit) return;
-    const matchId = "M" + Date.now();
-    wx.showToast({ title: "发布成功", icon: "success" });
-    setTimeout(() => {
-      wx.redirectTo({ url: `/pages/post-success/post-success?matchId=${matchId}` });
-    }, 1000);
+  async onPublish() {
+    if (!this.data.canSubmit || this.data.isPublishing) return;
+
+    const { venue, selectedTimeText, currentFormat, currentPayType } = this.data;
+    if (!venue.name || !selectedTimeText) return;
+
+    const payTypeMap = { 1: 'aa', 2: 'host', 3: 'split' };
+    const sportTypeMap = { 1: '台球', 2: '乒乓球', 3: '羽毛球', 4: '网球' };
+
+    this.setData({ isPublishing: true });
+
+    const matchTime = new Date();
+    const [hour, minute] = selectedTimeText.split(':');
+    matchTime.setHours(parseInt(hour), parseInt(minute), 0, 0);
+
+    const res = await createMatch({
+      venueId: venue.id || '',
+      venueName: venue.name,
+      venueAddress: venue.address || '',
+      sportType: sportTypeMap[this.data.currentGameType] || '台球',
+      gameFormat: currentFormat,
+      matchTime: matchTime.toISOString(),
+      payType: payTypeMap[currentPayType] || 'aa'
+    });
+
+    this.setData({ isPublishing: false });
+
+    if (res.success && res.data?.matchId) {
+      wx.showToast({ title: "发布成功", icon: "success" });
+      setTimeout(() => {
+        wx.redirectTo({ url: `/pages/post-success/post-success?matchId=${res.data.matchId}` });
+      }, 1500);
+    } else {
+      wx.showToast({ title: res.error || "发布失败", icon: "none" });
+    }
   }
 });

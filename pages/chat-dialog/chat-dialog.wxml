@@ -16,6 +16,9 @@
         <view class="nav-info-btn" bindtap="onInfo">
           <image class="nav-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
         </view>
+        <view class="nav-save-btn" bindtap="onSaveChat">
+          <image class="nav-icon" src="/images/icons/icon-save.svg" mode="aspectFit" />
+        </view>
       </view>
     </view>
   </view>
@@ -58,7 +61,7 @@
           <block wx:for="{{messages}}" wx:key="id">
             <!-- 对方消息 -->
             <view class="message-item message-other" wx:if="{{item.type === 'other'}}">
-              <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" />
+              <image class="message-avatar" src="{{item.avatar || '/images/avatar-placeholder-1.svg'}}" mode="aspectFill" />
               <view class="message-bubble message-bubble-other">
                 <text class="message-text">{{item.content}}</text>
               </view>
@@ -69,7 +72,7 @@
               <view class="message-bubble message-bubble-user">
                 <text class="message-text message-text-user">{{item.content}}</text>
               </view>
-              <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" />
+              <image class="message-avatar" src="{{item.avatar || '/images/avatar-placeholder-2.svg'}}" mode="aspectFill" />
             </view>
           </block>
 

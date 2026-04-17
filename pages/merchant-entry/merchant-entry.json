@@ -1,4 +1,7 @@
 {
   "navigationStyle": "custom",
-  "navigationBarTitleText": "商家入驻申请"
+  "navigationBarTitleText": "商家入驻申请",
+  "usingComponents": {
+    "notification-bar": "/components/notification-bar/notification-bar"
+  }
 }

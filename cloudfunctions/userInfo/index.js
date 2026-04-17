@@ -24,6 +24,7 @@ async function getUserInfo(openId) {
     totalScore: user.totalScore || 0,
     ladderLevel: user.ladderLevel || 0,
     ladderPoints: user.ladderPoints || 0,
+    isMerchant: user.isMerchant || false,
     createdAt: user.createdAt
   };
 }

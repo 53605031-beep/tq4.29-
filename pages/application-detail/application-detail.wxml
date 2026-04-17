@@ -1,0 +1,151 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  <view class="top-bar">
+    <view class="top-bar-left">
+      <view class="icon-btn" bindtap="onMenuTap">
+        <image class="icon-img" src="/images/icons/icon-arrow-left.svg" mode="aspectFit" />
+      </view>
+      <text class="top-title">申请详情</text>
+    </view>
+    <view class="top-bar-right">
+      <view class="status-badge">
+        <view class="status-dot"></view>
+        <text class="status-text">待审核</text>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner" wx:if="{{application && !isLoading}}">
+      <!-- 基本信息卡片 -->
+      <view class="info-card">
+        <view class="card-header-row">
+          <view class="hall-icon-wrap">
+            <image class="hall-icon" src="/images/icons/icon-stadium.svg" mode="aspectFit" />
+          </view>
+          <view class="hall-info">
+            <text class="hall-name">{{application.name}}</text>
+            <text class="hall-address">{{application.address}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 联系信息 -->
+      <view class="section-card">
+        <view class="section-header">
+          <view class="section-icon-wrap">
+            <image class="section-icon" src="/images/icons/icon-contact.svg" mode="aspectFit" />
+          </view>
+          <text class="section-title">联系方式</text>
+        </view>
+        <view class="info-row">
+          <view class="info-item">
+            <text class="info-label">联系人</text>
+            <text class="info-value">{{application.contactName}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">联系电话</text>
+            <view class="phone-wrap">
+              <text class="info-value info-value-phone" bindtap="onCall">{{application.phone}}</text>
+              <view class="call-btn" bindtap="onCall">
+                <image class="call-icon" src="/images/icons/icon-phone.svg" mode="aspectFit" />
+                <text class="call-text">拨打</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 申请信息 -->
+      <view class="section-card">
+        <view class="section-header">
+          <view class="section-icon-wrap section-icon-blue">
+            <image class="section-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
+          </view>
+          <text class="section-title">申请信息</text>
+        </view>
+        <view class="info-row">
+          <view class="info-item">
+            <text class="info-label">申请类型</text>
+            <text class="info-value">{{application.type === 'merchant' ? '商家入驻' : '添加球房'}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">所属区域</text>
+            <text class="info-value">{{application.region}}</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item info-item-full">
+            <text class="info-label">申请时间</text>
+            <text class="info-value">{{application.createdAt}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 证照照片 -->
+      <view class="section-card" wx:if="{{application.allPhotos.length > 0}}">
+        <view class="section-header">
+          <view class="section-icon-wrap section-icon-orange">
+            <image class="section-icon" src="/images/icons/icon-photo.svg" mode="aspectFit" />
+          </view>
+          <text class="section-title">证照照片</text>
+          <text class="photo-count">{{application.allPhotos.length}} 张</text>
+        </view>
+        <view class="photo-grid">
+          <view class="photo-cell" wx:for="{{application.allPhotos}}" wx:key="{{index}}" bindtap="onPreviewPhoto" data-index="{{index}}">
+            <image class="photo-img" src="{{item}}" mode="aspectFill" />
+            <view class="photo-overlay">
+              <image class="zoom-icon" src="/images/icons/icon-zoom.svg" mode="aspectFit" />
+            </view>
+            <text class="photo-tag {{index === 0 ? 'photo-tag-license' : ''}}">{{index === 0 ? '营业执照' : '实拍 ' + index}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 无照片提示 -->
+      <view class="section-card empty-photos" wx:if="{{application.allPhotos.length === 0}}">
+        <view class="empty-photo-wrap">
+          <image class="empty-photo-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+          <text class="empty-photo-text">暂未上传证照照片</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="action-section">
+        <view class="action-btn action-btn-reject" bindtap="onReject">
+          <image class="action-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+          <text class="action-text">拒绝申请</text>
+        </view>
+        <view class="action-btn action-btn-pass" bindtap="onApprove">
+          <image class="action-icon" src="/images/icons/icon-check.svg" mode="aspectFit" />
+          <text class="action-text">通过申请</text>
+        </view>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-wrap" wx:if="{{isLoading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 图片预览 -->
+  <view class="preview-mask {{showPhotoPreview ? 'preview-mask-show' : ''}}" bindtap="onClosePreview" wx:if="{{application}}">
+    <view class="preview-content" catchtap="">
+      <swiper class="preview-swiper" current="{{previewIndex}}" bindchange="onPreviewChange">
+        <swiper-item wx:for="{{application.allPhotos}}" wx:key="{{index}}">
+          <image class="preview-img" src="{{item}}" mode="aspectFit" />
+        </swiper-item>
+      </swiper>
+      <view class="preview-footer">
+        <text class="preview-indicator">{{previewIndex + 1}} / {{application.allPhotos.length}}</text>
+        <text class="preview-tip">{{previewIndex === 0 ? '营业执照' : '实拍图 ' + previewIndex}}</text>
+      </view>
+      <view class="preview-close" bindtap="onClosePreview">
+        <image class="close-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+</view>

@@ -14,7 +14,8 @@ Page({
       wx.showToast({ title: "暂无详情", icon: "none" });
       return;
     }
-    fetchOngoingMatch().then((match) => {
+    fetchOngoingMatch().then((res) => {
+      const match = res?.success ? res.data : null;
       if (match && match.status === "waiting") {
         wx.navigateTo({ url: `/pages/match-waiting/match-waiting?matchId=${this.data.matchId}` });
       } else if (match && match.status === "playing") {

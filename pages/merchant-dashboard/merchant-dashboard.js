@@ -1,119 +1,175 @@
 const { getNavLayout } = require("../../utils/system.js");
+const { getMyVenue, getProductList, updateProduct, deleteProduct } = require("../../apis/merchant.js");
 
 const PRODUCT_ICONS = {
   poolCue:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuBvUXRWpDOnVz5w3poSa7l2gJloh60gPYzle85qvojt3u7XVsNABnu6QwAKx8nzx7dEo4LYADr-O5vQkSGHM1OUeR0aNVBoQZKE8ztweFTpY8ccpFogOeDOpgd_qk650Rv3yBWsao2CUYFPS9yGbnfL7GBrsuMgx3ncXtWKuj4LOUS7Qble-wKXGBGbtg76g2FseBxO3BksTpL5G54YUEY_XFqdW1_p4lUcoST60og8pbTBhiojxgWuH6fDev5B8xeAsyV3MCKFIU7h",
+    "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
   chalk:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuDM44EZyDYSrtcjhX2EnM_JsddzOVVNVl97ajsKggXvjCTfAar0ieV79TD51rjerxDkwtwQH_GKFdQ5fCL6XG2lXrXKoJh6LCbmrY8oc2Q2gYsc7vtVhdKM5W5f7_QVRETn0qI0sXy06BJJ9RySMsPWmkBej6cBlvvOfEMWmruZ-X_rBEfaJDGuAPY_UgnJNghSkt9c5j6eel28bsaLOLCn7Bc-h04mx8WQjHhKX48AJsAj-NPAVqoaJh5vzj_bVn8xIFMYky-NahI-",
+    "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
   glove:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuD_FhLmCuCYC79iBaWCjNhGALFYOLTwHKDLfPBNIUhA5C8fYJytcKsWuEv2RDH52VMizgwE3L582_ar1Oi0XLmMSkbHrUkRBQByPI1bKD-0zQlaxKwsxV5ibwB1ZiTHslDTY8VtUOW4H1DT3fZ_NfIvHKWJxouwNe0F37DIi2TWFbULJ8aO3sUR16A3hAP7LPZ5Mhnz8UcCYxg3Lu9nt5D5Ev4Ie6ghRODsnTuO23Gs6K1KtXBA_MK6t6dbXMYBhHenwPZ80wJIcZYE",
+    "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
   cleaner:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuA6kKyWWu8KNj4b_tfvHTRI55bMZ5PCE2dLOwxJP-UKw3p1OrQ1injHkyvIK4hHXmfJWqIGEMtnW2vfxvrOroWsPwYL-EA_XqHRsqpxODf68XiKSgFckBnFDw2nT1tjK48TIThOnsafN5x3YYsNVIcrGaw5ZMBDsIXq7Oo5DIzF7Sa_GoK5BWVIrflLnOzuIvKsBxe_L6nkb5s3HYuFUW5K4qCQoeJtn8ach1FzgzPmEwFFzGyu89Nub0lBRK4s5wg5OxMuiyIlUX7d"
+    "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png"
 };
 
 Page({
   data: {
     statusBarHeight: 20,
 
-    hallName: "星爵台球竞技馆",
-    hallAddress: "朝阳区工体北路11号 3层",
-    hallHours: "10:00 - 02:00",
+    venue: null,
+    hallName: "加载中...",
+    hallAddress: "",
+    hallHours: "",
 
-    inventoryValue: "42,850.00",
-    productCount: "24",
+    inventoryValue: "0.00",
+    productCount: "0",
 
-    products: [
-      {
-        id: "p1",
-        name: "星爵定制枫木球杆",
-        price: "12,000",
-        category: "球杆器材",
-        stock: 12,
-        stockText: "件",
-        inStock: true,
-        isOut: false,
-        img: PRODUCT_ICONS.poolCue
-      },
-      {
-        id: "p2",
-        name: "专业级防滑巧克粉",
-        price: "500",
-        category: "消耗配件",
-        stock: 150,
-        stockText: "件",
-        inStock: true,
-        isOut: false,
-        img: PRODUCT_ICONS.chalk
-      },
-      {
-        id: "p3",
-        name: "三指透气专业手套",
-        price: "1,800",
-        category: "缺货",
-        stock: 0,
-        stockText: "件",
-        inStock: false,
-        isOut: true,
-        img: PRODUCT_ICONS.glove
-      },
-      {
-        id: "p4",
-        name: "纳米级球体清洗液",
-        price: "2,500",
-        category: "护理用品",
-        stock: 42,
-        stockText: "件",
-        inStock: true,
-        isOut: false,
-        img: PRODUCT_ICONS.cleaner
-      }
-    ],
+    products: [],
+    allProducts: [],
+    isLoading: false,
+    isEmpty: false,
+    page: 1,
+    pageSize: 20,
+    hasMore: false,
+
+    searchKeyword: "",
 
     userAvatar:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBlT4S32SCNlopIn-MzxQ6xZxNW_HOFQzBYBkqmnzque8Rj4ogzZzVAeWZ5H-1yLjzwmVP06HNQFOrUfMzCw4gXaY8sIOAC-s22mSH15UeqsKxHZuwOznbeWWIbdYVUixEvGPKi3yO8gDIfnA7MmlcsY9f8BkwyyFnvRegBqsFDp758Af8yMKvFtpDpM2QQkooWsSbFRhDgt-6xls-5OvHpthp8kM4oSk649xj7iJo-tJsXacq00ujs5fe6p7w6j0amEmNksGxSz8i6"
+      "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png"
   },
 
   onLoad() {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+  },
 
-    const merchantInfo = wx.getStorageSync("merchantInfo");
-    if (merchantInfo && merchantInfo.hallName) {
+  onShow() {
+    this.loadVenueInfo();
+  },
+
+  async loadVenueInfo() {
+    this.setData({ isLoading: true });
+    wx.showLoading({ title: "加载中...", mask: true });
+
+    const res = await getMyVenue();
+    wx.hideLoading();
+
+    if (res.success && res.data) {
       this.setData({
-        hallName: merchantInfo.hallName,
-        hallAddress: merchantInfo.address || "",
-        hallHours: merchantInfo.hours || "10:00 - 02:00"
+        venue: res.data,
+        hallName: res.data.name,
+        hallAddress: res.data.address,
+        hallHours: `${res.data.openTime} - ${res.data.closeTime}`
       });
+      wx.setStorageSync("merchantInfo", { venueId: res.data.id, hallName: res.data.name });
+      this.loadProducts();
+    } else {
+      wx.showToast({ title: "加载球房信息失败", icon: "none" });
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 2000);
+    }
+  },
+
+  async loadProducts(keyword = "") {
+    const { venue } = this.data;
+    if (!venue) return;
+
+    this.setData({ isLoading: true, isEmpty: false });
+    wx.showLoading({ title: "加载商品...", mask: true });
+
+    const res = await getProductList(venue.id, {
+      page: 1,
+      pageSize: 100,
+      keyword
+    });
+
+    wx.hideLoading();
+    this.setData({ isLoading: false });
+
+    if (res.success && res.data) {
+      const { list, stats } = res.data;
+      this.setData({
+        products: list,
+        allProducts: list,
+        isEmpty: list.length === 0,
+        inventoryValue: this.formatPrice(stats.totalValue),
+        productCount: String(stats.inStockCount)
+      });
+    } else {
+      this.setData({ products: [], isEmpty: true });
+    }
+  },
+
+  onSearchInput(e) {
+    const { value } = e.detail;
+    this.setData({ searchKeyword: value });
+    this.loadProducts(value);
+  },
+
+  async onToggleProduct(e) {
+    const { id } = e.currentTarget.dataset;
+    const { products } = this.data;
+    const idx = products.findIndex(p => p.id === id);
+    if (idx === -1) return;
+
+    const target = products[idx];
+    const newInStock = !target.inStock;
+
+    const res = await updateProduct(id, { inStock: newInStock });
+    if (res.success) {
+      const updated = [...products];
+      updated[idx] = { ...target, inStock: newInStock };
+      this.setData({ products: updated });
+      wx.showToast({
+        title: newInStock ? "上架成功" : "下架成功",
+        icon: "success"
+      });
+      // 重新统计
+      setTimeout(() => this.loadProducts(this.data.searchKeyword), 500);
+    } else {
+      wx.showToast({ title: res.error || "操作失败", icon: "none" });
+    }
+  },
+
+  onEditProduct(e) {
+    const { id } = e.currentTarget.dataset;
+    wx.navigateTo({
+      url: `/pages/product-edit/product-edit?id=${id}`
+    });
+  },
+
+  onAddProduct() {
+    wx.navigateTo({
+      url: "/pages/product-add/product-add"
+    });
+  },
+
+  async onDeleteProduct(e) {
+    const { id } = e.currentTarget.dataset;
+    const res = await wx.showModal({
+      title: "确认删除",
+      content: "删除后无法恢复，确定要删除该商品吗？",
+      confirmText: "删除",
+      confirmColor: "#fb5151"
+    });
+
+    if (!res.confirm) return;
+
+    wx.showLoading({ title: "删除中...", mask: true });
+    const result = await deleteProduct(id);
+    wx.hideLoading();
+
+    if (result.success) {
+      wx.showToast({ title: "删除成功", icon: "success" });
+      this.loadProducts(this.data.searchKeyword);
+    } else {
+      wx.showToast({ title: result.error || "删除失败", icon: "none" });
     }
   },
 
   onNotifyTap() {
     wx.showToast({ title: "暂无新通知", icon: "none" });
-  },
-
-  onEditProduct(e) {
-    const { id } = e.currentTarget.dataset;
-    wx.showToast({ title: `编辑商品 ID: ${id}`, icon: "none" });
-  },
-
-  onToggleProduct(e) {
-    const { id } = e.currentTarget.dataset;
-    const { products } = this.data;
-    const idx = products.findIndex((p) => p.id === id);
-    if (idx === -1) return;
-    const target = products[idx];
-    const updated = target.inStock;
-    products[idx] = { ...target, inStock: !updated };
-    this.setData({ products });
-  },
-
-  onAddProduct() {
-    wx.showToast({ title: "新增商品", icon: "none" });
-  },
-
-  onSearchInput(e) {
-    const { value } = e.detail.value;
-    wx.showToast({ title: `搜索: ${value}`, icon: "none" });
   },
 
   onNavHome() {
@@ -125,7 +181,7 @@ Page({
   },
 
   onNavManage() {
-    wx.showToast({ title: "管理", icon: "none" });
+    wx.showToast({ title: "当前页面", icon: "none" });
   },
 
   onNavProfile() {
@@ -133,6 +189,15 @@ Page({
   },
 
   onBack() {
-    wx.navigateBack({ fail: () => {} });
+    wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/profile/profile" }) });
+  },
+
+  onPullDownRefresh() {
+    this.loadVenueInfo().finally(() => wx.stopPullDownRefresh());
+  },
+
+  formatPrice(val) {
+    if (!val && val !== 0) return "0.00";
+    return Number(val).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 });

@@ -1,0 +1,8 @@
+{
+  "name": "submitResult",
+  "version": "1.0.0",
+  "description": "提交比赛结果并更新积分",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

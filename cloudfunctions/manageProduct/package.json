@@ -1,0 +1,8 @@
+{
+  "name": "manageProduct",
+  "version": "1.0.0",
+  "description": "商家商品管理",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

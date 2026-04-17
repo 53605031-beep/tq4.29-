@@ -1,31 +1,13 @@
 const { getNavLayout } = require("../../utils/system.js");
+const { getMatchDetail, joinMatch } = require("../../apis/game.js");
 
 Page({
   data: {
     statusBarHeight: 20,
-    match: {
-      venueName: "乔氏台球会馆（高新店）",
-      address: "高新区科技路10号海星城市广场B座",
-      mapImage: "/images/map-placeholder.svg",
-      startTime: "14:30 开始",
-      gameType: "中式八球",
-      format: "抢5局",
-      winScore: 420,
-      loseScore: 500,
-      payMode: "AA制（约15-25元/小时）",
-      settlement: "结束后局长统一结算",
-      currentPlayers: 1,
-      totalPlayers: 2,
-      tips: "温馨提示：提前10分钟到场，取消需提前2小时告知。败方付台费。",
-      players: [
-        {
-          id: "1",
-          name: "林一",
-          avatar: "/images/avatar-placeholder-1.svg",
-          isHost: true
-        }
-      ]
-    }
+    matchId: '',
+    match: null,
+    isLoading: true,
+    isJoining: false
   },
 
   onLoad(options) {
@@ -38,37 +20,21 @@ Page({
     }
   },
 
-  loadMatchDetail(matchId) {
+  async loadMatchDetail(matchId) {
+    this.setData({ isLoading: true });
     wx.showLoading({ title: "加载中", mask: true });
 
-    setTimeout(() => {
-      this.setData({
-        match: {
-          venueName: "乔氏台球会馆（高新店）",
-          address: "高新区科技路10号海星城市广场B座",
-          mapImage: "/images/map-placeholder.svg",
-          startTime: "14:30 开始",
-          gameType: "中式八球",
-          format: "抢5局",
-          winScore: 420,
-          loseScore: 500,
-          payMode: "AA制（约15-25元/小时）",
-          settlement: "结束后局长统一结算",
-          currentPlayers: 1,
-          totalPlayers: 2,
-          tips: "温馨提示：提前10分钟到场，取消需提前2小时告知。败方付台费。",
-          players: [
-            {
-              id: "1",
-              name: "林一",
-              avatar: "/images/avatar-placeholder-1.svg",
-              isHost: true
-            }
-          ]
-        }
-      });
-      wx.hideLoading();
-    }, 300);
+    const res = await getMatchDetail(matchId);
+
+    wx.hideLoading();
+    this.setData({ isLoading: false });
+
+    if (!res.success) {
+      wx.showToast({ title: res.error || "加载失败", icon: "none" });
+      return;
+    }
+
+    this.setData({ match: res.data });
   },
 
   onBack() {
@@ -93,13 +59,34 @@ Page({
     });
   },
 
-  onJoin() {
+  async onJoin() {
+    const { match, matchId } = this.data;
+    if (!match || !matchId) return;
+
+    if (match.isJoined) {
+      wx.showToast({ title: "您已加入该球局", icon: "none" });
+      return;
+    }
+
     wx.showModal({
       title: "确认加入",
       content: "确定要加入此球局吗？",
-      success: (res) => {
+      success: async (res) => {
         if (res.confirm) {
-          wx.showToast({ title: "加入成功", icon: "success" });
+          this.setData({ isJoining: true });
+          wx.showLoading({ title: "加入中...", mask: true });
+
+          const result = await joinMatch(matchId);
+
+          wx.hideLoading();
+          this.setData({ isJoining: false });
+
+          if (result.success) {
+            wx.showToast({ title: "加入成功", icon: "success" });
+            this.loadMatchDetail(matchId);
+          } else {
+            wx.showToast({ title: result.error || "加入失败", icon: "none" });
+          }
         }
       }
     });

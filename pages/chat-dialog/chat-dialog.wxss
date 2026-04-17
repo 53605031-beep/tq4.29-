@@ -103,6 +103,21 @@
   transform: scale(0.92);
 }
 
+.nav-save-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.nav-save-btn:active {
+  background-color: rgba(0, 0, 0, 0.05);
+  transform: scale(0.92);
+}
+
 /* ========== 主滚动区 ========== */
 .main-scroll {
   flex: 1;

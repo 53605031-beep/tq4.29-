@@ -46,10 +46,16 @@ Component({
   },
   methods: {
     onCardTap() {
-      this.triggerEvent("cardtap", { id: this.data.item.id });
+      const id = this.data.item?.id;
+      if (id) {
+        this.triggerEvent("cardtap", { id });
+      }
     },
     onJoinTap() {
-      this.triggerEvent("jointap", { id: this.data.item.id });
+      const id = this.data.item?.id;
+      if (id) {
+        this.triggerEvent("jointap", { id });
+      }
     }
   }
 });

@@ -1,0 +1,8 @@
+{
+  "name": "getChatHistory",
+  "version": "1.0.0",
+  "description": "获取球局聊天记录",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

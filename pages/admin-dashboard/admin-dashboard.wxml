@@ -5,11 +5,11 @@
       <view class="icon-btn" bindtap="onMenuTap">
         <image class="icon-img" src="/images/icons/icon-menu-dark.svg" mode="aspectFit" />
       </view>
-      <text class="top-title">球房管理平台</text>
+      <text class="top-title">长安管理员后台</text>
     </view>
     <view class="top-bar-right">
       <view class="admin-texts">
-        <text class="admin-label">Administrator</text>
+        <text class="admin-label">长安管理员</text>
         <text class="admin-sub">管理控制台</text>
       </view>
       <view class="avatar-ring">
@@ -134,8 +134,16 @@
       <view class="audit-head-block">
         <view class="row-between audit-title-row">
           <view class="audit-title-left">
-            <text class="section-title">待审核球房</text>
+            <text class="section-title">待审核申请</text>
             <text class="pill pill-priority">Priority</text>
+          </view>
+          <view class="tab-switch-row">
+            <view class="tab-btn {{currentTab === 0 ? 'tab-btn-active' : ''}}" bindtap="onSwitchTab" data-index="0">
+              <text class="tab-btn-text">商家入驻 ({{merchantApps.length}})</text>
+            </view>
+            <view class="tab-btn {{currentTab === 1 ? 'tab-btn-active' : ''}}" bindtap="onSwitchTab" data-index="1">
+              <text class="tab-btn-text">添加球房 ({{venueApps.length}})</text>
+            </view>
           </view>
         </view>
         <view class="search-row">
@@ -149,73 +157,136 @@
         </view>
       </view>
 
-      <view class="table-card">
-        <scroll-view class="table-scroll" scroll-x>
-          <view class="table-inner">
-            <view class="table-head-row">
-              <text class="th th-name">球房名称</text>
-              <text class="th th-time">申请时间</text>
-              <text class="th th-region">所属区域</text>
-              <text class="th th-status">状态</text>
-              <text class="th th-actions">快捷操作</text>
-            </view>
-            <block wx:for="{{merchants}}" wx:key="key">
-              <view class="table-row">
-                <view class="td td-name">
-                  <view class="merchant-logo-wrap">
-                    <image class="merchant-logo" src="{{item.logo}}" mode="aspectFill" />
-                  </view>
-                  <view class="merchant-text">
-                    <text class="merchant-name">{{item.name}}</text>
-                    <text class="merchant-id">{{item.id}}</text>
-                  </view>
-                </view>
-                <view class="td td-time">
-                  <text class="time-date">{{item.date}}</text>
-                  <text class="time-clock">{{item.time}}</text>
-                </view>
-                <view class="td td-region">
-                  <text class="region-pill">{{item.region}}</text>
-                </view>
-                <view class="td td-status">
-                  <view class="status-dot-wrap">
-                    <view class="status-dot"></view>
-                    <text class="status-text">等待初审</text>
-                  </view>
-                </view>
-                <view class="td td-actions">
-                  <view class="action-btns">
-                    <view class="btn-pass" bindtap="onApprove" data-name="{{item.name}}">
-                      <text class="btn-pass-text">通过</text>
-                    </view>
-                    <view class="btn-reject" bindtap="onReject" data-name="{{item.name}}">
-                      <text class="btn-reject-text">拒绝</text>
-                    </view>
-                  </view>
-                </view>
+      <!-- 商家入驻列表 -->
+      <view wx:if="{{currentTab === 0}}">
+        <view wx:if="{{isLoading}}" class="loading-wrap">
+          <text class="loading-text">加载中...</text>
+        </view>
+        <view wx:elif="{{merchantApps.length === 0}}" class="empty-wrap">
+          <text class="empty-text">暂无商家入驻申请</text>
+        </view>
+        <view wx:else class="table-card">
+          <scroll-view class="table-scroll" scroll-x>
+            <view class="table-inner">
+              <view class="table-head-row">
+                <text class="th th-name">球房信息</text>
+                <text class="th th-contact">联系方式</text>
+                <text class="th th-time">申请时间</text>
+                <text class="th th-region">所属区域</text>
+                <text class="th th-status">状态</text>
+                <text class="th th-actions">快捷操作</text>
               </view>
-            </block>
-          </view>
-        </scroll-view>
-        <view class="pagination-bar">
-          <text class="pagination-info">显示 1-3 共 42 条待审核记录</text>
-          <view class="pagination-controls">
-            <view class="page-btn">
-              <image class="page-icon" src="/images/icons/icon-chevron-left.svg" mode="aspectFit" />
+              <block wx:for="{{merchantApps}}" wx:key="key">
+                <view class="table-row">
+                  <view class="td td-name">
+                    <view class="merchant-logo-wrap">
+                      <image class="merchant-logo" src="{{item.licenseUrl || '/images/icons/icon-stadium.svg'}}" mode="aspectFill" />
+                    </view>
+                    <view class="merchant-text">
+                      <text class="merchant-name">{{item.name}}</text>
+                      <text class="merchant-id">{{item.address}}</text>
+                    </view>
+                  </view>
+                  <view class="td td-contact">
+                    <text class="contact-name">{{item.contactName}}</text>
+                    <text class="contact-phone">{{item.phone}}</text>
+                  </view>
+                  <view class="td td-time">
+                    <text class="time-date">{{item.date}}</text>
+                    <text class="time-clock">{{item.time}}</text>
+                  </view>
+                  <view class="td td-region">
+                    <text class="region-pill">{{item.region}}</text>
+                  </view>
+                  <view class="td td-status">
+                    <view class="status-dot-wrap">
+                      <view class="status-dot"></view>
+                      <text class="status-text">等待初审</text>
+                    </view>
+                  </view>
+                  <view class="td td-actions">
+                    <view class="action-btns">
+                      <view class="btn-detail" bindtap="onViewDetail" data-key="{{item.key}}">
+                        <text class="btn-detail-text">详情</text>
+                      </view>
+                      <view class="btn-pass" bindtap="onApprove" data-key="{{item.key}}">
+                        <text class="btn-pass-text">通过</text>
+                      </view>
+                      <view class="btn-reject" bindtap="onReject" data-key="{{item.key}}">
+                        <text class="btn-reject-text">拒绝</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </block>
             </view>
-            <view class="page-btn page-btn-active">
-              <text class="page-num-active">1</text>
+          </scroll-view>
+        </view>
+      </view>
+
+      <!-- 添加球房列表 -->
+      <view wx:if="{{currentTab === 1}}">
+        <view wx:if="{{isLoading}}" class="loading-wrap">
+          <text class="loading-text">加载中...</text>
+        </view>
+        <view wx:elif="{{venueApps.length === 0}}" class="empty-wrap">
+          <text class="empty-text">暂无球房添加申请</text>
+        </view>
+        <view wx:else class="table-card">
+          <scroll-view class="table-scroll" scroll-x>
+            <view class="table-inner">
+              <view class="table-head-row">
+                <text class="th th-name">球房信息</text>
+                <text class="th th-contact">联系方式</text>
+                <text class="th th-time">申请时间</text>
+                <text class="th th-region">所属区域</text>
+                <text class="th th-status">状态</text>
+                <text class="th th-actions">快捷操作</text>
+              </view>
+              <block wx:for="{{venueApps}}" wx:key="key">
+                <view class="table-row">
+                  <view class="td td-name">
+                    <view class="merchant-logo-wrap">
+                      <image class="merchant-logo" src="/images/icons/icon-stadium.svg" mode="aspectFill" />
+                    </view>
+                    <view class="merchant-text">
+                      <text class="merchant-name">{{item.name}}</text>
+                      <text class="merchant-id">{{item.address}}</text>
+                    </view>
+                  </view>
+                  <view class="td td-contact">
+                    <text class="contact-phone" style="font-size:28rpx;">{{item.phone}}</text>
+                  </view>
+                  <view class="td td-time">
+                    <text class="time-date">{{item.date}}</text>
+                    <text class="time-clock">{{item.time}}</text>
+                  </view>
+                  <view class="td td-region">
+                    <text class="region-pill">{{item.region}}</text>
+                  </view>
+                  <view class="td td-status">
+                    <view class="status-dot-wrap">
+                      <view class="status-dot"></view>
+                      <text class="status-text">等待初审</text>
+                    </view>
+                  </view>
+                  <view class="td td-actions">
+                    <view class="action-btns">
+                      <view class="btn-detail" bindtap="onViewDetail" data-key="{{item.key}}">
+                        <text class="btn-detail-text">详情</text>
+                      </view>
+                      <view class="btn-pass" bindtap="onApprove" data-key="{{item.key}}">
+                        <text class="btn-pass-text">通过</text>
+                      </view>
+                      <view class="btn-reject" bindtap="onReject" data-key="{{item.key}}">
+                        <text class="btn-reject-text">拒绝</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </block>
             </view>
-            <view class="page-btn">
-              <text class="page-num">2</text>
-            </view>
-            <view class="page-btn">
-              <text class="page-num">3</text>
-            </view>
-            <view class="page-btn">
-              <image class="page-icon" src="/images/icons/icon-chevron-right.svg" mode="aspectFit" />
-            </view>
-          </view>
+          </scroll-view>
         </view>
       </view>
 

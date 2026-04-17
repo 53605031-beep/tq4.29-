@@ -1,0 +1,12 @@
+<!-- 消息通知横幅组件 -->
+<view class="notification-bar" bindtap="onTapNotification" wx:if="{{ unreadCount > 0 }}">
+  <view class="notification-content">
+    <view class="notification-icon-wrap">
+      <text class="notification-icon-text">消息</text>
+    </view>
+    <text class="notification-text">{{ displayMessage }}</text>
+  </view>
+  <view class="notification-arrow-wrap">
+    <text class="notification-arrow-text">查看</text>
+  </view>
+</view>

@@ -30,6 +30,9 @@
     show-scrollbar="{{false}}"
   >
     <view class="main-inner">
+      <!-- 消息通知横幅 -->
+      <notification-bar />
+
       <!-- 核心入口宫格卡片 2×2 -->
       <view class="entry-grid">
         <!-- 击打邪恶土拨鼠 -->

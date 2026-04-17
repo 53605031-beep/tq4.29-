@@ -1,0 +1,116 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部导航 -->
+  <view class="top-bar">
+    <view class="back-btn" bindtap="onBack">
+      <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </view>
+    <text class="top-title">新增商品</text>
+    <view class="top-right"></view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="form-body">
+
+      <!-- 商品图片 -->
+      <view class="form-section">
+        <text class="form-label">商品图片</text>
+        <view class="photo-grid">
+          <block wx:for="{{photoPaths}}" wx:key="*this">
+            <view class="photo-item">
+              <image class="photo-img" src="{{item}}" mode="aspectFill" />
+              <view class="photo-remove" bindtap="onRemovePhoto" data-index="{{index}}">
+                <image class="remove-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+              </view>
+            </view>
+          </block>
+          <view class="photo-add" bindtap="onChoosePhotos" wx:if="{{photoPaths.length < 5}}">
+            <image class="add-icon" src="/images/icons/icon-camera.svg" mode="aspectFit" />
+            <text class="add-text">添加图片</text>
+          </view>
+        </view>
+        <text class="form-hint">最多上传5张，建议比例1:1</text>
+      </view>
+
+      <!-- 商品名称 -->
+      <view class="form-section">
+        <text class="form-label">商品名称 <text class="required">*</text></text>
+        <input
+          class="form-input"
+          type="text"
+          placeholder="请输入商品名称"
+          placeholder-class="placeholder"
+          data-field="name"
+          bindinput="onInput"
+          value="{{form.name}}"
+        />
+      </view>
+
+      <!-- 商品分类 -->
+      <view class="form-section">
+        <text class="form-label">商品分类</text>
+        <input
+          class="form-input"
+          type="text"
+          placeholder="如：球杆器材、消耗配件、护理用品"
+          placeholder-class="placeholder"
+          data-field="category"
+          bindinput="onInput"
+          value="{{form.category}}"
+        />
+      </view>
+
+      <!-- 价格 -->
+      <view class="form-section">
+        <text class="form-label">价格（积分）<text class="required">*</text></text>
+        <input
+          class="form-input"
+          type="digit"
+          placeholder="请输入价格"
+          placeholder-class="placeholder"
+          data-field="price"
+          bindinput="onInput"
+          value="{{form.price}}"
+        />
+      </view>
+
+      <!-- 库存 -->
+      <view class="form-section">
+        <text class="form-label">库存数量<text class="required">*</text></text>
+        <input
+          class="form-input"
+          type="number"
+          placeholder="请输入库存数量"
+          placeholder-class="placeholder"
+          data-field="stock"
+          bindinput="onInput"
+          value="{{form.stock}}"
+        />
+      </view>
+
+      <!-- 商品描述 -->
+      <view class="form-section">
+        <text class="form-label">商品描述</text>
+        <textarea
+          class="form-textarea"
+          placeholder="请输入商品描述（选填）"
+          placeholder-class="placeholder"
+          data-field="description"
+          bindinput="onInput"
+          value="{{form.description}}"
+          maxlength="200"
+        />
+        <text class="char-count">{{form.description.length || 0}} / 200</text>
+      </view>
+
+    </view>
+  </scroll-view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="submit-btn {{isSubmitting ? 'btn-disabled' : ''}}" bindtap="onSubmit" disabled="{{isSubmitting}}">
+      <text class="submit-btn-text">{{isSubmitting ? '提交中...' : '确认添加'}}</text>
+    </button>
+  </view>
+</view>

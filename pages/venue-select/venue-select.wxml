@@ -47,7 +47,7 @@
         data-index="{{index}}"
       >
         <view class="venue-image-wrap">
-          <image class="venue-image" src="{{item.image}}" mode="aspectFill" />
+          <image class="venue-image" src="{{item.imageUrl}}" mode="aspectFill" />
         </view>
         <view class="venue-info">
           <text class="venue-name">{{item.name}}</text>
@@ -59,7 +59,7 @@
             <view wx:if="{{item.status === 'busy'}}" class="status-badge status-badge-busy">
               <text class="status-text">Busy</text>
             </view>
-            <text class="distance-text">距离 {{item.distance}}</text>
+            <text class="distance-text">距离 {{item.distanceText}}</text>
           </view>
         </view>
         <view class="venue-check {{selectedIndex === index ? 'venue-check-visible' : ''}}">

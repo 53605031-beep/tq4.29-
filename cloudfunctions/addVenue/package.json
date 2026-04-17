@@ -1,0 +1,9 @@
+{
+  "name": "add-venue",
+  "version": "1.0.0",
+  "description": "添加球房场馆",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

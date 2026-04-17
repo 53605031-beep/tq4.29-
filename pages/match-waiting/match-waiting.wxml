@@ -46,9 +46,15 @@
       </view>
 
       <!-- 倒计时 -->
-      <view class="countdown-wrap">
+      <view class="countdown-wrap" wx:if="{{status === 'waiting'}}">
         <text class="countdown-label">等待倒计时</text>
         <text class="countdown-time">{{countdown}}</text>
+      </view>
+
+      <!-- 进行中状态 -->
+      <view class="countdown-wrap" wx:if="{{status === 'playing'}}">
+        <text class="countdown-label">比赛进行中</text>
+        <text class="countdown-time" style="color: #34c759;">已开始</text>
       </view>
     </view>
 
@@ -63,10 +69,14 @@
     </view>
   </view>
 
-  <!-- 底部取消按钮 -->
+  <!-- 底部按钮 -->
   <view class="bottom-bar">
-    <view class="cancel-btn" bindtap="onCancelMatch">
+    <!-- 等待状态：发起方显示取消，响应方显示确认到场 -->
+    <view class="cancel-btn" bindtap="onCancelMatch" wx:if="{{matchDetail && matchDetail.isHost}}">
       <text class="cancel-text">取消约局</text>
+    </view>
+    <view class="cancel-btn" bindtap="onConfirmArrival" wx:if="{{matchDetail && !matchDetail.isHost && status === 'waiting'}}">
+      <text class="cancel-text">确认到场</text>
     </view>
   </view>
 

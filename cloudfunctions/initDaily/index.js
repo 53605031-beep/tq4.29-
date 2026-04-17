@@ -27,14 +27,37 @@ exports.main = async (event, context) => {
 
   try {
     // 检查今日配置是否已存在
-    const configRes = await db.collection('daily-config').where({ date: today }).get();
+    const configRes = await db.collection('daily-config').where({ date: today }).count();
 
-    if (configRes.data.length > 0) {
+    if (configRes.total > 0) {
       return {
         success: true,
         message: '今日配置已存在，无需重复初始化',
         data: { date: today, alreadyExists: true }
       };
+    }
+
+    // 尝试原子创建：先 add，失败则说明已被其他请求创建
+    try {
+      await db.collection('daily-config').add({
+        data: {
+          date: today,
+          winners: [],
+          cardCount: 36,
+          createdAt: db.serverDate(),
+          updatedAt: db.serverDate()
+        }
+      });
+    } catch (addErr) {
+      // 如果是因为重复导致的错误，说明已被其他请求创建，直接返回
+      if (addErr.errCode === -502005 || (addErr.message && addErr.message.includes('duplicate'))) {
+        return {
+          success: true,
+          message: '今日配置已被其他请求创建',
+          data: { date: today, alreadyExists: true }
+        };
+      }
+      throw addErr;
     }
 
     // 创建今日配置 - 随机选择2个中奖者
@@ -45,14 +68,9 @@ exports.main = async (event, context) => {
       { position: 2, name: shuffled[1], avatar: '' }
     ];
 
-    await db.collection('daily-config').add({
-      data: {
-        date: today,
-        winners: winners,
-        cardCount: 36,
-        createdAt: db.serverDate(),
-        updatedAt: db.serverDate()
-      }
+    // 更新配置中的 winners
+    await db.collection('daily-config').where({ date: today }).update({
+      data: { winners: winners, updatedAt: db.serverDate() }
     });
 
     // 生成36张卡片

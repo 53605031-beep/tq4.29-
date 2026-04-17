@@ -1,0 +1,8 @@
+{
+  "name": "confirmArrival",
+  "version": "1.0.0",
+  "description": "确认到场",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

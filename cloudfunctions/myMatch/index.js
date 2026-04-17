@@ -47,21 +47,36 @@ async function getOngoingMatch(openId) {
   
   // 获取其他玩家信息
   const otherPlayers = (match.players || [])
-    .filter(p => p.userId !== openId)
-    .map(async p => {
-      try {
-        const userRes = await db.collection('users').where({ userId: p.userId }).get();
-        if (userRes.data.length > 0) {
-          return {
-            name: userRes.data[0].nickName || '神秘玩家',
-            avatar: userRes.data[0].avatarUrl || ''
-          };
-        }
-      } catch (e) {}
-      return { name: '神秘玩家', avatar: '' };
-    });
+    .filter(p => p.userId !== openId);
 
-  const playersInfo = await Promise.all(otherPlayers);
+  const playersInfo = await Promise.all(otherPlayers.map(async p => {
+    try {
+      const userRes = await db.collection('users').where({ userId: p.userId }).get();
+      if (userRes.data.length > 0) {
+        return {
+          name: userRes.data[0].nickName || '神秘玩家',
+          avatar: userRes.data[0].avatarUrl || ''
+        };
+      }
+    } catch (e) {
+      console.error('获取玩家信息失败:', e);
+    }
+    return { name: '神秘玩家', avatar: '' };
+  }));
+
+  // 获取当前用户自己的信息
+  let myInfo = { name: '我', avatar: '' };
+  try {
+    const myRes = await db.collection('users').where({ userId: openId }).get();
+    if (myRes.data.length > 0) {
+      myInfo = {
+        name: myRes.data[0].nickName || '我',
+        avatar: myRes.data[0].avatarUrl || ''
+      };
+    }
+  } catch (e) {
+    console.error('获取当前用户信息失败:', e);
+  }
 
   return {
     success: true,
@@ -73,10 +88,7 @@ async function getOngoingMatch(openId) {
       sportType: match.sportType || '台球',
       gameFormat: match.gameFormat || 5,
       playerA: playersInfo[0] || { name: '待加入', avatar: '' },
-      playerB: {
-        name: wx.getStorageSync('userInfo')?.nickName || '我',
-        avatar: wx.getStorageSync('userInfo')?.avatarUrl || ''
-      }
+      playerB: myInfo
     }
   };
 }

@@ -23,6 +23,8 @@
 
   <view class="main-scroll">
     <view class="main-inner">
+      <!-- 消息通知横幅 -->
+      <notification-bar />
 
       <view class="venue-block">
         <text class="venue-label">当前选择球房</text>

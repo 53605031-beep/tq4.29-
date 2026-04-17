@@ -19,7 +19,7 @@ exports.main = async (event, context) => {
   const ranking = usersRes.data.map((u, idx) => ({
     rank: idx + 1,
     userId: u.userId,
-    userName: u.nickname || '神秘玩家',
+    userName: u.nickName || '神秘玩家',
     userAvatar: u.avatarUrl || '',
     totalDraws: u.totalDraws,
     totalWins: u.totalWins

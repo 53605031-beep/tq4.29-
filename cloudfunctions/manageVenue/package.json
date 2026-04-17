@@ -1,0 +1,8 @@
+{
+  "name": "manageVenue",
+  "version": "1.0.0",
+  "description": "商家球房管理",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

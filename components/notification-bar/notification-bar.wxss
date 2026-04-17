@@ -1,0 +1,56 @@
+/* 消息通知横幅样式 */
+.notification-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  margin: 24rpx 32rpx;
+  background: linear-gradient(135deg, #fff5f0 0%, #fff9f2 100%);
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(150, 67, 0, 0.08);
+  border: 1rpx solid rgba(255, 197, 166, 0.3);
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.notification-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  background: #fff3e6;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.notification-icon-text {
+  font-size: 22rpx;
+  color: #964300;
+  font-weight: 600;
+}
+
+.notification-text {
+  font-size: 28rpx;
+  color: #773400;
+  font-weight: 600;
+  flex: 1;
+}
+
+.notification-arrow-wrap {
+  padding: 8rpx 16rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  flex-shrink: 0;
+}
+
+.notification-arrow-text {
+  font-size: 24rpx;
+  color: #964300;
+  font-weight: 500;
+}

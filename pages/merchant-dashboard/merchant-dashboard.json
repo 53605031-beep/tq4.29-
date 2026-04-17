@@ -1,4 +1,7 @@
 {
   "navigationStyle": "custom",
-  "navigationBarTitleText": "商家后台管理"
+  "navigationBarTitleText": "商家后台管理",
+  "usingComponents": {
+    "notification-bar": "/components/notification-bar/notification-bar"
+  }
 }

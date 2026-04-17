@@ -1,0 +1,206 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+  <view class="top-bar">
+    <view class="top-bar-left">
+      <view class="icon-btn" bindtap="onMenuTap">
+        <image class="icon-img" src="/images/icons/icon-menu-dark.svg" mode="aspectFit" />
+      </view>
+      <text class="top-title">申请列表</text>
+    </view>
+    <view class="top-bar-right">
+      <view class="refresh-btn" bindtap="onRefresh">
+        <image class="refresh-icon" src="/images/icons/icon-refresh.svg" mode="aspectFit" />
+      </view>
+      <text class="update-tag">{{updateTag ? '更新 ' + updateTag : ''}}</text>
+    </view>
+  </view>
+
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 0 ? 'tab-item-active' : ''}}" bindtap="onSwitchTab" data-index="0">
+      <text class="tab-text">商家入驻 ({{merchantApps.length}})</text>
+    </view>
+    <view class="tab-item {{currentTab === 1 ? 'tab-item-active' : ''}}" bindtap="onSwitchTab" data-index="1">
+      <text class="tab-text">添加球房 ({{venueApps.length}})</text>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-inner">
+      <!-- 商家入驻列表 -->
+      <view wx:if="{{currentTab === 0}}">
+        <view wx:if="{{isLoading}}" class="state-wrap">
+          <text class="state-text">加载中...</text>
+        </view>
+        <view wx:elif="{{merchantApps.length === 0}}" class="state-wrap">
+          <image class="state-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+          <text class="state-title">暂无商家入驻申请</text>
+          <text class="state-sub">商家提交入驻申请后将在此显示</text>
+        </view>
+        <view wx:else class="card-list">
+          <block wx:for="{{merchantApps}}" wx:key="key">
+            <view class="app-card {{expandedId === item.key ? 'app-card-expanded' : ''}}" bindtap="onToggleExpand" data-key="{{item.key}}">
+              <!-- 卡片头部 -->
+              <view class="card-header">
+                <view class="card-logo-wrap">
+                  <image class="card-logo" src="{{item.licenseUrl || '/images/icons/icon-stadium.svg'}}" mode="aspectFill" />
+                </view>
+                <view class="card-info">
+                  <text class="card-name">{{item.name}}</text>
+                  <text class="card-address">{{item.address}}</text>
+                </view>
+                <view class="card-header-right">
+                  <view class="card-badge">
+                    <text class="card-badge-text">待审核</text>
+                  </view>
+                  <view class="card-actions">
+                    <view class="card-detail-btn" catchtap="onViewDetail" data-key="{{item.key}}" data-type="{{item.type || 'merchant'}}">
+                      <text class="card-detail-text">查看详情</text>
+                    </view>
+                    <image class="card-arrow {{expandedId === item.key ? 'card-arrow-up' : ''}}" src="/images/icons/icon-chevron-down.svg" mode="aspectFit" />
+                  </view>
+                </view>
+              </view>
+
+              <!-- 展开的详情 -->
+              <view class="card-detail" wx:if="{{expandedId === item.key}}">
+                <view class="detail-divider"></view>
+
+                <view class="detail-section">
+                  <text class="detail-section-title">联系方式</text>
+                  <view class="detail-row">
+                    <view class="detail-item">
+                      <text class="detail-label">联系人</text>
+                      <text class="detail-value">{{item.contactName}}</text>
+                    </view>
+                    <view class="detail-item">
+                      <text class="detail-label">手机号</text>
+                      <text class="detail-value detail-value-link" bindtap="onCall" data-phone="{{item.phone}}">{{item.phone}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view class="detail-section">
+                  <text class="detail-section-title">申请信息</text>
+                  <view class="detail-row">
+                    <view class="detail-item">
+                      <text class="detail-label">申请时间</text>
+                      <text class="detail-value">{{item.date}} {{item.time}}</text>
+                    </view>
+                    <view class="detail-item">
+                      <text class="detail-label">所属区域</text>
+                      <text class="detail-value">{{item.region}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <!-- 照片展示 -->
+                <view class="detail-section" wx:if="{{item.photoUrls.length > 0 || item.licenseUrl}}">
+                  <text class="detail-section-title">证照照片</text>
+                  <scroll-view class="photo-scroll" scroll-x>
+                    <view class="photo-row">
+                      <view class="photo-item" wx:if="{{item.licenseUrl}}">
+                        <image class="photo-img" src="{{item.licenseUrl}}" mode="aspectFill" mode="aspectFill" />
+                        <text class="photo-label">营业执照</text>
+                      </view>
+                      <view class="photo-item" wx:for="{{item.photoUrls}}" wx:for-item="photo" wx:key="{{index}}">
+                        <image class="photo-img" src="{{photo}}" mode="aspectFill" />
+                        <text class="photo-label">照片 {{index + 1}}</text>
+                      </view>
+                    </view>
+                  </scroll-view>
+                </view>
+
+                <!-- 操作按钮 -->
+                <view class="detail-actions">
+                  <view class="btn-reject" bindtap="onReject" data-key="{{item.key}}">
+                    <text class="btn-reject-text">拒绝申请</text>
+                  </view>
+                  <view class="btn-pass" bindtap="onApprove" data-key="{{item.key}}">
+                    <text class="btn-pass-text">通过申请</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 添加球房列表 -->
+      <view wx:if="{{currentTab === 1}}">
+        <view wx:if="{{isLoading}}" class="state-wrap">
+          <text class="state-text">加载中...</text>
+        </view>
+        <view wx:elif="{{venueApps.length === 0}}" class="state-wrap">
+          <image class="state-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+          <text class="state-title">暂无球房添加申请</text>
+          <text class="state-sub">用户提交球房申请后将在此显示</text>
+        </view>
+        <view wx:else class="card-list">
+          <block wx:for="{{venueApps}}" wx:key="key">
+            <view class="app-card {{expandedId === item.key ? 'app-card-expanded' : ''}}" bindtap="onToggleExpand" data-key="{{item.key}}">
+              <view class="card-header">
+                <view class="card-logo-wrap">
+                  <image class="card-logo" src="/images/icons/icon-stadium.svg" mode="aspectFill" />
+                </view>
+                <view class="card-info">
+                  <text class="card-name">{{item.name}}</text>
+                  <text class="card-address">{{item.address}}</text>
+                </view>
+                <view class="card-header-right">
+                  <view class="card-badge">
+                    <text class="card-badge-text">待审核</text>
+                  </view>
+                  <view class="card-actions">
+                    <view class="card-detail-btn" catchtap="onViewDetail" data-key="{{item.key}}" data-type="{{item.type || 'venue'}}">
+                      <text class="card-detail-text">查看详情</text>
+                    </view>
+                    <image class="card-arrow {{expandedId === item.key ? 'card-arrow-up' : ''}}" src="/images/icons/icon-chevron-down.svg" mode="aspectFit" />
+                  </view>
+                </view>
+              </view>
+
+              <view class="card-detail" wx:if="{{expandedId === item.key}}">
+                <view class="detail-divider"></view>
+
+                <view class="detail-section">
+                  <text class="detail-section-title">联系方式</text>
+                  <view class="detail-row">
+                    <view class="detail-item">
+                      <text class="detail-label">手机号</text>
+                      <text class="detail-value detail-value-link" bindtap="onCall" data-phone="{{item.phone}}">{{item.phone}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view class="detail-section">
+                  <text class="detail-section-title">申请信息</text>
+                  <view class="detail-row">
+                    <view class="detail-item">
+                      <text class="detail-label">申请时间</text>
+                      <text class="detail-value">{{item.date}} {{item.time}}</text>
+                    </view>
+                    <view class="detail-item">
+                      <text class="detail-label">所属区域</text>
+                      <text class="detail-value">{{item.region}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view class="detail-actions">
+                  <view class="btn-reject" bindtap="onReject" data-key="{{item.key}}">
+                    <text class="btn-reject-text">拒绝申请</text>
+                  </view>
+                  <view class="btn-pass" bindtap="onApprove" data-key="{{item.key}}">
+                    <text class="btn-pass-text">通过申请</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+  </scroll-view>
+</view>

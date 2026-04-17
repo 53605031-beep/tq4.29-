@@ -487,6 +487,38 @@
   transition: color 0.2s;
 }
 
+.delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 100%;
+  padding: 20rpx;
+  margin-top: 16rpx;
+  background-color: #fff0f0;
+  border-radius: 999rpx;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.delete-btn:active {
+  background-color: #fb5151;
+}
+
+.delete-btn:active .delete-btn-text {
+  color: #ffffff;
+}
+
+.delete-btn:active .edit-icon {
+  opacity: 1;
+}
+
+.delete-btn-text {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #fb5151;
+  transition: color 0.2s;
+}
+
 /* ========== 右下角新增按钮 ========== */
 .fab {
   position: fixed;

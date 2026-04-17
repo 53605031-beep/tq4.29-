@@ -14,35 +14,41 @@ exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const today = formatDate(new Date());
 
-  // 获取今日抽奖记录
-  const recordsRes = await db.collection('draw-records')
-    .where({
-      userId: OPENID,
-      date: today
-    })
-    .orderBy('drawTime', 'desc')
-    .get();
+  try {
+    // 获取今日抽奖记录
+    const recordsRes = await db.collection('draw-records')
+      .where({
+        userId: OPENID,
+        date: today
+      })
+      .orderBy('drawTime', 'desc')
+      .get();
 
-  const records = recordsRes.data;
-  const lastDrawTime = records.length > 0 ? records[0].drawTime : null;
+    const records = recordsRes.data;
+    const lastDrawTime = records.length > 0 ? records[0].drawTime : null;
 
-  // 计算下次可抽时间（9小时后）
-  let nextDrawTime = null;
-  if (lastDrawTime) {
-    nextDrawTime = new Date(new Date(lastDrawTime).getTime() + 9 * 60 * 60 * 1000).toISOString();
-  }
-
-  return {
-    success: true,
-    data: {
-      today: records.map(r => ({
-        position: r.position,
-        content: r.content,
-        isWinner: r.isWinner,
-        drawTime: r.drawTime
-      })),
-      lastDrawTime,
-      nextDrawTime
+    // 计算下次可抽时间（9小时后）
+    let nextDrawTime = null;
+    if (lastDrawTime) {
+      nextDrawTime = new Date(new Date(lastDrawTime).getTime() + 9 * 60 * 60 * 1000).toISOString();
     }
-  };
+
+    return {
+      success: true,
+      data: {
+        today: records.map(r => ({
+          position: r.position,
+          content: r.content,
+          isWinner: r.isWinner,
+          drawTime: r.drawTime
+        })),
+        lastDrawTime,
+        nextDrawTime
+      }
+    };
+
+  } catch (e) {
+    console.error('lotteryMyWins error:', e);
+    return { success: false, error: e.message || '获取抽奖记录失败' };
+  }
 };

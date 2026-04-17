@@ -67,7 +67,51 @@
   padding: 0 48rpx 0;
   display: flex;
   flex-direction: column;
-  gap: 48rpx;
+  gap: 32rpx;
+}
+
+/* 通知卡片 */
+.notification-banner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: #fff9f2;
+  border-radius: 48rpx;
+  padding: 28rpx 36rpx;
+  box-shadow: 0 8rpx 24rpx rgba(150, 67, 0, 0.06);
+  border: 2rpx solid rgba(255, 197, 166, 0.3);
+}
+
+.banner-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background-color: #ffc5a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.banner-icon {
+  font-size: 32rpx;
+}
+
+.banner-text-wrap {
+  flex: 1;
+  margin-left: 24rpx;
+}
+
+.banner-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #592500;
+}
+
+.banner-arrow {
+  font-size: 40rpx;
+  color: #abadae;
+  font-weight: 300;
 }
 
 /* 资料卡 rounded-xl ≈ 3rem → 96rpx，p-6 → 48rpx */
@@ -81,6 +125,22 @@
   padding: 48rpx;
   box-shadow: 0 40rpx 80rpx rgba(0, 0, 0, 0.03);
   gap: 24rpx;
+}
+
+.auth-btn-wrap {
+  margin-top: 32rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-btn-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #135da0;
+  background-color: #e8f2ff;
+  padding: 16rpx 48rpx;
+  border-radius: 999rpx;
 }
 
 .profile-left {
