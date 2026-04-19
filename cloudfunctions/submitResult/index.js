@@ -76,7 +76,12 @@ exports.main = async (event, context) => {
       return { success: false, error: '您不是该球局参与者' };
     }
     if (match.status !== 'playing') {
-      return { success: false, error: '球局不在进行中状态，无法提交结果' };
+      return { success: false, error: `球局不在进行中状态(${match.status})，无法提交` };
+    }
+
+    // 防止并发结算：检查是否已有结果
+    if (match.result && match.result.winnerId) {
+      return { success: false, error: '该球局已结算' };
     }
 
     // 计算积分
@@ -84,6 +89,8 @@ exports.main = async (event, context) => {
     const ladderChange = calcLadderPointsChange(winnerScore, loserScore, 0);
 
     // 更新球局状态和结果
+    console.log('submitResult: 更新球局状态为 completed, matchId:', matchId);
+    
     await db.collection('matches').doc(matchId).update({
       data: {
         status: 'completed',

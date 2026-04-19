@@ -1,12 +1,13 @@
-/* 积分赛结算页面样式 */
+/* 积分赛结算页面 - 1:1还原设计稿 */
 
+/* 页面基础 */
 .page {
   min-height: 100vh;
   background-color: #f5f6f7;
-  padding-bottom: 220rpx;
+  padding-bottom: 240rpx;
 }
 
-/* 顶部导航 */
+/* 顶部导航栏 */
 .nav-bar {
   position: sticky;
   top: 0;
@@ -14,15 +15,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32rpx;
-  height: 88rpx;
+  padding: 0 48rpx;
+  height: 112rpx;
   background-color: rgba(245, 246, 247, 0.8);
   backdrop-filter: blur(24rpx);
 }
 
 .nav-left {
-  width: 64rpx;
-  height: 64rpx;
+  width: 80rpx;
+  height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -32,55 +33,73 @@
 
 .nav-left:active {
   background-color: rgba(43, 108, 176, 0.05);
-}
-
-.nav-icon {
-  font-size: 40rpx;
-  font-weight: 600;
-  color: #2b6cb0;
+  transform: scale(0.95);
 }
 
 .nav-title {
-  font-size: 36rpx;
+  font-size: 40rpx;
   font-weight: 700;
   color: #2c2f30;
   letter-spacing: -0.02em;
 }
 
 .nav-right {
-  width: 64rpx;
+  width: 80rpx;
 }
+
+/* 图标样式 */
+.icon-back {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.icon-location {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.badge-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
 
 /* 主内容区 */
 .main-content {
-  padding: 0 32rpx;
+  padding: 0 40rpx;
+  padding-top: 32rpx;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 48rpx;
 }
 
-/* 对局信息卡片 */
+/* 对局信息卡片 - tactile-card效果 */
 .info-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 32rpx;
+  padding: 48rpx;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  box-shadow: 0 16rpx 48rpx -16rpx rgba(43, 108, 176, 0.08);
   position: relative;
   overflow: hidden;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
+              0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
+}
+
+.info-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  position: relative;
+  z-index: 10;
 }
 
 .info-tag {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 16rpx;
   margin-bottom: 8rpx;
-}
-
-.location-icon {
-  font-size: 24rpx;
 }
 
 .info-tag-text {
@@ -92,31 +111,50 @@
 }
 
 .venue-name {
-  font-size: 32rpx;
+  font-size: 36rpx;
   font-weight: 700;
   color: #2c2f30;
 }
 
+/* 状态标签 */
 .status-badge {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 12rpx;
   background-color: #b0feb0;
-  padding: 8rpx 16rpx;
+  padding: 12rpx 24rpx;
   border-radius: 999rpx;
+  position: relative;
+  z-index: 10;
 }
 
 .status-dot {
-  width: 12rpx;
-  height: 12rpx;
+  width: 16rpx;
+  height: 16rpx;
   border-radius: 50%;
   background-color: #1e692c;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 .status-text {
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 700;
   color: #186428;
+}
+
+/* 背景装饰图标 */
+.bg-icon {
+  position: absolute;
+  right: -80rpx;
+  bottom: -80rpx;
+  font-size: 288rpx;
+  color: #2b6cb0;
+  opacity: 0.03;
 }
 
 /* 玩家对比区域 */
@@ -132,34 +170,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16rpx;
+  gap: 24rpx;
 }
 
-.player-avatar-wrap {
+/* 头像区域 */
+.avatar-wrap {
   position: relative;
+}
+
+.avatar-ring {
   width: 160rpx;
   height: 160rpx;
   padding: 6rpx;
   border-radius: 50%;
   background-color: #e0e3e4;
+  border: 4rpx solid transparent;
 }
 
-.player-avatar-wrap.winner {
-  border: 4rpx solid #2b6cb0;
-  box-shadow: 0 0 0 4rpx #ffffff;
+.avatar-ring.winner {
+  border-color: #2b6cb0;
+  box-shadow: 0 0 0 8rpx #ffffff;
 }
 
-.player-avatar {
+.avatar-ring.muted {
+  opacity: 0.7;
+}
+
+.avatar-img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
 }
 
-.muted-avatar {
-  opacity: 0.7;
-}
-
-.player-badge {
+/* 头像徽章 */
+.avatar-badge {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -170,20 +214,19 @@
   align-items: center;
   justify-content: center;
   border: 4rpx solid #ffffff;
-}
-
-.badge-winner {
-  background-color: #2b6cb0;
-}
-
-.badge-normal {
   background-color: #595c5d;
 }
 
-.badge-icon {
-  font-size: 24rpx;
+.avatar-badge.badge-winner {
+  background-color: #2b6cb0;
 }
 
+.badge-icon {
+  font-size: 14px;
+  color: #ffffff;
+}
+
+/* 玩家名称 */
 .player-name {
   font-size: 28rpx;
   font-weight: 700;
@@ -194,8 +237,10 @@
   opacity: 0.7;
 }
 
+/* 胜负按钮 - win-btn-active */
 .result-btn {
-  width: 160rpx;
+  width: 100%;
+  max-width: 200rpx;
   height: 64rpx;
   border-radius: 32rpx;
   display: flex;
@@ -206,36 +251,45 @@
   background-color: #e6e8ea;
   color: #595c5d;
   border: 4rpx solid transparent;
+  transition: all 0.2s;
+}
+
+.result-btn:active {
+  transform: scale(0.95);
 }
 
 .result-btn.btn-win {
   background-color: #2b6cb0;
   color: #ffffff;
-  box-shadow: 0 16rpx 40rpx -12rpx rgba(43, 108, 176, 0.5);
   border-color: #2b6cb0;
+  box-shadow: 0 16rpx 40rpx -12rpx rgba(43, 108, 176, 0.5),
+              inset 0 4rpx 8rpx rgba(255, 255, 255, 0.2);
 }
 
+/* VS文字 */
 .vs-text {
   font-size: 48rpx;
   font-weight: 900;
   font-style: italic;
   color: #dadddf;
   flex-shrink: 0;
+  letter-spacing: -0.05em;
 }
 
-/* 比分记录区域 */
+/* 比分记录卡片 */
 .score-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 48rpx 32rpx;
-  box-shadow: 0 16rpx 48rpx -16rpx rgba(43, 108, 176, 0.08);
+  padding: 64rpx 32rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
+              0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
 }
 
 .score-inner {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 48rpx;
+  gap: 96rpx;
 }
 
 .score-player {
@@ -243,14 +297,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24rpx;
+  gap: 32rpx;
 }
 
+/* 分数大数字 */
 .score-number {
-  font-size: 80rpx;
+  font-size: 100rpx;
   font-weight: 900;
   color: #2c2f30;
   opacity: 0.6;
+  line-height: 1;
 }
 
 .score-number.score-winner {
@@ -258,12 +314,14 @@
   opacity: 1;
 }
 
+/* 比分圆点网格 */
 .dots-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16rpx;
+  gap: 24rpx;
 }
 
+/* 圆点样式 - 还原tactile效果 */
 .dot {
   width: 80rpx;
   height: 80rpx;
@@ -271,29 +329,54 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s;
 }
 
-.dot-filled {
-  background-color: #2b6cb0;
-  box-shadow: 0 8rpx 24rpx rgba(43, 108, 176, 0.3), inset 0 4rpx 8rpx rgba(255, 255, 255, 0.2);
-  transform: scale(1.05);
+.dot:active {
+  transform: scale(0.9);
 }
 
-.dot-empty {
+/* 未选中圆点 - 凹陷效果 */
+.dot-unselected {
   background-color: #f1f3f5;
-  box-shadow: inset 4rpx 4rpx 8rpx rgba(0, 0, 0, 0.06), inset -4rpx -4rpx 8rpx rgba(255, 255, 255, 0.8);
+  box-shadow: inset 4rpx 4rpx 8rpx rgba(0, 0, 0, 0.06),
+              inset -4rpx -4rpx 8rpx rgba(255, 255, 255, 0.8);
 }
 
-.dot-num {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.dot-empty .dot-num {
+.dot-unselected .dot-num {
   color: rgba(89, 92, 93, 0.4);
 }
 
+/* 选中圆点 */
+.dot-selected {
+  background-color: #2b6cb0;
+  box-shadow: 0 8rpx 24rpx rgba(43, 108, 176, 0.2),
+              inset 0 4rpx 8rpx rgba(255, 255, 255, 0.2);
+}
+
+.dot-selected .dot-num {
+  color: #ffffff;
+}
+
+/* 胜者圆点 - 发光效果 */
+.dot-winner {
+  background-color: #2b6cb0;
+  box-shadow: 0 0 30rpx rgba(43, 108, 176, 0.4),
+              inset 0 4rpx 12rpx rgba(255, 255, 255, 0.4);
+  transform: scale(1.05);
+}
+
+.dot-winner .dot-num {
+  color: #ffffff;
+}
+
+/* 圆点内数字 */
+.dot-num {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+/* 比分标签 */
 .score-label {
   font-size: 20rpx;
   font-weight: 700;
@@ -302,26 +385,28 @@
   text-transform: uppercase;
 }
 
+/* 分隔线 */
 .score-divider {
   width: 4rpx;
-  height: 160rpx;
+  height: 320rpx;
   background-color: rgba(171, 173, 174, 0.2);
   border-radius: 2rpx;
   flex-shrink: 0;
 }
 
-/* 统计卡片 */
+/* 统计卡片区域 */
 .stats-section {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24rpx;
+  gap: 32rpx;
 }
 
 .stat-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 32rpx;
-  box-shadow: 0 8rpx 32rpx -8rpx rgba(43, 108, 176, 0.06);
+  padding: 40rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
+              0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
 }
 
 .stat-label {
@@ -356,26 +441,36 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  padding: 0 32rpx 200rpx 32rpx;
+  padding: 0 48rpx 200rpx 48rpx;
   padding-top: 32rpx;
   background: linear-gradient(to top, #f5f6f7 60%, transparent);
   z-index: 50;
 }
 
+/* 确认按钮 - primary-gradient + inner-glow */
 .confirm-btn {
   width: 100%;
-  height: 96rpx;
+  height: 100rpx;
   background: linear-gradient(135deg, #2b6cb0 0%, #75aef7 100%);
-  border-radius: 48rpx;
+  border-radius: 50rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16rpx;
-  box-shadow: 0 16rpx 48rpx rgba(43, 108, 176, 0.3);
+  box-shadow: 0 20rpx 80rpx rgba(43, 108, 176, 0.3);
+  transition: all 0.2s;
+  /* 内发光效果 */
+  box-shadow: inset 0 4rpx 8rpx rgba(255, 255, 255, 0.3),
+              0 20rpx 80rpx rgba(43, 108, 176, 0.3);
 }
 
 .confirm-btn:active {
-  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.confirm-btn.confirmed {
+  background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+  box-shadow: none;
 }
 
 .confirm-text {
@@ -384,54 +479,7 @@
   color: #ffffff;
 }
 
-/* 比分输入 */
-.score-input-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-}
-
-.score-input-label {
-  font-size: 18rpx;
-  color: #595c5d;
-  font-weight: 600;
-}
-
-.score-input {
-  width: 120rpx;
-  height: 64rpx;
-  background-color: #f1f3f5;
-  border-radius: 12rpx;
-  text-align: center;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #2c2f30;
-  border: 2rpx solid #dadddf;
-}
-
-/* 已结算按钮 */
-.confirmed-btn {
-  background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
-  box-shadow: none;
-}
-
-/* 提示卡片 */
-.tips-card {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  border-left: 4rpx solid #2b6cb0;
-}
-
-.tips-text {
-  font-size: 22rpx;
-  color: #595c5d;
-  line-height: 1.6;
-}
-
 .confirm-icon {
-  font-size: 32rpx;
-  font-weight: 700;
+  font-size: 24px;
   color: #ffffff;
 }

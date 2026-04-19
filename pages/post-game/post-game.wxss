@@ -322,8 +322,8 @@
 /* 付费方式 */
 .pay-type-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24rpx;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16rpx;
 }
 
 .pay-type-card {

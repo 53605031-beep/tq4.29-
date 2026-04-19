@@ -1,5 +1,26 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { createMatch } = require("../../apis/game.js");
+const { getVenueList } = require("../../apis/user.js");
+
+// 预加载球房列表（静默后台加载，用户点"选择球房"时已缓存好）
+async function preloadVenueCache() {
+  const cached = wx.getStorageSync('venueListCache');
+  const now = Date.now();
+  if (cached && cached.list && cached.list.length > 0 && now - cached.timestamp < 5 * 60 * 1000) {
+    return;
+  }
+  try {
+    const res = await getVenueList({});
+    if (res.success && res.data) {
+      wx.setStorageSync('venueListCache', {
+        list: res.data.list || [],
+        timestamp: now
+      });
+    }
+  } catch (e) {
+    console.error('preloadVenueCache error:', e);
+  }
+}
 
 Page({
   data: {
@@ -23,6 +44,11 @@ Page({
   onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+    // 读取上次选择的球房
+    const lastVenue = wx.getStorageSync('lastSelectedVenue');
+    if (lastVenue && lastVenue.name) {
+      this.setData({ venue: lastVenue });
+    }
     this.checkCanSubmit();
   },
 
@@ -35,7 +61,12 @@ Page({
   },
 
   onSwitchVenue() {
-    wx.navigateTo({ url: "/pages/venue-select/venue-select" });
+    const { venue } = this.data;
+    let url = "/pages/venue-select/venue-select";
+    if (venue.id) {
+      url += `?venueId=${venue.id}`;
+    }
+    wx.navigateTo({ url });
   },
 
   onTimeChange(e) {
@@ -79,14 +110,19 @@ Page({
     const { venue, selectedTimeText, currentFormat, currentPayType } = this.data;
     if (!venue.name || !selectedTimeText) return;
 
-    const payTypeMap = { 1: 'aa', 2: 'host', 3: 'split' };
+    const payTypeMap = { 1: 'loser_pays', 2: 'aa', 3: 'host' };
     const sportTypeMap = { 1: '台球', 2: '乒乓球', 3: '羽毛球', 4: '网球' };
 
     this.setData({ isPublishing: true });
 
-    const matchTime = new Date();
+    const now = new Date();
     const [hour, minute] = selectedTimeText.split(':');
-    matchTime.setHours(parseInt(hour), parseInt(minute), 0, 0);
+    const y = now.getFullYear();
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const h = String(parseInt(hour)).padStart(2, '0');
+    const mi = String(parseInt(minute)).padStart(2, '0');
+    const matchTime = `${y}-${mo}-${d}T${h}:${mi}:00`;
 
     const res = await createMatch({
       venueId: venue.id || '',
@@ -94,13 +130,18 @@ Page({
       venueAddress: venue.address || '',
       sportType: sportTypeMap[this.data.currentGameType] || '台球',
       gameFormat: currentFormat,
-      matchTime: matchTime.toISOString(),
+      matchTime: matchTime,
       payType: payTypeMap[currentPayType] || 'aa'
     });
 
     this.setData({ isPublishing: false });
 
     if (res.success && res.data?.matchId) {
+      wx.setStorageSync('lastSelectedVenue', {
+        id: venue.id || '',
+        name: venue.name,
+        address: venue.address || ''
+      });
       wx.showToast({ title: "发布成功", icon: "success" });
       setTimeout(() => {
         wx.redirectTo({ url: `/pages/post-success/post-success?matchId=${res.data.matchId}` });

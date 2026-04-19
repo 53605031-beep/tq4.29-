@@ -1,8 +1,9 @@
+<!-- 积分赛结算页面 -->
 <view class="page">
-  <!-- 顶部导航 -->
+  <!-- 顶部导航栏 -->
   <view class="nav-bar">
     <view class="nav-left" bindtap="onBack">
-      <text class="nav-icon">‹</text>
+      <image class="icon-back" src="/images/icons/icon-arrow-back.svg" mode="aspectFit"/>
     </view>
     <text class="nav-title">积分赛结算</text>
     <view class="nav-right"></view>
@@ -13,73 +14,53 @@
     <view class="info-card">
       <view class="info-left">
         <view class="info-tag">
-          <text class="location-icon">📍</text>
+          <image class="icon-location" src="/images/icons/icon-location.svg" mode="aspectFit"/>
           <text class="info-tag-text">当前场馆</text>
         </view>
         <text class="venue-name">{{venue}}</text>
       </view>
       <view class="status-badge">
-        <text class="status-dot"></text>
+        <view class="status-dot"></view>
         <text class="status-text">进行中</text>
       </view>
+      <!-- 背景装饰图标 -->
+      <view class="bg-icon">🏓</view>
     </view>
 
     <!-- 玩家对比区域 -->
     <view class="players-section">
-      <!-- 玩家A -->
+      <!-- 玩家A（胜者） -->
       <view class="player-wrap">
-        <view class="player-avatar-wrap {{playerA.isWinner ? 'winner' : ''}}">
-          <image class="player-avatar" src="{{playerA.avatar}}" mode="aspectFill"/>
-          <view class="player-badge {{playerA.isWinner ? 'badge-winner' : 'badge-normal'}}">
-            <text class="badge-icon">👤</text>
+        <view class="avatar-wrap {{playerA.isWinner ? 'winner' : ''}}">
+          <view class="avatar-ring {{playerA.isWinner ? 'winner' : ''}}">
+            <image class="avatar-img" src="{{playerA.avatar}}" mode="aspectFill"/>
+          </view>
+          <view class="avatar-badge {{playerA.isWinner ? 'badge-winner' : 'badge-normal'}}">
+            <image class="badge-icon" src="/images/icons/icon-person.svg" mode="aspectFit"/>
           </view>
         </view>
         <text class="player-name {{playerA.isWinner ? '' : 'muted'}}">{{playerA.name}}</text>
         <view class="result-btn {{playerA.isWinner ? 'btn-win' : ''}}" bindtap="onSetWinner" data-player="A">
           {{playerA.isWinner ? '胜' : '负'}}
         </view>
-        <!-- 比分输入 -->
-        <view class="score-input-wrap">
-          <text class="score-input-label">比分</text>
-          <input
-            class="score-input"
-            type="number"
-            value="{{playerA.score}}"
-            bindchange="onScoreChange"
-            data-player="A"
-            min="0"
-            max="{{maxScore}}"
-          />
-        </view>
       </view>
 
       <!-- VS -->
       <text class="vs-text">VS</text>
 
-      <!-- 玩家B -->
+      <!-- 玩家B（负者） -->
       <view class="player-wrap">
-        <view class="player-avatar-wrap {{playerB.isWinner ? 'winner' : ''}}">
-          <image class="player-avatar muted-avatar" src="{{playerB.avatar}}" mode="aspectFill"/>
-          <view class="player-badge badge-normal">
-            <text class="badge-icon">👤</text>
+        <view class="avatar-wrap {{playerB.isWinner ? 'winner' : ''}}">
+          <view class="avatar-ring {{playerB.isWinner ? 'winner' : 'muted'}}">
+            <image class="avatar-img" src="{{playerB.avatar}}" mode="aspectFill"/>
+          </view>
+          <view class="avatar-badge badge-normal">
+            <image class="badge-icon" src="/images/icons/icon-person.svg" mode="aspectFit"/>
           </view>
         </view>
         <text class="player-name {{playerB.isWinner ? '' : 'muted'}}">{{playerB.name}}</text>
         <view class="result-btn {{playerB.isWinner ? 'btn-win' : ''}}" bindtap="onSetWinner" data-player="B">
           {{playerB.isWinner ? '胜' : '负'}}
-        </view>
-        <!-- 比分输入 -->
-        <view class="score-input-wrap">
-          <text class="score-input-label">比分</text>
-          <input
-            class="score-input"
-            type="number"
-            value="{{playerB.score}}"
-            bindchange="onScoreChange"
-            data-player="B"
-            min="0"
-            max="{{maxScore}}"
-          />
         </view>
       </view>
     </view>
@@ -92,7 +73,7 @@
           <text class="score-number {{playerA.isWinner ? 'score-winner' : ''}}">{{playerA.score}}</text>
           <view class="dots-grid">
             <block wx:for="{{playerADots}}" wx:key="num">
-              <view class="dot {{item.filled ? 'dot-filled' : 'dot-empty'}}">
+              <view class="dot {{item.filled ? 'dot-winner' : 'dot-unselected'}}" bindtap="onDotTap" data-player="A" data-num="{{item.num}}">
                 <text class="dot-num">{{item.num}}</text>
               </view>
             </block>
@@ -100,6 +81,7 @@
           <text class="score-label">抢{{maxScore}}胜</text>
         </view>
 
+        <!-- 分隔线 -->
         <view class="score-divider"></view>
 
         <!-- 玩家B分数 -->
@@ -107,7 +89,7 @@
           <text class="score-number {{playerB.isWinner ? 'score-winner' : ''}}">{{playerB.score}}</text>
           <view class="dots-grid">
             <block wx:for="{{playerBDots}}" wx:key="num">
-              <view class="dot {{item.filled ? 'dot-filled' : 'dot-empty'}}">
+              <view class="dot {{item.filled ? (playerB.isWinner ? 'dot-winner' : 'dot-selected') : 'dot-unselected'}}" bindtap="onDotTap" data-player="B" data-num="{{item.num}}">
                 <text class="dot-num">{{item.num}}</text>
               </view>
             </block>
@@ -128,21 +110,13 @@
         <text class="stat-value stat-blue">{{scoreChange}} <text class="stat-unit">积分</text></text>
       </view>
     </view>
-
-    <!-- 提示 -->
-    <view class="tips-card">
-      <text class="tips-text">点击"胜/负"按钮选择胜者，点击比分输入实际比分后确认结算</text>
-    </view>
   </view>
 
   <!-- 底部确认按钮 -->
   <view class="bottom-bar">
-    <view class="confirm-btn" bindtap="onConfirmSettlement" wx:if="{{!scoreSubmitted}}">
-      <text class="confirm-text">确认结算</text>
-      <text class="confirm-icon">✓</text>
-    </view>
-    <view class="confirm-btn confirmed-btn" wx:if="{{scoreSubmitted}}">
-      <text class="confirm-text">已结算</text>
+    <view class="confirm-btn {{scoreSubmitted ? 'confirmed' : ''}}" bindtap="onConfirmSettlement">
+      <text class="confirm-text">{{scoreSubmitted ? '已结算' : '确认结算'}}</text>
+      <text class="confirm-icon" wx:if="{{!scoreSubmitted}}">✓</text>
     </view>
   </view>
 

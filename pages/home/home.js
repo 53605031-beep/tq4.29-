@@ -5,10 +5,15 @@ Page({
   data: {
     statusBarHeight: 20,
     matchList: [],
-    hasOngoingMatch: false
+    hasOngoingMatch: false,
+    currentMatch: null,
+    // 蓝色主卡片状态：idle-无球局 | waiting-host-发起的没人进 | ongoing-参与的人满了
+    cardStatus: 'idle',
+    myHostedMatch: null  // 我发起的招募中的球局
   },
 
   onShow() {
+    console.log('=== home onShow 触发 ===');
     if (typeof this.getTabBar === "function" && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
     }
@@ -21,40 +26,131 @@ Page({
     this.setData({ statusBarHeight: nav.statusBarHeight });
   },
 
-  /** 刷新进行中球局状态 */
+  /** 刷新进行中球局状态和详情 */
   refreshOngoingMatch() {
     const userInfo = wx.getStorageSync('userInfo');
     if (!userInfo || !userInfo.userId) return;
 
-    fetchOngoingMatch(userInfo.userId).then(res => {
-      if (res.success && res.data && res.data.length > 0) {
-        this.setData({ hasOngoingMatch: true });
-      } else {
-        this.setData({ hasOngoingMatch: false });
+    // 先获取用户参与的球局，根据结果决定是否获取发起的球局
+    fetchOngoingMatch().then(ongoingRes => {
+      console.log('进行中球局响应:', JSON.stringify(ongoingRes));
+
+      // 状态一：进行中的球局（人满了）
+      if (ongoingRes.success && ongoingRes.data && ongoingRes.data.id) {
+        // 额外检查：如果状态是 completed 或 cancelled，不显示卡片
+        if (ongoingRes.data.status === 'completed' || ongoingRes.data.status === 'cancelled') {
+          console.log('球局已结束，清除显示');
+          this.setData({
+            cardStatus: 'idle',
+            hasOngoingMatch: false,
+            currentMatch: null,
+            myHostedMatch: null
+          });
+          return;
+        }
+        this.setData({
+          cardStatus: 'ongoing',
+          hasOngoingMatch: true,
+          currentMatch: ongoingRes.data,
+          myHostedMatch: null
+        });
+        return;
       }
-    }).catch(() => {
-      this.setData({ hasOngoingMatch: false });
+
+      // 没有参与的球局，查询我发起的（一人一局规则：参与优先于发起）
+      this.fetchMyHostedMatch().then(hostedRes => {
+        console.log('我发起的球局响应:', JSON.stringify(hostedRes));
+
+        // 状态二：我发起的球局没人进（等待中）
+        if (hostedRes.success && hostedRes.data && hostedRes.data.id) {
+          this.setData({
+            cardStatus: 'waiting-host',
+            hasOngoingMatch: false,
+            currentMatch: null,
+            myHostedMatch: hostedRes.data
+          });
+          return;
+        }
+
+        // 状态三：没有球局
+        this.setData({
+          cardStatus: 'idle',
+          hasOngoingMatch: false,
+          currentMatch: null,
+          myHostedMatch: null
+        });
+      }).catch(err => {
+        console.error('刷新球局状态失败:', err);
+        this.setData({
+          cardStatus: 'idle',
+          hasOngoingMatch: false,
+          currentMatch: null,
+          myHostedMatch: null
+        });
+      });
     });
   },
 
-  /** 加载附近球局 */
-  loadMatches() {
-    const userInfo = wx.getStorageSync('userInfo');
+  /** 获取我发起的招募中的球局 */
+  fetchMyHostedMatch() {
+    return new Promise((resolve) => {
+      fetchNearbyGames({
+        page: 1,
+        pageSize: 10,
+        statuses: ['recruiting', 'waiting']
+      }).then(res => {
+        if (res.success && res.data) {
+          let list = res.data;
+          if (res.data.list) {
+            list = res.data.list;
+          }
+          // 找到我发起的、还没满员的球局（且状态有效）
+          const hostedMatch = list.find(item => 
+            item.isHost && !item.isFull && item.status !== 'cancelled' && item.status !== 'completed'
+          );
+          resolve({ success: true, data: hostedMatch || null });
+        } else {
+          resolve({ success: false, data: null });
+        }
+      }).catch(err => {
+        console.error('获取我发起的球局失败:', err);
+        resolve({ success: false, data: null });
+      });
+    });
+  },
 
+  /** 加载球局列表（附近的招募中+进行中） */
+  loadMatches() {
+    console.log('=== loadMatches 开始执行 ===');
+    wx.showLoading({ title: '加载中...' });
+
+    // 获取附近的招募中+进行中球局
     fetchNearbyGames({
-      longitude: 0,
-      latitude: 0,
       page: 1,
-      pageSize: 20
+      pageSize: 50
     }).then(res => {
+      wx.hideLoading();
+      console.log('加载球局列表响应:', res);
+
       if (res.success && res.data) {
-        const list = (res.data.list || res.data || []).map(item => ({
-          ...item,
-          statusText: this.getStatusText(item.status)
-        }));
-        this.setData({ matchList: list });
+        let list = res.data;
+        if (res.data.list) {
+          list = res.data.list;
+        }
+        if (Array.isArray(list)) {
+          // 前端兜底：过滤掉 cancelled/completed
+          const filteredList = list.filter(item =>
+            item.status !== 'cancelled' && item.status !== 'completed'
+          );
+          const formattedList = filteredList.map(item => ({
+            ...item,
+            statusText: this.getStatusText(item.status)
+          }));
+          this.setData({ matchList: formattedList });
+        }
       }
     }).catch(err => {
+      wx.hideLoading();
       console.error('加载球局失败', err);
     });
   },
@@ -62,7 +158,8 @@ Page({
   getStatusText(status) {
     const map = {
       recruiting: '招募中',
-      ongoing: '进行中',
+      waiting: '等待开始',
+      playing: '进行中',
       pending_settlement: '待结算',
       completed: '已完成',
       cancelled: '已取消'
@@ -72,7 +169,18 @@ Page({
 
   /** 进入正在进行的积分赛 */
   onOngoingMatch() {
-    wx.navigateTo({ url: '/pages/settlement/settlement' });
+    const { cardStatus, currentMatch, myHostedMatch } = this.data;
+    
+    if (cardStatus === 'ongoing' && currentMatch) {
+      // 状态三：进入进行中的球局结算页面
+      wx.navigateTo({ url: `/pages/settlement/settlement?matchId=${currentMatch.id}` });
+    } else if (cardStatus === 'waiting-host' && myHostedMatch) {
+      // 状态二：进入我发起的球局详情
+      wx.navigateTo({ url: `/pages/join-match-detail/join-match-detail?matchId=${myHostedMatch.id}` });
+    } else {
+      // 状态一：去发布或加入
+      wx.navigateTo({ url: '/pages/post-game/post-game' });
+    }
   },
 
   /** 发布球局 */
@@ -92,17 +200,24 @@ Page({
 
     wx.showLoading({ title: '加入中...' });
 
-    joinMatch({ matchId: id, userId: userInfo.userId }).then(res => {
+    // 只传 matchId，云函数内部用 OPENID 识别用户
+    joinMatch(id).then(res => {
       wx.hideLoading();
+      console.log('加入球局结果:', res);
+
       if (res.success) {
         wx.showToast({ title: '加入成功', icon: 'success' });
-        this.loadMatches();
-        this.refreshOngoingMatch();
+        // 延迟刷新，确保云函数写入完成
+        setTimeout(() => {
+          this.loadMatches();
+          this.refreshOngoingMatch();
+        }, 500);
       } else {
         wx.showToast({ title: res.error || '加入失败', icon: 'none' });
       }
     }).catch(err => {
       wx.hideLoading();
+      console.error('加入球局失败:', err);
       wx.showToast({ title: '加入失败', icon: 'none' });
     });
   },
@@ -110,7 +225,7 @@ Page({
   /** 查看球局详情 */
   onCardDetail(e) {
     const { id } = e.detail;
-    wx.navigateTo({ url: `/pages/match-detail/match-detail?id=${id}` });
+    wx.navigateTo({ url: `/pages/join-match-detail/join-match-detail?matchId=${id}` });
   },
 
   /** 筛选 */

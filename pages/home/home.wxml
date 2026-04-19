@@ -32,27 +32,54 @@
       <notification-bar />
 
       <view class="quick-grid">
+        <!-- 蓝色主卡片：根据 cardStatus 显示不同状态 -->
         <view
-          class="quick-card quick-card-primary"
+          class="quick-card quick-card-primary {{cardStatus !== 'idle' ? 'quick-card-live' : ''}} {{cardStatus === 'waiting-host' ? 'quick-card-waiting' : ''}}"
           bindtap="onOngoingMatch"
           hover-class="quick-card-press"
         >
-          <view class="quick-primary-top">
-            <text class="quick-primary-title">{{hasOngoingMatch ? '我正在进行的\n积分赛' : '暂无进行中的\n积分赛'}}</text>
-          </view>
-          <view class="quick-primary-bottom">
-            <text class="quick-primary-sub">{{hasOngoingMatch ? '点击可\n进入结算' : '去发布或\n加入一个'}}</text>
-            <image
-              class="quick-arrow"
-              src="/images/icons/icon-arrow-forward.svg"
-              mode="aspectFit"
-            />
-          </view>
-          <image
-            class="quick-deco"
-            src="/images/icons/icon-workspace-premium.svg"
-            mode="aspectFit"
-          />
+          <!-- 状态三：进行中（人满了） -->
+          <block wx:if="{{cardStatus === 'ongoing'}}">
+            <view class="quick-primary-top">
+              <view class="quick-live-badge">
+                <view class="live-dot"></view>
+                <text class="live-text">LIVE 进行中</text>
+              </view>
+              <text class="quick-primary-title">{{currentMatch ? currentMatch.venue : '积分赛'}}</text>
+            </view>
+            <view class="quick-primary-bottom">
+              <text class="quick-primary-sub">点击\n进入结算</text>
+              <image class="quick-arrow" src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
+            </view>
+          </block>
+          
+          <!-- 状态二：发起的没人进 -->
+          <block wx:elif="{{cardStatus === 'waiting-host'}}">
+            <view class="quick-primary-top">
+              <view class="quick-live-badge">
+                <view class="live-dot"></view>
+                <text class="live-text">LIVE 等待加入</text>
+              </view>
+              <text class="quick-primary-title">{{myHostedMatch ? myHostedMatch.title : '你发起的球局'}}</text>
+            </view>
+            <view class="quick-primary-bottom">
+              <text class="quick-primary-sub">等待有人\n加入球局</text>
+              <image class="quick-arrow" src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
+            </view>
+          </block>
+          
+          <!-- 状态一：暂无球局 -->
+          <block wx:else>
+            <view class="quick-primary-top">
+              <text class="quick-primary-title">暂无进行中的\n积分赛</text>
+            </view>
+            <view class="quick-primary-bottom">
+              <text class="quick-primary-sub">去发布或\n加入一个</text>
+              <image class="quick-arrow" src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
+            </view>
+          </block>
+          
+          <image class="quick-deco" src="/images/icons/icon-workspace-premium.svg" mode="aspectFit" />
         </view>
         <view
           class="quick-card quick-card-white"

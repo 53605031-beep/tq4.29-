@@ -8,14 +8,27 @@ exports.main = async (event, context) => {
   const { venueId, venueName, venueAddress, sportType, gameFormat, matchTime, payType, notes } = event;
 
   try {
+    // 检查用户是否已有参与中的球局（只能同时参与一个）
+    const existingMatchRes = await db.collection('matches').where({
+      players: db.command.elemMatch({
+        userId: OPENID
+      }),
+      status: db.command.in(['recruiting', 'playing', 'waiting'])
+    }).limit(1).get();
+    if (existingMatchRes.data.length > 0) {
+      return { success: false, error: '您已有参与中的球局，请先结束当前球局' };
+    }
+
     // 获取当前用户信息
     let userInfo = null;
     try {
       const uRes = await db.collection('users').where({ userId: OPENID }).get();
-      if (uRes.data.length > 0) {
+      if (uRes.data && uRes.data.length > 0) {
         userInfo = uRes.data[0];
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('获取用户信息失败，继续使用默认信息:', e.message);
+    }
 
     // 创建球局
     const matchData = {

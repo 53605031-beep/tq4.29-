@@ -68,8 +68,8 @@ exports.main = async (event, context) => {
     // 计算支付方式描述
     const payModeMap = {
       'aa': 'AA制',
-      'host': '召集人请客',
-      'split': '按成绩分担'
+      'loser_pays': '负方付费',
+      'host': '我请客'
     };
     const payModeText = payModeMap[match.payType] || 'AA制';
 
@@ -86,6 +86,7 @@ exports.main = async (event, context) => {
         startTime: startTime,
         gameType: match.sportType || '台球',
         format: formatText,
+        gameFormat: match.gameFormat || 5,
         winScore: 0,
         loseScore: 0,
         payMode: payModeText,

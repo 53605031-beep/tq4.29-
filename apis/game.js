@@ -18,13 +18,13 @@ function callCloudFunction(name, data = {}) {
 
 /**
  * 获取附近约局列表
- * @param {Object} options - { longitude, latitude }
+ * @param {Object} options - { longitude, latitude, statuses: ['recruiting', 'playing'], includeJoined }
  */
 async function fetchNearbyGames(options = {}) {
   try {
     const res = await callCloudFunction('matchList', {
       ...options,
-      status: 'recruiting' // 只获取招募中的
+      statuses: options.statuses || ['recruiting', 'playing'] // 默认查招募中+进行中
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
@@ -38,6 +38,26 @@ async function fetchNearbyGames(options = {}) {
 }
 
 /**
+ * 获取我参与的约局列表（包括所有状态）
+ */
+async function fetchMyJoinedMatches(options = {}) {
+  try {
+    const res = await callCloudFunction('matchList', {
+      ...options,
+      includeJoined: true
+    });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '获取约局列表失败' };
+  } catch (e) {
+    console.error('fetchMyJoinedMatches error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
  * 获取我的进行中球局
  */
 async function fetchOngoingMatch() {
@@ -45,8 +65,10 @@ async function fetchOngoingMatch() {
     const res = await callCloudFunction('myMatch', {
       action: 'getOngoing'
     });
+    console.log('fetchOngoingMatch 响应:', res);
 
     if (res.errMsg && res.errMsg.includes('ok')) {
+      // 云函数返回 { success: true, data: {...} }
       return res.result;
     }
     return { success: false, data: null };
@@ -95,8 +117,18 @@ async function createMatch(matchData) {
       notes: matchData.notes || ''
     });
 
+    // 云函数调用成功，但需检查业务返回
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const result = res.result;
+      // 业务层返回失败
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '创建失败' };
+      }
+      // 业务层返回成功
+      if (result && result.data && result.data.matchId) {
+        return { success: true, data: result.data };
+      }
+      return { success: false, error: '返回数据异常' };
     }
     return { success: false, error: res.errMsg || '创建失败' };
   } catch (e) {
@@ -114,13 +146,38 @@ async function createMatch(matchData) {
 async function joinMatch(matchId) {
   try {
     const res = await callCloudFunction('joinMatch', { matchId });
+    console.log('joinMatch 响应:', res);
 
+    // 云函数调用成功，但需检查业务返回
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const result = res.result;
+      // 业务层返回失败
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '加入失败' };
+      }
+      // 业务层返回成功
+      if (result && result.success === true) {
+        return { success: true, data: result.data || result };
+      }
+      return { success: false, error: '返回数据异常' };
     }
-    return { success: false, error: res.result?.error || res.errMsg || '加入失败' };
+    return { success: false, error: res.errMsg || '加入失败' };
   } catch (e) {
     console.error('joinMatch error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+async function cancelMatch(matchId) {
+  try {
+    const res = await callCloudFunction('cancelMatch', { matchId });
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true };
+    }
+    return { success: false, error: res.result?.error || res.errMsg || '取消失败' };
+  } catch (e) {
+    console.error('cancelMatch error:', e);
     return { success: false, error: e.message || '网络错误' };
   }
 }
@@ -253,11 +310,13 @@ async function sendMessage(matchId, content) {
 
 module.exports = {
   fetchNearbyGames,
+  fetchMyJoinedMatches,
   fetchOngoingMatch,
   getMatchDetail,
   createMatch,
   joinMatch,
   leaveMatch,
+  cancelMatch,
   updateMatchStatus,
   confirmArrival,
   submitResult,

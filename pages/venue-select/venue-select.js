@@ -6,6 +6,7 @@ Page({
     statusBarHeight: 20,
     currentTab: 0,
     selectedIndex: -1,
+    currentVenueId: '',
     venues: [],
     isLoading: true
   },
@@ -13,19 +14,31 @@ Page({
   onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+    this.setData({ currentVenueId: options.venueId || '' });
     this.loadVenues();
   },
 
     async loadVenues() {
     this.setData({ isLoading: true });
+    wx.showLoading({ title: '加载中...', mask: true });
     const res = await getVenueList({});
+    wx.hideLoading();
+    const venues = res.success && res.data ? (res.data.list || []) : [];
+    this.setData({ venues, isLoading: false });
+
     if (res.success && res.data) {
-      this.setData({ venues: res.data.list || [] });
+      const { currentVenueId } = this.data;
+      if (currentVenueId) {
+        const idx = venues.findIndex(v => (v.id || v._id) === currentVenueId);
+        if (idx >= 0) {
+          this.setData({ selectedIndex: idx });
+          return;
+        }
+      }
     } else {
       wx.showToast({ title: "加载球房失败", icon: "none" });
       this.setData({ venues: [] });
     }
-    this.setData({ isLoading: false });
   },
 
   onBack() {

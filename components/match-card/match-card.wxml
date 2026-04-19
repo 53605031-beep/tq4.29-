@@ -1,19 +1,16 @@
-<view class="match-card" bindtap="onCardTap" hover-class="match-card-hover">
+<view class="match-card {{isPlaying ? 'match-card-playing' : ''}}" bindtap="onCardTap" hover-class="match-card-hover">
   <view class="match-card-top">
     <view class="tags-row">
-      <view
-        wx:if="{{item.tagPrimary}}"
-        class="tag tag-{{item.tagPrimary.type}}"
-      >{{item.tagPrimary.text}}</view>
-      <view
-        wx:if="{{item.tagSecondary}}"
-        class="tag tag-{{item.tagSecondary.type}}"
-      >{{item.tagSecondary.text}}</view>
+      <view class="tag tag-{{tagType}}">{{tagText}}</view>
       <text class="detail-inline-text tags-detail">查看详情</text>
       <text class="detail-inline-icon">›</text>
       <text class="distance-text">{{item.distanceText}}</text>
     </view>
     <view class="venue-title">{{item.title}}</view>
+    <view class="match-tags-row">
+      <view class="match-tag">{{payTypeTag}}</view>
+      <view class="match-tag">{{formatTag}}</view>
+    </view>
     <view class="host-row" wx:if="{{item.host}}">
       <image class="host-avatar" src="{{item.host.avatar || '/images/avatar-placeholder-1.svg'}}" mode="aspectFill" />
       <text class="host-name">{{item.host.name}}</text>
@@ -43,12 +40,12 @@
       </view>
     </view>
     <view
-      class="join-btn"
+      class="join-btn {{isJoined ? 'join-btn-joined' : ''}} {{isHost ? 'join-btn-host' : ''}} {{isPlaying ? 'join-btn-playing' : ''}} {{isFull && !isJoined ? 'join-btn-full' : ''}}"
       hover-class="join-btn-hover"
       catchtap="onJoinTap"
     >
-      <text class="join-line-top">立即</text>
-      <text class="join-line-bottom">加入</text>
+      <text class="join-line-top">{{btnText1}}</text>
+      <text wx:if="{{btnText2}}" class="join-line-bottom">{{btnText2}}</text>
     </view>
   </view>
 </view>

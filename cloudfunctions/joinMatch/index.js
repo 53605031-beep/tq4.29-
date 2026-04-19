@@ -37,14 +37,27 @@ exports.main = async (event, context) => {
       return { success: false, error: '您已加入该球局' };
     }
 
+    // 检查用户是否已有参与中的球局（只能同时参与一个）
+    const existingMatchRes = await db.collection('matches').where({
+      players: db.command.elemMatch({
+        userId: OPENID
+      }),
+      status: db.command.in(['recruiting', 'playing', 'waiting'])
+    }).limit(1).get();
+    if (existingMatchRes.data.length > 0) {
+      return { success: false, error: '您已有参与中的球局，请先结束当前球局' };
+    }
+
     // 获取当前用户信息
     let userInfo = null;
     try {
       const uRes = await db.collection('users').where({ userId: OPENID }).get();
-      if (uRes.data.length > 0) {
+      if (uRes.data && uRes.data.length > 0) {
         userInfo = uRes.data[0];
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('获取用户信息失败，继续使用默认信息:', e.message);
+    }
 
     // 添加玩家
     const newPlayer = {
@@ -62,12 +75,12 @@ exports.main = async (event, context) => {
       }
     });
 
-    // 如果满员，更新状态为 waiting
+    // 如果满员，更新状态为 playing（满员即开始）
     const updatedMatch = await db.collection('matches').doc(matchId).get();
     if (updatedMatch.data.players.length >= (updatedMatch.data.maxPlayers || 2)) {
       await db.collection('matches').doc(matchId).update({
         data: {
-          status: 'waiting',
+          status: 'playing',
           updatedAt: db.serverDate()
         }
       });
@@ -77,7 +90,7 @@ exports.main = async (event, context) => {
       success: true,
       data: {
         matchId,
-        status: players.length + 1 >= (match.maxPlayers || 2) ? 'waiting' : 'recruiting',
+        status: players.length + 1 >= (match.maxPlayers || 2) ? 'playing' : 'recruiting',
         playersCount: players.length + 1
       }
     };

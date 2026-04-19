@@ -5,6 +5,7 @@ Page({
     venue: '加载中...',
     matchId: '',
     matchDetail: null,
+    maxScore: 7,
 
     playerA: {
       name: '加载中...',
@@ -21,6 +22,9 @@ Page({
       maxScore: 7
     },
 
+    playerADots: [],
+    playerBDots: [],
+
     duration: '--:--',
     scoreChange: '+0',
 
@@ -28,9 +32,12 @@ Page({
   },
 
   onLoad(options) {
+    console.log('Settlement page loaded with options:', options);
     if (options.matchId) {
       this.setData({ matchId: options.matchId });
       this.loadMatchDetail(options.matchId);
+    } else {
+      this.initDots();
     }
   },
 
@@ -47,6 +54,16 @@ Page({
     }
 
     const detail = res.data;
+
+    // 如果已结算，直接提示并返回
+    if (detail.status === 'completed') {
+      wx.showToast({ title: '该球局已结算', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/home/home' });
+      }, 1500);
+      return;
+    }
+
     const players = detail.players || [];
 
     this.setData({
@@ -75,16 +92,22 @@ Page({
         maxScore: detail.gameFormat || 7,
         id: players[1].id
       } : this.data.playerB
+    }, () => {
+      this.initDots();
     });
-
-    this.initDots();
   },
 
   initDots() {
-    const { playerA, playerB, maxScore } = this.data;
+    const { playerA, playerB } = this.data;
+    // 从玩家数据中获取 maxScore
+    const maxScore = playerA.maxScore || 7;
+    console.log('initDots called:', { playerA, playerB, maxScore });
+    const dotsA = this.generateDots(playerA.score, maxScore);
+    const dotsB = this.generateDots(playerB.score, maxScore);
+    console.log('Generated dots:', { dotsA, dotsB });
     this.setData({
-      playerADots: this.generateDots(playerA.score, maxScore),
-      playerBDots: this.generateDots(playerB.score, maxScore)
+      playerADots: dotsA,
+      playerBDots: dotsB
     });
   },
 
@@ -112,18 +135,51 @@ Page({
 
   onSetWinner(e) {
     const player = e.currentTarget.dataset.player;
-    const { playerA, playerB, maxScore } = this.data;
+    const { playerA, playerB } = this.data;
+    const maxScore = playerA.maxScore || 7;
+
+    // 默认比分：胜者抢到一半+1，负者抢到一半-1
+    const winScore = Math.ceil(maxScore / 2);
+    const loseScore = Math.max(0, Math.floor(maxScore / 2) - 1);
 
     const newPlayerA = {
       ...playerA,
       isWinner: player === 'A',
-      score: player === 'A' ? Math.min(playerA.score || 1, maxScore) : 0
+      score: player === 'A' ? winScore : loseScore
     };
     const newPlayerB = {
       ...playerB,
       isWinner: player === 'B',
-      score: player === 'B' ? Math.min(playerB.score || 1, maxScore) : 0
+      score: player === 'B' ? winScore : loseScore
     };
+
+    this.setData({ playerA: newPlayerA, playerB: newPlayerB });
+    this.initDots();
+  },
+
+  // 点击圆点增加分数
+  onDotTap(e) {
+    const { player, num } = e.currentTarget.dataset;
+    const { playerA, playerB } = this.data;
+
+    // 更新点击玩家的分数
+    const newPlayerA = { ...playerA };
+    const newPlayerB = { ...playerB };
+
+    if (player === 'A') {
+      newPlayerA.score = num;
+    } else {
+      newPlayerB.score = num;
+    }
+
+    // 自动判断胜负：分数高的获胜
+    newPlayerA.isWinner = newPlayerA.score > newPlayerB.score;
+    newPlayerB.isWinner = newPlayerB.score > newPlayerA.score;
+    // 如果分数相同，都不是胜者
+    if (newPlayerA.score === newPlayerB.score) {
+      newPlayerA.isWinner = false;
+      newPlayerB.isWinner = false;
+    }
 
     this.setData({ playerA: newPlayerA, playerB: newPlayerB });
     this.initDots();
@@ -135,17 +191,25 @@ Page({
       return;
     }
 
+    // 如果球局已结算，直接返回
+    if (this.data.matchDetail && this.data.matchDetail.status === 'completed') {
+      wx.showToast({ title: '该球局已结算', icon: 'none' });
+      return;
+    }
+
     const { playerA, playerB, matchId } = this.data;
 
-    const winnerId = playerA.isWinner ? playerA.id : playerB.id;
-    const loserId = playerA.isWinner ? playerB.id : playerA.id;
-    const winnerScore = playerA.isWinner ? playerA.score : playerB.score;
-    const loserScore = playerA.isWinner ? playerB.score : playerA.score;
+    // 自动根据分数判断胜负：分数高的获胜
+    const playerAWin = playerA.score > playerB.score;
+    const winnerId = playerAWin ? playerA.id : playerB.id;
+    const loserId = playerAWin ? playerB.id : playerA.id;
+    const winnerScore = playerAWin ? playerA.score : playerB.score;
+    const loserScore = playerAWin ? playerB.score : playerA.score;
 
     const modalRes = await new Promise((resolve) => {
       wx.showModal({
         title: '确认结算',
-        content: '确认结算本局对局？',
+        content: `${playerA.name} ${playerA.score} : ${playerB.score} ${playerB.name}\n确认结算本局对局？`,
         success: (res) => resolve(res)
       });
     });
@@ -165,15 +229,21 @@ Page({
 
     if (result.success) {
       const points = result.data?.result || {};
+      const playerAWin = playerA.score > playerB.score;
+
       this.setData({
         scoreChange: `+${points.winnerPoints || 0}`,
-        scoreSubmitted: true
+        scoreSubmitted: true,
+        // 结算后更新胜负状态
+        playerA: { ...playerA, isWinner: playerAWin },
+        playerB: { ...playerB, isWinner: !playerAWin }
       });
 
       wx.showToast({ title: '结算成功', icon: 'success' });
 
       setTimeout(() => {
-        wx.navigateBack();
+        // 使用 switchTab 返回首页，确保数据刷新
+        wx.switchTab({ url: '/pages/home/home' });
       }, 1500);
     } else {
       wx.showToast({ title: result.error || '结算失败', icon: 'none' });

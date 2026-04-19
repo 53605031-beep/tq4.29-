@@ -18,22 +18,40 @@ function formatTime(date) {
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
-  const { status, page = 1, pageSize = 20 } = event;
+  const { status, statuses, page = 1, pageSize = 20, includeJoined = true } = event;
 
   try {
     // 构建查询条件
-    const where = {};
+    let where = {};
     if (status) {
       where.status = status;
     }
 
-    // 获取约局列表
-    const matchRes = await db.collection('matches')
-      .where(where)
+    // 构建基础查询：statuses 条件 + players 条件（or）
+    let baseQuery = db.collection('matches');
+    const orConditions = [];
+
+    if (statuses && Array.isArray(statuses) && statuses.length > 0) {
+      statuses.forEach(s => orConditions.push({ status: s }));
+    } else if (status) {
+      orConditions.push({ status });
+    } else {
+      // 没有指定状态时，默认排除 cancelled 和 completed
+      orConditions.push({
+        status: db.command.nin(['cancelled', 'completed'])
+      });
+    }
+
+    orConditions.push({ players: db.command.elemMatch({ userId: OPENID }) });
+
+    const query = baseQuery
+      .where(db.command.or(...orConditions))
       .orderBy('matchTime', 'asc')
       .skip((page - 1) * pageSize)
-      .limit(pageSize)
-      .get();
+      .limit(pageSize);
+
+    // 获取约局列表
+    const matchRes = await query.get();
 
     // 获取当前用户信息（用于判断是否参与）
     let userInfo = null;
@@ -114,7 +132,18 @@ exports.main = async (event, context) => {
 
       // 计算参与人数
       const players = m.players || [];
-      const needPlayers = (m.maxPlayers || 2) - players.length;
+      const needPlayers = Math.max(0, (m.maxPlayers || 2) - players.length);
+      const isFull = players.length >= (m.maxPlayers || 2);
+
+      // 计算人数显示文本
+      let needText = '';
+      if (isFull) {
+        needText = '已满员';
+      } else if (needPlayers === 0) {
+        needText = '招募中';
+      } else {
+        needText = '缺' + needPlayers + '人';
+      }
 
       return {
         id: m._id,
@@ -124,8 +153,10 @@ exports.main = async (event, context) => {
         title: venueName,
         address: venueAddress,
         timeText,
-        needText: '缺' + needPlayers + '人',
+        needText,
         totalSlots: m.maxPlayers || 2,
+        currentPlayers: players.length,
+        isFull,
         sportType: m.sportType || '台球',
         gameFormat: m.gameFormat || 5,
         payType: m.payType || 'aa',
@@ -141,6 +172,8 @@ exports.main = async (event, context) => {
         isHost: m.hostId === OPENID
       };
     }));
+    
+    console.log('matchList 返回数据:', list.map(i => ({id: i.id, status: i.status})));
 
     return {
       success: true,

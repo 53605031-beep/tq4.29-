@@ -138,6 +138,22 @@
               <text class="pay-type-desc">双方平摊台费</text>
             </view>
           </view>
+          <view 
+            class="pay-type-card {{currentPayType === 3 ? 'pay-type-active' : ''}}"
+            bindtap="onSelectPayType"
+            data-type="3"
+          >
+            <view class="pay-type-check" wx:if="{{currentPayType === 3}}">
+              <image class="check-icon" src="/images/icons/icon-check-white.svg" mode="aspectFit" />
+            </view>
+            <view class="pay-type-icon-wrap {{currentPayType === 3 ? 'pay-type-icon-active' : ''}}">
+              <text class="pay-type-icon-text">我</text>
+            </view>
+            <view class="pay-type-text-wrap">
+              <text class="pay-type-name {{currentPayType === 3 ? 'pay-type-name-active' : ''}}">我请客</text>
+              <text class="pay-type-desc">召集人请全场台费</text>
+            </view>
+          </view>
         </view>
       </view>
 
