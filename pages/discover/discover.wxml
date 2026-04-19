@@ -150,6 +150,71 @@
           </view>
         </view>
       </view>
+
+      <!-- 福利社入口 - 深色卡片风格 -->
+      <view class="welfare-section">
+        <view class="welfare-card" bindtap="onBenefits" hover-class="welfare-press">
+          <!-- 背景装饰光晕 -->
+          <view class="welfare-glow-bg"></view>
+
+          <!-- 顶部限时标签 -->
+          <view class="welfare-tag">
+            <view class="welfare-tag-dot"></view>
+            <text>限时福利</text>
+          </view>
+
+          <!-- 主内容区 -->
+          <view class="welfare-main">
+            <!-- 左侧文字 -->
+            <view class="welfare-left">
+              <view class="welfare-title-wrap">
+                <text class="welfare-title">福利社</text>
+                <view class="welfare-gift-icon">
+                  <image src="/images/icons/icon-local-mall-white.svg" mode="aspectFit" />
+                </view>
+              </view>
+              <text class="welfare-desc">积分兑换好物，专属特权等你拿</text>
+
+              <!-- 积分信息 -->
+              <view class="welfare-stat">
+                <view class="welfare-stat-icon-wrap">
+                  <image src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+                </view>
+                <text class="welfare-stat-text">可用积分 580，兑换热门好物</text>
+              </view>
+            </view>
+
+            <!-- 右侧礼物展示 -->
+            <view class="welfare-right">
+              <!-- 光环 -->
+              <view class="gift-ring gift-ring-1"></view>
+              <view class="gift-ring gift-ring-2"></view>
+              <view class="gift-ring gift-ring-3"></view>
+
+              <!-- 礼物盒 -->
+              <view class="gift-main">
+                <image src="/images/icons/icon-local-mall-white.svg" mode="aspectFit" />
+              </view>
+
+              <!-- 粒子效果 -->
+              <view class="welfare-particle wp1"></view>
+              <view class="welfare-particle wp2"></view>
+              <view class="welfare-particle wp3"></view>
+              <view class="welfare-particle wp4"></view>
+              <view class="welfare-particle wp5"></view>
+              <view class="welfare-particle wp6"></view>
+            </view>
+          </view>
+
+          <!-- 底部查看入口 -->
+          <view class="welfare-bottom-bar">
+            <text class="welfare-hint">立即进入福利社</text>
+            <view class="welfare-arrow-icon">
+              <image src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- 底部留白 -->

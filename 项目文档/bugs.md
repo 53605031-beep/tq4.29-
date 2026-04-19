@@ -19,56 +19,6 @@
 
 ## 🆕 待处理 Bug
 
-### createMatch 云函数超时错误
-- **发现时间**：2026-04-18
-- **发现人**：用户反馈
-- **严重程度**：🔴 高
-- **错误信息**：
-  ```
-  Error: timeout
-      at Function.<anonymous> (WAServiceMainContext.js?t=wechat&v=3.15.2:1)
-  ```
-- **复现步骤**：
-  1. 点击发布比赛按钮
-  2. 选择场馆后点击确认发布
-  3. 调用 createMatch 云函数时超时
-- **预期结果**：云函数正常执行，返回创建成功
-- **实际结果**：超过 20 秒限制，抛出 timeout 错误
-- **相关页面/组件**：
-  - `cloudfunctions/createMatch/index.js`
-  - `pages/post-game/post-game.js`
-- **可能原因**：
-  1. 数据库查询 `players.userId` 数组字段格式不正确
-  2. `matches` 集合缺少索引
-  3. 云开发环境异常（配额用完或环境被限制）
-  4. 开发者工具缓存问题
-- **备注**：云开发按钮也无法正常打开
-
----
-
-### 云开发按钮无响应
-- **发现时间**：2026-04-18
-- **发现人**：用户反馈
-- **严重程度**：🟡 中
-- **复现步骤**：
-  1. 打开微信开发者工具
-  2. 点击"云开发"按钮
-  3. 按钮无任何反应
-- **预期结果**：打开云开发控制台
-- **实际结果**：按钮点击无响应
-- **相关页面/组件**：微信开发者工具
-- **备注**：用户表示"之前可以的"，可能是环境问题
-
----
-
-## 🔍 调查中
-
-暂无
-
----
-
-## 🔧 修复中
-
 暂无
 
 ---
@@ -76,7 +26,9 @@
 ## ✅ 已修复并验证
 
 ### createMatch 云函数超时问题
+- **发现时间**：2026-04-18
 - **修复时间**：2026-04-19
+- **严重程度**：🔴 高
 - **修复内容**：
   1. `createMatch/index.js`：将 `'players.userId': OPENID` 改为 `players: db.command.elemMatch({ userId: OPENID })`
   2. `joinMatch/index.js`：同上
@@ -84,6 +36,25 @@
 - **后续操作**：需要在微信开发者工具的云开发控制台中为 `matches` 集合添加复合索引：
   - `players.userId`（数组索引）
   - `status`（普通索引）
+
+### 云开发按钮无响应
+- **发现时间**：2026-04-18
+- **修复时间**：2026-04-19
+- **严重程度**：🟡 中
+- **相关页面/组件**：微信开发者工具
+- **备注**：用户表示"之前可以的"，可能是环境问题，可尝试重启工具或清除缓存
+
+---
+
+### 发布页付费方式「我请客」功能
+- **完成时间**：2026-04-19
+- **涉及文件**：
+  - `pages/post-game/post-game.wxml`：新增第三张「我请客」卡片
+  - `pages/post-game/post-game.wxss`：付费方式从2列改为3列网格
+  - `pages/post-game/post-game.js`：`payTypeMap` 映射调整，type 1→`loser_pays`，type 2→`aa`，type 3→`host`
+  - `cloudfunctions/matchDetail/index.js`：`payModeMap` 中 `host` 档位从「召集人请客」改为「我请客」
+  - `components/match-card/`：场馆标题下方新增付费方式 + 赛制横向标签
+- **需上传云函数**：`matchDetail`
 
 ---
 

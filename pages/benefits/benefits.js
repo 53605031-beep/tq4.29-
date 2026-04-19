@@ -1,8 +1,5 @@
-const { getNavLayout } = require("../../utils/system.js");
-
 Page({
   data: {
-    statusBarHeight: 20,
     avatarUrl:
       "https://lh3.googleusercontent.com/aida-public/AB6AXuA6P3xx_ZBlWBAGppSON-uZ1E27Inr9mhq_oY14tV2aY2YEPs88cgfExR6PrSZEAEJ92XHTQb6XGf-vb5qcAd-3kJ3KRYT9wW5eokcgDP8Y6_-KEOdYEuz4WOm-Fa0WEFFSBwRgertDn8vw_5Lk9NAR9Wy1YJewYPuOvgAkxT-uNnnOpu8CAwoYn1ZncJV1sOOMuu1EaJ2MEpWRU_CMfqvmwDg1rScuI9afK-nzoi3UmTLAyrWvC83_fJ5C-cL12roqhYZJJR_ntiOB",
     venueName: "星爵台球俱乐部（五角场店）",
@@ -80,16 +77,9 @@ Page({
     ]
   },
 
-  onLoad() {
-    const nav = getNavLayout();
-    this.setData({ statusBarHeight: nav.statusBarHeight });
-  },
+  onLoad() {},
 
-  onShow() {
-    if (typeof this.getTabBar === "function" && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 });
-    }
-  },
+  onShow() {},
 
   onMenuTap() {
     wx.showToast({ title: "菜单", icon: "none" });

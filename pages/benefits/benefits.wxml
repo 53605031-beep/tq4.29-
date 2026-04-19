@@ -1,26 +1,4 @@
 <view class="page">
-  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
-  <view class="app-header">
-    <view class="header-inner">
-      <view class="header-side header-side-left">
-        <image
-          class="header-icon"
-          src="/images/icons/icon-menu-benefits.svg"
-          mode="aspectFit"
-          bindtap="onMenuTap"
-        />
-      </view>
-      <text class="header-title">爱好兴趣信息分享助手</text>
-      <view class="header-side header-side-right">
-        <image
-          class="header-avatar"
-          src="{{avatarUrl}}"
-          mode="aspectFill"
-        />
-      </view>
-    </view>
-  </view>
-
   <view class="main-scroll">
     <view class="main-inner">
       <!-- 消息通知横幅 -->

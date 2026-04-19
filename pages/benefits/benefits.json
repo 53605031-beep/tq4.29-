@@ -1,5 +1,4 @@
 {
-  "navigationStyle": "custom",
   "navigationBarTitleText": "福利站",
   "usingComponents": {
     "notification-bar": "/components/notification-bar/notification-bar"

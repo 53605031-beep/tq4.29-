@@ -47,10 +47,6 @@
         "text": "发现"
       },
       {
-        "pagePath": "pages/benefits/benefits",
-        "text": "福利站"
-      },
-      {
         "pagePath": "pages/profile/profile",
         "text": "我的"
       }

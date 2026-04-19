@@ -48,6 +48,12 @@ Page({
     });
   },
 
+  onBenefits() {
+    wx.navigateTo({
+      url: '/pages/benefits/benefits'
+    });
+  },
+
   onUserTap() {
     wx.showToast({ title: '个人中心', icon: 'none' });
   },

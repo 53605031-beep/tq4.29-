@@ -1,7 +1,6 @@
 const TAB_LIST = [
   { pagePath: "/pages/home/home", text: "约局" },
   { pagePath: "/pages/discover/discover", text: "发现" },
-  { pagePath: "/pages/benefits/benefits", text: "福利站" },
   { pagePath: "/pages/profile/profile", text: "我的" }
 ];
 
