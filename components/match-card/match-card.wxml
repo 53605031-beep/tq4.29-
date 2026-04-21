@@ -44,8 +44,15 @@
       hover-class="join-btn-hover"
       catchtap="onJoinTap"
     >
-      <text class="join-line-top">{{btnText1}}</text>
-      <text wx:if="{{btnText2}}" class="join-line-bottom">{{btnText2}}</text>
+      <block wx:if="{{!isPlaying}}">
+        <image class="join-icon-nav" src="/images/icons/icon-location-red.svg" mode="aspectFit" />
+        <text class="join-line-nav">查看</text>
+        <text class="join-line-nav">导航</text>
+      </block>
+      <block wx:else>
+        <text class="join-line-top">{{btnText1}}</text>
+        <text wx:if="{{btnText2}}" class="join-line-bottom">{{btnText2}}</text>
+      </block>
     </view>
   </view>
 </view>

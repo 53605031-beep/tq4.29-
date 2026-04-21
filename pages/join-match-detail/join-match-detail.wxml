@@ -1,123 +1,141 @@
 <view class="page">
+  <!-- 状态栏占位 -->
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
   <!-- 顶部导航栏 -->
-  <view class="page-top">
-    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
-    <view class="nav-bar">
-      <view class="nav-back" bindtap="onBack">
-        <image class="nav-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
-      </view>
-      <text class="nav-title">对局详情</text>
-      <view class="nav-share" bindtap="onShare">
-        <image class="nav-icon" src="/images/icons/icon-share.svg" mode="aspectFit" />
-      </view>
-    </view>
+  <view class="page-header">
+    <button class="header-back-btn" bindtap="onBack">
+      <image class="header-back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </button>
+    <text class="header-title">球局详情</text>
   </view>
 
+  <!-- 主滚动区域 -->
   <scroll-view class="main-scroll" scroll-y>
     <view class="main-inner">
 
-      <!-- 状态横幅 -->
-      <view class="status-banner">
-        <image class="status-icon" src="/images/icons/icon-timer.svg" mode="aspectFit" />
-        <text class="status-text">{{match.statusText}}</text>
-      </view>
-
       <!-- 场馆卡片 -->
-      <view class="venue-card">
-        <view class="venue-row">
-          <view class="venue-info">
+      <section class="venue-card">
+        <view class="venue-map-wrap">
+          <image class="venue-map-img" src="{{match.mapImage || '/images/map-placeholder.svg'}}" mode="aspectFill" />
+          <view class="venue-map-overlay"></view>
+        </view>
+        <view class="venue-info-row">
+          <view class="venue-text-info">
             <text class="venue-name">{{match.venueName}}</text>
             <view class="venue-address">
               <image class="venue-loc-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
               <text class="venue-address-text">{{match.address}}</text>
             </view>
           </view>
-          <view class="venue-map-wrap">
-            <image class="venue-map-img" src="{{match.mapImage || '/images/map-placeholder.svg'}}" mode="aspectFill" />
+          <view class="venue-nav-btn" bindtap="onNav">
+            <image class="venue-nav-btn-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            <text class="venue-nav-btn-text">导航</text>
           </view>
+        </view>
+      </section>
+
+      <!-- 三列信息网格 -->
+      <view class="info-grid">
+        <view class="info-grid-item">
+          <image class="info-grid-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+          <text class="info-grid-label">开始时间</text>
+          <text class="info-grid-value">{{match.startTime}}</text>
+        </view>
+        <view class="info-grid-item">
+          <image class="info-grid-icon" src="/images/icons/icon-sports.svg" mode="aspectFit" />
+          <text class="info-grid-label">球局项目</text>
+          <text class="info-grid-value">{{match.gameType}}</text>
+        </view>
+        <view class="info-grid-item">
+          <image class="info-grid-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+          <text class="info-grid-label">赛制</text>
+          <text class="info-grid-value">{{match.format}}</text>
         </view>
       </view>
 
-      <!-- 赛程信息 - 非对称布局 -->
-      <view class="specs-grid">
-        <!-- 左侧：开赛时间 -->
-        <view class="spec-time-card">
-          <image class="spec-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
-          <view class="spec-time-info">
-            <text class="spec-label">开赛时间</text>
-            <text class="spec-time-value">{{match.startTime}}</text>
+      <!-- 积分规则卡片 -->
+      <section class="rules-card">
+        <view class="rules-header">
+          <view class="rules-icon-wrap">
+            <image class="rules-icon" src="/images/icons/icon-military.svg" mode="aspectFit" />
           </view>
+          <text class="rules-title">积分规则</text>
         </view>
+        <view class="rules-content">
+          <text class="rules-text">本场为<span class="text-primary-bold">【{{match.gameType}}】</span>，胜方得 <span class="text-tertiary-bold">{{match.winScore || 420}}</span> 积分，败方扣 <span class="text-error-bold">{{match.loseScore || 500}}</span> 积分。</text>
+        </view>
+      </section>
 
-        <!-- 右侧：类型+局数 -->
-        <view class="spec-right-col">
-          <view class="spec-type-card">
-            <image class="spec-icon" src="/images/icons/icon-sports.svg" mode="aspectFit" />
-            <view class="spec-info">
-              <text class="spec-label">比赛类型</text>
-              <text class="spec-value">{{match.gameType}}</text>
-            </view>
+      <!-- 费用说明卡片 -->
+      <section class="fee-card">
+        <view class="fee-header">
+          <view class="fee-icon-wrap">
+            <image class="fee-icon" src="/images/icons/icon-payments.svg" mode="aspectFit" />
           </view>
-          <view class="spec-format-card">
-            <image class="spec-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
-            <view class="spec-info">
-              <text class="spec-label">局数规则</text>
-              <text class="spec-value">{{match.format}}</text>
-            </view>
+          <text class="fee-title">费用说明</text>
+        </view>
+        <view class="fee-list">
+          <view class="fee-item">
+            <view class="fee-dot"></view>
+            <text class="fee-text">模式：{{match.payModeText}}</text>
+          </view>
+          <view class="fee-item">
+            <view class="fee-dot"></view>
+            <text class="fee-text">结算：结束后局长统一结算</text>
           </view>
         </view>
-      </view>
+      </section>
 
       <!-- 人员状态 -->
-      <view class="player-section">
+      <section class="player-section">
         <view class="player-header">
-          <text class="player-title">对阵选手</text>
-          <view class="player-full-badge">
-            <text class="player-full-text">{{match.currentPlayers}}/{{match.totalPlayers}} 人</text>
+          <text class="player-title">人员状态</text>
+          <view class="player-count-badge">
+            <text class="player-count-text">当前 {{match.currentPlayers || 1}}/{{match.totalPlayers || 2}} 人</text>
           </view>
         </view>
         <view class="player-list">
           <view class="player-item" wx:for="{{match.players}}" wx:key="id">
-            <view class="player-info-row">
-              <view class="player-avatar-wrap {{item.isHost ? 'player-avatar-host' : ''}}">
-                <image class="player-avatar" src="{{item.avatar}}" mode="aspectFill" />
-                <view class="player-host-badge" wx:if="{{item.isHost}}">
-                  <text class="player-host-text">Host</text>
-                </view>
-              </view>
-              <view class="player-name-wrap">
-                <text class="player-name">{{item.name}}</text>
-                <text class="player-score">积分: {{item.score || 0}}</text>
+            <view class="player-avatar-wrap {{item.isHost ? 'player-avatar-host' : ''}}">
+              <image class="player-avatar" src="{{item.avatar}}" mode="aspectFill" />
+              <view class="player-host-badge" wx:if="{{item.isHost}}">
+                <image class="host-badge-icon" src="/images/icons/icon-shield.svg" mode="aspectFit" />
               </view>
             </view>
-            <view class="player-ready">
-              <image class="ready-icon" src="/images/icons/icon-check-circle.svg" mode="aspectFit" />
-              <text class="ready-text">已就绪</text>
-            </view>
+            <text class="player-name">{{item.name}}{{item.isHost ? ' (局长)' : ''}}</text>
           </view>
         </view>
-      </view>
+      </section>
 
-      <!-- 退出按钮 -->
-      <view class="exit-action">
-        <button class="exit-btn" bindtap="onExit">
-          <image class="exit-icon" src="/images/icons/icon-logout.svg" mode="aspectFit" />
-          <text class="exit-text">{{isHost ? '取消球局' : '临时有事，我要退出'}}</text>
-        </button>
-      </view>
+      <!-- 温馨提示 -->
+      <section class="tips-card">
+        <image class="tips-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
+        <text class="tips-text">温馨提示：提前10分钟到场，取消需提前2小时告知。{{match.payModeText}}。</text>
+      </section>
 
     </view>
-
-    <!-- 底部留白 -->
-    <view class="bottom-spacer"></view>
   </scroll-view>
 
-  <!-- 固定底部导航 -->
-  <view class="bottom-fixed-bar">
-    <view class="bottom-bar-inner">
-      <button class="chat-btn" bindtap="onChat">
-        <image class="chat-icon" src="/images/icons/icon-chat.svg" mode="aspectFit" />
-      </button>
-    </view>
-  </view>
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <button class="chat-btn" bindtap="onChat">
+      <image class="chat-icon" src="/images/icons/icon-chat.svg" mode="aspectFit" />
+      <text class="chat-text">咨询</text>
+    </button>
+    <button class="join-btn {{isHost ? 'join-btn-cancel' : (isJoined ? 'join-btn-leave' : '')}}" bindtap="onExit">
+      <block wx:if="{{isHost}}">
+        <image class="join-icon" src="/images/icons/icon-cancel.svg" mode="aspectFit" />
+        <text class="join-text">取消球局</text>
+      </block>
+      <block wx:elif="{{isJoined}}">
+        <image class="join-icon" src="/images/icons/icon-exit.svg" mode="aspectFit" />
+        <text class="join-text">退出球局</text>
+      </block>
+      <block wx:else>
+        <image class="join-icon" src="/images/icons/icon-add-circle.svg" mode="aspectFit" />
+        <text class="join-text">立即加入</text>
+      </block>
+    </button>
+  </nav>
 </view>

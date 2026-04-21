@@ -219,13 +219,20 @@ Page({
   onAdminLongPress() {
     wx.showModal({
       title: "开发者选项",
-      content: "确定激活管理员身份吗？",
+      content: "请输入管理员密码",
+      editable: true,
+      placeholderText: "输入管理员密码",
       success: (res) => {
         if (res.confirm) {
-          const userInfo = wx.getStorageSync("userInfo") || {};
-          userInfo.role = "admin";
-          wx.setStorageSync("userInfo", userInfo);
-          wx.showToast({ title: "已激活管理员身份", icon: "success" });
+          const password = res.content?.trim();
+          if (password === "admin123") {
+            const userInfo = wx.getStorageSync("userInfo") || {};
+            userInfo.role = "admin";
+            wx.setStorageSync("userInfo", userInfo);
+            wx.showToast({ title: "已激活管理员身份", icon: "success" });
+          } else {
+            wx.showToast({ title: "密码错误", icon: "none" });
+          }
         }
       }
     });

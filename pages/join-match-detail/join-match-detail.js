@@ -68,18 +68,50 @@ Page({
     });
   },
 
-  onShare() {
-    wx.showShareMenu({
-      withShareTicket: true,
-      menus: ["shareAppMessage", "shareTimeline"]
-    });
-  },
-
   onChat() {
     const hostPlayer = (this.data.match.players || []).find(p => p.isHost);
     wx.navigateTo({
       url: `/pages/chat-dialog/chat-dialog?userId=${hostPlayer ? hostPlayer.id : '1'}`
     });
+  },
+
+  /** 查看导航 */
+  onNav() {
+    const { match } = this.data;
+    if (!match) return;
+
+    const location = match.location;
+    const address = match.address || '';
+    const venueName = match.venueName || '球局位置';
+
+    if (location && location.latitude && location.longitude) {
+      // 有经纬度，直接打开地图
+      wx.openLocation({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        name: venueName,
+        address: address,
+        scale: 18
+      });
+    } else {
+      // 没有经纬度，使用搜索地址功能
+      wx.chooseLocation({
+        success: (res) => {
+          wx.openLocation({
+            latitude: res.latitude,
+            longitude: res.longitude,
+            name: res.name || venueName,
+            address: address || res.address,
+            scale: 18
+          });
+        },
+        fail: (err) => {
+          if (err.errMsg !== 'chooseLocation:fail cancel') {
+            wx.showToast({ title: '打开导航失败', icon: 'none' });
+          }
+        }
+      });
+    }
   },
 
   async onExit() {

@@ -60,12 +60,18 @@ exports.main = async (event, context) => {
       throw addErr;
     }
 
-    // 创建今日配置 - 随机选择2个中奖者
+    // 创建今日配置 - 随机选择2个中奖者，随机位置分布
     const winnerPool = ['楚秉杰', '郑宇伯', '赵心童', '梁文博', '杨帆', '刘闯'];
     const shuffled = winnerPool.sort(() => Math.random() - 0.5);
+    
+    // 随机生成2个中奖位置（1-36）
+    const allPositions = Array.from({ length: 36 }, (_, i) => i + 1);
+    const shuffledPositions = allPositions.sort(() => Math.random() - 0.5);
+    const winnerPositions = [shuffledPositions[0], shuffledPositions[1]];
+    
     const winners = [
-      { position: 1, name: shuffled[0], avatar: '' },
-      { position: 2, name: shuffled[1], avatar: '' }
+      { position: winnerPositions[0], name: shuffled[0], avatar: '' },
+      { position: winnerPositions[1], name: shuffled[1], avatar: '' }
     ];
 
     // 更新配置中的 winners
@@ -84,14 +90,14 @@ exports.main = async (event, context) => {
         const pos = j + 1;
         let content, isWinner;
 
-        if (pos === 1) {
+        if (pos === winnerPositions[0]) {
           content = winners[0].name;
           isWinner = true;
-        } else if (pos === 2) {
+        } else if (pos === winnerPositions[1]) {
           content = winners[1].name;
           isWinner = true;
         } else {
-          content = starNames[(pos - 3) % starNames.length];
+          content = starNames[(pos - 1) % starNames.length];
           isWinner = false;
         }
 

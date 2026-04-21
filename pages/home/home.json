@@ -4,5 +4,7 @@
   "usingComponents": {
     "match-card": "/components/match-card/match-card",
     "notification-bar": "/components/notification-bar/notification-bar"
-  }
+  },
+  "backgroundTextStyle": "light",
+  "backgroundColor": "#f5f7fa"
 }

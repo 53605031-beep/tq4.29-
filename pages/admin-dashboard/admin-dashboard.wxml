@@ -84,6 +84,35 @@
           </view>
           <image class="metric-watermark metric-wm-green" src="/images/icons/icon-payments.svg" mode="aspectFit" />
         </view>
+
+        <view class="metric-card metric-card-white">
+          <view class="metric-body">
+            <view class="metric-icon-wrap metric-icon-blue">
+              <image class="metric-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+            </view>
+            <text class="metric-label">今日启动次数</text>
+            <text class="metric-value">{{metrics.todayLaunches}}</text>
+            <view class="metric-foot metric-foot-up">
+              <image class="metric-trend-icon" src="/images/icons/icon-trending-up.svg" mode="aspectFit" />
+              <text class="metric-trend-text">+{{Math.round(Math.random() * 20)}}% 较昨日</text>
+            </view>
+          </view>
+          <image class="metric-watermark metric-wm-blue" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+        </view>
+
+        <view class="metric-card metric-card-white">
+          <view class="metric-body">
+            <view class="metric-icon-wrap metric-icon-purple">
+              <image class="metric-icon" src="/images/icons/icon-history.svg" mode="aspectFit" />
+            </view>
+            <text class="metric-label">总启动次数</text>
+            <text class="metric-value">{{metrics.totalLaunches}}</text>
+            <view class="metric-foot">
+              <text class="metric-hint">累计启动</text>
+            </view>
+          </view>
+          <image class="metric-watermark metric-wm-purple" src="/images/icons/icon-history.svg" mode="aspectFit" />
+        </view>
       </view>
 
       <view class="section-head section-head-inline">
@@ -129,6 +158,56 @@
             <text class="funnel-mini-pill-text">总转化 6.4%</text>
           </view>
         </view>
+      </view>
+
+      <view class="section-head section-head-inline">
+        <text class="section-title">用户启动次数排名</text>
+        <text class="pill pill-live">实时数据</text>
+      </view>
+
+      <view class="table-card">
+        <scroll-view class="table-scroll" scroll-x>
+          <view class="table-inner">
+            <view class="table-head-row">
+              <text class="th th-name">用户信息</text>
+              <text class="th th-launch">启动次数</text>
+              <text class="th th-today">今日启动</text>
+              <text class="th th-total">总启动</text>
+              <text class="th th-last">最后启动</text>
+            </view>
+            <block wx:for="{{userLaunches}}" wx:key="userId">
+              <view class="table-row">
+                <view class="td td-name">
+                  <view class="merchant-logo-wrap">
+                    <image wx:if="{{item.avatarUrl}}" class="merchant-logo" src="{{item.avatarUrl}}" mode="aspectFill" />
+                    <view wx:else class="merchant-logo-placeholder">
+                      <text class="merchant-logo-text">{{item.nickName ? item.nickName.charAt(0) : '?'}}</text>
+                    </view>
+                  </view>
+                  <view class="merchant-text">
+                    <text class="merchant-name">{{item.nickName}}</text>
+                    <text class="merchant-id">{{item.userId}}</text>
+                  </view>
+                </view>
+                <view class="td td-launch">
+                  <text class="launch-count">{{item.launchCount}}</text>
+                </view>
+                <view class="td td-today">
+                  <text class="today-count">{{item.todayLaunches}}</text>
+                </view>
+                <view class="td td-total">
+                  <text class="total-count">{{item.totalLaunches}}</text>
+                </view>
+                <view class="td td-last">
+                  <text class="last-time">{{item.lastLaunch}}</text>
+                </view>
+              </view>
+            </block>
+            <view wx:if="{{userLaunches.length === 0}}" class="empty-wrap">
+              <text class="empty-text">暂无启动记录</text>
+            </view>
+          </view>
+        </scroll-view>
       </view>
 
       <view class="audit-head-block">

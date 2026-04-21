@@ -135,8 +135,11 @@ Component({
           // 进行中状态 → 进入详情/结算页面
           this.triggerEvent("cardtap", { id });
         } else {
-          // 其他状态 → 加入球局
-          this.triggerEvent("jointap", { id });
+          // 其他状态 → 触发导航
+          this.triggerEvent("navtap", { 
+            address: this.data.item.address || '',
+            location: this.data.item.location || null
+          });
         }
       }
     }

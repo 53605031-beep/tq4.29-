@@ -1,1 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><ellipse cx="100" cy="165" rx="70" ry="20" fill="#d4d8dc" opacity="0.5"/><circle cx="100" cy="90" r="45" fill="#135da0"/><circle cx="85" cy="75" r="12" fill="white" opacity="0.35"/><circle cx="100" cy="90" r="8" fill="white"/><line x1="155" y1="130" x2="65" y2="60" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/><line x1="155" y1="130" x2="65" y2="60" stroke="#D2691E" stroke-width="4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <!-- 主球体渐变 -->
+    <radialGradient id="ballGradient" cx="35%" cy="30%" r="65%" fx="30%" fy="25%">
+      <stop offset="0%" stop-color="#5A9FD4"/>
+      <stop offset="40%" stop-color="#135DA0"/>
+      <stop offset="75%" stop-color="#0D3B6E"/>
+      <stop offset="100%" stop-color="#08264A"/>
+    </radialGradient>
+    
+    <!-- 高光渐变 -->
+    <radialGradient id="highlightGradient" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- 边缘光晕 -->
+    <radialGradient id="edgeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="70%" stop-color="#135DA0" stop-opacity="0"/>
+      <stop offset="85%" stop-color="#5A9FD4" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#0D3B6E" stop-opacity="0.5"/>
+    </radialGradient>
+    
+    <!-- 阴影 -->
+    <radialGradient id="shadowGradient" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.3"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- 球体滤镜 -->
+    <filter id="ballShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0D3B6E" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- 底部阴影 -->
+  <ellipse cx="100" cy="175" rx="55" ry="12" fill="url(#shadowGradient)"/>
+  
+  <!-- 主球体 -->
+  <circle cx="100" cy="95" r="70" fill="url(#ballGradient)" filter="url(#ballShadow)"/>
+  
+  <!-- 边缘光晕 -->
+  <circle cx="100" cy="95" r="70" fill="url(#edgeGlow)"/>
+  
+  <!-- 顶部高光 -->
+  <ellipse cx="78" cy="62" rx="28" ry="20" fill="url(#highlightGradient)" opacity="0.9"/>
+  
+  <!-- 次级高光 -->
+  <ellipse cx="70" cy="70" rx="12" ry="8" fill="#ffffff" opacity="0.5"/>
+  
+  <!-- 球体编号/图案区域（浅色圆形） -->
+  <circle cx="100" cy="95" r="22" fill="#ffffff" opacity="0.15"/>
+  
+  <!-- 装饰线条 -->
+  <path d="M 78 85 Q 100 75 122 85" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.3" stroke-linecap="round"/>
+</svg>

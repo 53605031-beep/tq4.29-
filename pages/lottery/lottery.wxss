@@ -313,10 +313,14 @@
 
 /* ========== 卡片网格 ========== */
 .card-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
   margin-bottom: 48rpx;
+}
+
+.card-grid > view {
+  width: calc((100% - 60rpx) / 6);
 }
 
 .card-item {

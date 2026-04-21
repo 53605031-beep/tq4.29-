@@ -5,7 +5,7 @@ const db = cloud.database();
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
-  const { venueId, venueName, venueAddress, sportType, gameFormat, matchTime, payType, notes } = event;
+  const { venueId, venueName, venueAddress, venueLocation, sportType, gameFormat, matchTime, payType, notes } = event;
 
   try {
     // 检查用户是否已有参与中的球局（只能同时参与一个）
@@ -40,6 +40,7 @@ exports.main = async (event, context) => {
       venueId: venueId || '',
       venueName: venueName || '未知球房',
       venueAddress: venueAddress || '',
+      venueLocation: venueLocation || null,
       sportType: sportType || '台球',
       gameFormat: gameFormat || 5,
       matchTime: matchTime || new Date().toISOString(),

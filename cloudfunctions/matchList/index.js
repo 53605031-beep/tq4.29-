@@ -152,6 +152,7 @@ exports.main = async (event, context) => {
         distanceText,
         title: venueName,
         address: venueAddress,
+        location: m.venueLocation || m.location || null,
         timeText,
         needText,
         totalSlots: m.maxPlayers || 2,

@@ -31,7 +31,10 @@ exports.main = async (event, context) => {
           ladderLevel: 0,
           ladderPoints: 0,
           myMatches: [],
-          friends: []
+          friends: [],
+          todayLaunches: 0,
+          totalLaunches: 0,
+          lastLaunchAt: null
         }
       });
 

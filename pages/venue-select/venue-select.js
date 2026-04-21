@@ -69,7 +69,8 @@ Page({
         venue: {
           id: venue.id || venue._id || '',
           name: venue.name,
-          address: venue.address || ''
+          address: venue.address || '',
+          location: venue.location || null
         }
       });
     }

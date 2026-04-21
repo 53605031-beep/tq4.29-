@@ -51,12 +51,51 @@ Page({
   async onSubmit() {
     if (!this.data.canSubmit || this.data.isSubmitting) return;
 
+    const venueName = this.data.venueName.trim();
+    const venueAddress = this.data.venueAddress.trim();
+
     this.setData({ isSubmitting: true });
+    wx.showLoading({ title: "检查中...", mask: true });
+
+    const cached = wx.getStorageSync('venueListCache');
+    const now = Date.now();
+    let venueList = [];
+    if (cached && cached.list && now - cached.timestamp < 5 * 60 * 1000) {
+      venueList = cached.list;
+    } else {
+      const { getVenueList } = require("../../apis/user.js");
+      try {
+        const res = await getVenueList({});
+        if (res.success && res.data) {
+          venueList = res.data.list || [];
+          wx.setStorageSync('venueListCache', { list: venueList, timestamp: now });
+        }
+      } catch (e) {
+        console.error('checkDuplicate error:', e);
+      }
+    }
+
+    const isDuplicate = venueList.some(v =>
+      v.name === venueName || (v.address && v.address.includes(venueAddress))
+    );
+
+    if (isDuplicate) {
+      wx.hideLoading();
+      this.setData({ isSubmitting: false });
+      wx.showModal({
+        title: "球房已存在",
+        content: `「${venueName}」已在球房列表中，请直接选择使用。`,
+        showCancel: false
+      });
+      return;
+    }
+
     wx.showLoading({ title: "添加中...", mask: true });
 
+    const { addVenue } = require("../../apis/user.js");
     const res = await addVenue({
-      name: this.data.venueName.trim(),
-      address: this.data.venueAddress.trim(),
+      name: venueName,
+      address: venueAddress,
       latitude: this.data.latitude,
       longitude: this.data.longitude,
       sportType: "台球",
@@ -67,18 +106,15 @@ Page({
     this.setData({ isSubmitting: false });
 
     if (res.success) {
-      wx.showToast({ title: "添加成功，球房已上线", icon: "none", duration: 2000 });
+      wx.showToast({ title: "添加成功，球房已上线", icon: "success", duration: 2000 });
       setTimeout(() => {
-        // 获取页面栈
         const pages = getCurrentPages();
-        // 找到选择球房页面（上一页）
         const prevPage = pages[pages.length - 2];
-        // 如果上一页有 onRefresh 方法，则调用
         if (prevPage && prevPage.onRefresh) {
           prevPage.onRefresh();
         }
         wx.navigateBack();
-      }, 2000);
+      }, 1500);
     } else {
       wx.showToast({ title: res.error || "添加失败", icon: "none" });
     }

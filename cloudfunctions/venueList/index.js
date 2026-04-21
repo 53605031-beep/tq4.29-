@@ -19,6 +19,9 @@ exports.main = async (event, context) => {
 
     let venues = venueRes.data;
 
+    // 去重：按名称+地址，保留最新的一条
+    venues = deduplicateVenues(venues);
+
     // 如果有位置信息，计算距离并排序
     if (longitude && latitude) {
       venues = venues.map(v => {
@@ -40,7 +43,8 @@ exports.main = async (event, context) => {
           distance: distance,
           distanceText: distance ? formatDistance(distance) : null,
           imageUrl: v.imageUrl || '',
-          tags: v.tags || []
+          tags: v.tags || [],
+          location: v.location || null
         };
       });
 
@@ -62,7 +66,8 @@ exports.main = async (event, context) => {
         distance: null,
         distanceText: null,
         imageUrl: v.imageUrl || '',
-        tags: v.tags || []
+        tags: v.tags || [],
+        location: v.location || null
       }));
     }
 
@@ -103,4 +108,16 @@ function formatDistance(meters) {
   } else {
     return (meters / 1000).toFixed(1) + 'km';
   }
+}
+
+// 去重：按名称+地址合并，保留最新的一条
+function deduplicateVenues(venues) {
+  const venueMap = new Map();
+  venues.forEach(v => {
+    const key = `${(v.name || '').trim()}_${(v.address || '').trim()}`;
+    if (!venueMap.has(key) || new Date(v.createdAt || 0) > new Date(venueMap.get(key).createdAt || 0)) {
+      venueMap.set(key, v);
+    }
+  });
+  return Array.from(venueMap.values());
 }

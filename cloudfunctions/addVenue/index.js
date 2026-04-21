@@ -12,6 +12,15 @@ exports.main = async (event, context) => {
   }
 
   try {
+    // 检查是否已存在相同名称的球房
+    const existingVenue = await db.collection('venues').where({
+      name: (name || '').trim()
+    }).get();
+
+    if (existingVenue.data && existingVenue.data.length > 0) {
+      return { success: false, error: `球房「${(name || '').trim()}」已存在，请直接选择使用` };
+    }
+
     // autoApproved 为 true 时，直接通过
     const status = autoApproved ? 'approved' : 'pending';
 

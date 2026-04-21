@@ -1,30 +1,26 @@
 <view class="page">
+  <!-- 状态栏占位 -->
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
   <!-- 装饰性背景 -->
   <view class="bg-deco-top"></view>
   <view class="bg-deco-bottom"></view>
 
   <!-- 主内容区 -->
   <view class="main-content">
-    
-    <!-- 插画区域 -->
-    <view class="illustration-wrap">
-      <view class="illustration-circle"></view>
-      <view class="illustration-inner">
-        <image 
-          class="illustration-img" 
-          src="/images/post-success-billiard.svg" 
-          mode="aspectFit"
-        />
-        <!-- 成功标记 -->
-        <view class="success-badge">
-          <image 
-            class="check-circle-icon" 
-            src="/images/icons/icon-check-circle-tertiary.svg" 
-            mode="aspectFit"
-          />
-        </view>
-      </view>
-    </view>
+    <!-- 分享卡片 -->
+    <share-card
+      date-text="{{shareCardData.dateText}}"
+      time-text="{{shareCardData.timeText}}"
+      format-text="{{shareCardData.formatText}}"
+      venue-name="{{shareCardData.venueName}}"
+      players-text="{{shareCardData.playersText}}"
+      show-ball-deco="true"
+      show-cue-deco="true"
+      card-width="560"
+      border-radius="48"
+      card-radius="36"
+    />
 
     <!-- 文字内容 -->
     <view class="text-content">
@@ -32,43 +28,55 @@
       <text class="subtitle">您的对局已经准备就绪，附近的球友很快就会看到。</text>
     </view>
 
-    <!-- 操作按钮 -->
-    <view class="action-list">
-      <view class="action-btn-primary" bindtap="onViewDetail">
-        <text class="btn-text-primary">查看详情</text>
-        <text class="btn-arrow">></text>
-      </view>
-      <view class="action-btn-secondary" bindtap="onGoHome">
-        <text class="btn-text-secondary">返回首页</text>
-        <text class="btn-arrow-back">‹</text>
+    <!-- 操作区 -->
+    <view class="action-area">
+      <!-- 提示文字 -->
+      <text class="action-tip action-tip-highlight">点击下面分享出去，成功率增加72%</text>
+
+      <!-- 主按钮：分享 -->
+      <button class="btn-share" open-type="share">
+        <image class="btn-icon" src="/images/icons/icon-share.svg" mode="aspectFit" />
+        <text class="btn-share-text">分享给好友，来助力拿积分</text>
+      </button>
+
+      <!-- 次级按钮组 -->
+      <view class="btn-secondary-group">
+        <view class="btn-secondary-light" bindtap="onViewDetail">
+          <image class="btn-secondary-icon" src="/images/icons/icon-history-edu.svg" mode="aspectFit" />
+          <text class="btn-secondary-text">对局详情</text>
+        </view>
+        <view class="btn-secondary-outline" bindtap="onGoHome">
+          <image class="btn-secondary-icon" src="/images/icons/icon-home.svg" mode="aspectFit" />
+          <text class="btn-secondary-text">返回首页</text>
+        </view>
       </view>
     </view>
 
-    <!-- 状态卡片 -->
+    <!-- 状态卡片（玻璃效果） -->
     <view class="status-card">
       <view class="status-icon-wrap">
-        <image 
-          class="status-icon" 
-          src="/images/icons/icon-local-fire-department.svg" 
+        <image
+          class="status-icon"
+          src="/images/icons/icon-local-fire-department.svg"
           mode="aspectFit"
         />
       </view>
       <view class="status-info">
-        <text class="status-label">当前状态</text>
-        <text class="status-text">正在匹配最优球友...</text>
+        <text class="status-label">匹配状态</text>
+        <text class="status-text">正在优先推荐给活跃球友...</text>
       </view>
       <view class="avatar-group">
         <view class="avatar avatar-1">
-          <image 
-            class="avatar-img" 
-            src="/images/avatar-placeholder-1.svg" 
+          <image
+            class="avatar-img"
+            src="/images/avatar-placeholder-1.svg"
             mode="aspectFill"
           />
         </view>
         <view class="avatar avatar-2">
-          <image 
-            class="avatar-img" 
-            src="/images/avatar-placeholder-2.svg" 
+          <image
+            class="avatar-img"
+            src="/images/avatar-placeholder-2.svg"
             mode="aspectFill"
           />
         </view>

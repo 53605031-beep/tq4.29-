@@ -110,6 +110,7 @@ async function createMatch(matchData) {
       venueId: matchData.venueId,
       venueName: matchData.venueName,
       venueAddress: matchData.venueAddress,
+      venueLocation: matchData.venueLocation || null,
       sportType: matchData.sportType || '台球',
       gameFormat: matchData.gameFormat || 5, // 抢5局
       matchTime: matchData.matchTime,

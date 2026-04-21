@@ -5,13 +5,16 @@ const db = cloud.database();
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
-  const { hallName, address, contactName, phone, photoUrls, licenseUrl } = event;
+  const { hallName, address, contactName, phone, location, photoUrls, licenseUrl } = event;
 
   if (!hallName || !hallName.trim()) {
     return { success: false, error: '请填写球房名称' };
   }
   if (!address || !address.trim()) {
-    return { success: false, error: '请填写详细地址' };
+    return { success: false, error: '请通过地图选择球房位置' };
+  }
+  if (!location || !location.longitude || !location.latitude) {
+    return { success: false, error: '请通过地图选择球房位置' };
   }
   if (!contactName || !contactName.trim()) {
     return { success: false, error: '请填写负责人姓名' };
@@ -47,6 +50,7 @@ exports.main = async (event, context) => {
         address: address.trim(),
         contactName: contactName.trim(),
         phone: phone.trim(),
+        location: location || null,
         photoUrls: photoUrls || [],
         licenseUrl: licenseUrl || '',
         applicantId: OPENID,

@@ -28,9 +28,10 @@ Page({
     venue: {
       name: "",
       address: "",
-      id: ""
+      id: "",
+      location: null
     },
-    timeOptions: ["14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00"],
+    timeOptions: [],
     selectedTimeIndex: -1,
     selectedTimeText: "",
     currentGameType: 1,
@@ -49,7 +50,50 @@ Page({
     if (lastVenue && lastVenue.name) {
       this.setData({ venue: lastVenue });
     }
+    // 初始化时间选项
+    this.initTimeOptions();
     this.checkCanSubmit();
+  },
+
+  initTimeOptions() {
+    const now = new Date();
+    let currentHour = now.getHours();
+    let currentMinute = now.getMinutes();
+    
+    // 向上取整到下一个15分钟
+    let startMinute = Math.ceil(currentMinute / 15) * 15;
+    
+    // 如果分钟数取整后超过60，小时+1
+    if (startMinute >= 60) {
+      currentHour += 1;
+      startMinute = 0;
+    }
+    
+    const timeOptions = [];
+    
+    // 计算总分钟数（从0:00开始）
+    let startTotalMinutes = currentHour * 60 + startMinute;
+    const endTotalMinutes = 23 * 60 + 45; // 23:45
+    
+    // 如果已经超过23:45，从0:00开始生成到23:45
+    if (startTotalMinutes > endTotalMinutes) {
+      startTotalMinutes = 0;
+    }
+    
+    // 从起始时间开始，每隔15分钟生成一个选项
+    for (let totalMin = startTotalMinutes; totalMin <= endTotalMinutes; totalMin += 15) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      timeOptions.push(timeStr);
+    }
+    
+    // 生成时间选项，不自动选中
+    this.setData({
+      timeOptions,
+      selectedTimeIndex: -1,
+      selectedTimeText: ""
+    });
   },
 
   onBack() {
@@ -71,11 +115,13 @@ Page({
 
   onTimeChange(e) {
     const index = e.detail.value;
-    this.setData({
-      selectedTimeIndex: index,
-      selectedTimeText: this.data.timeOptions[index]
-    });
-    this.checkCanSubmit();
+    if (index >= 0 && this.data.timeOptions[index]) {
+      this.setData({
+        selectedTimeIndex: index,
+        selectedTimeText: this.data.timeOptions[index]
+      });
+      this.checkCanSubmit();
+    }
   },
 
   onSelectGameType(e) {
@@ -128,6 +174,7 @@ Page({
       venueId: venue.id || '',
       venueName: venue.name,
       venueAddress: venue.address || '',
+      venueLocation: venue.location || null,
       sportType: sportTypeMap[this.data.currentGameType] || '台球',
       gameFormat: currentFormat,
       matchTime: matchTime,
@@ -140,7 +187,8 @@ Page({
       wx.setStorageSync('lastSelectedVenue', {
         id: venue.id || '',
         name: venue.name,
-        address: venue.address || ''
+        address: venue.address || '',
+        location: venue.location || null
       });
       wx.showToast({ title: "发布成功", icon: "success" });
       setTimeout(() => {

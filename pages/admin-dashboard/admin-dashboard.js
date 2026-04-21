@@ -1,5 +1,5 @@
 const { getNavLayout } = require("../../utils/system.js");
-const { getMerchantApplications, approveVenue, getAdminMetrics } = require("../../apis/user.js");
+const { getMerchantApplications, approveVenue, getAdminMetrics, getUserLaunches } = require("../../apis/user.js");
 
 Page({
   data: {
@@ -8,6 +8,7 @@ Page({
     updateTag: "最后更新: --:--",
     merchantApps: [],
     venueApps: [],
+    userLaunches: [],
     isLoading: true,
     isMetricsLoading: true,
     metrics: {
@@ -17,7 +18,9 @@ Page({
       pendingMerchantApps: 0,
       pendingVenueApps: 0,
       todayMatches: 0,
-      todayPoints: 0
+      todayPoints: 0,
+      todayLaunches: 0,
+      totalLaunches: 0
     }
   },
 
@@ -26,6 +29,7 @@ Page({
     this.setData({ statusBarHeight: nav.statusBarHeight });
     this.loadMetrics();
     this.loadAll();
+    this.loadUserLaunches();
   },
 
   async loadMetrics() {
@@ -39,6 +43,17 @@ Page({
       console.error('loadMetrics error:', e);
     } finally {
       this.setData({ isMetricsLoading: false });
+    }
+  },
+
+  async loadUserLaunches() {
+    try {
+      const res = await getUserLaunches();
+      if (res.success && res.data) {
+        this.setData({ userLaunches: res.data.users });
+      }
+    } catch (e) {
+      console.error('loadUserLaunches error:', e);
     }
   },
 

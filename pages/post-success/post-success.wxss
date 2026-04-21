@@ -1,42 +1,43 @@
-/* 发布成功页面样式 */
+/* =============================================
+   发布成功页面 - 奶白活力轻量设计系统
+   ============================================= */
 
 .page {
   min-height: 100vh;
-  background-color: #f5f6f7;
+  background-color: #f8f9fa;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   position: relative;
   overflow: hidden;
 }
 
-/* 装饰性背景 */
+/* ========== 装饰性背景 ========== */
 .bg-deco-top {
   position: absolute;
-  top: -10%;
+  top: -5%;
   left: -10%;
-  width: 60%;
-  height: 60%;
+  width: 70%;
+  height: 70%;
   border-radius: 50%;
-  background-color: rgba(117, 174, 247, 0.2);
-  filter: blur(120rpx);
-  -webkit-filter: blur(120rpx);
-}
-
-.bg-deco-bottom {
-  position: absolute;
-  bottom: -10%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  border-radius: 50%;
-  background-color: rgba(255, 197, 166, 0.2);
+  background-color: rgba(43, 108, 176, 0.05);
   filter: blur(100rpx);
   -webkit-filter: blur(100rpx);
 }
 
-/* 主内容区 */
+.bg-deco-bottom {
+  position: absolute;
+  bottom: -5%;
+  right: -10%;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  background-color: rgba(74, 85, 104, 0.05);
+  filter: blur(100rpx);
+  -webkit-filter: blur(100rpx);
+}
+
+/* ========== 主内容区 ========== */
 .main-content {
   width: 100%;
   max-width: 750rpx;
@@ -44,176 +45,192 @@
   flex-direction: column;
   align-items: center;
   z-index: 10;
-  padding: 0 48rpx;
+  padding: 0 48rpx 48rpx;
 }
 
-/* 插画区域 */
-.illustration-wrap {
-  position: relative;
-  margin-bottom: 96rpx;
+/* ========== 分享卡片区域 ========== */
+.share-card-wrapper {
+  margin-top: 40rpx;
+  margin-bottom: 48rpx;
+  width: 100%;
   display: flex;
-  align-items: center;
   justify-content: center;
 }
 
-.illustration-circle {
-  position: absolute;
-  width: 384rpx;
-  height: 384rpx;
-  border-radius: 50%;
-  background-color: #ffffff;
-  box-shadow: 0 80rpx 160rpx -40rpx rgba(19, 93, 160, 0.08);
-}
-
-.illustration-inner {
-  position: relative;
-  z-index: 10;
-  width: 512rpx;
-  height: 512rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.illustration-img {
-  width: 384rpx;
-  height: 384rpx;
-  border-radius: 50%;
-  opacity: 0.9;
-}
-
-/* 成功标记 */
-.success-badge {
-  position: absolute;
-  bottom: 32rpx;
-  right: 64rpx;
-  width: 96rpx;
-  height: 96rpx;
-  background-color: #b0feb0;
-  border-radius: 50%;
-  border: 8rpx solid #ffffff;
-  box-shadow: 0 16rpx 32rpx rgba(0, 0, 0, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.check-circle-icon {
-  width: 64rpx;
-  height: 64rpx;
-  color: #1e692c;
-}
-
-/* 文字内容 */
+/* ========== 文字内容 ========== */
 .text-content {
   text-align: center;
-  margin-bottom: 128rpx;
+  margin-bottom: 48rpx;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  align-items: center;
+  gap: 24rpx;
 }
 
 .title {
-  font-size: 56rpx;
+  font-size: 60rpx;
   font-weight: 800;
-  color: #135da0;
+  color: #2b6cb0;
   letter-spacing: -0.02em;
 }
 
 .subtitle {
   font-size: 28rpx;
   font-weight: 500;
-  color: #595c5d;
+  color: #718096;
   line-height: 1.6;
   max-width: 560rpx;
-  margin: 0 auto;
 }
 
-/* 操作按钮 */
-.action-list {
+/* ========== 操作区 ========== */
+.action-area {
   width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 24rpx;
 }
 
-.action-btn-primary {
+.action-tip {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2b6cb0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.action-tip-highlight {
+  color: #e53935;
+  font-weight: 800;
+  font-size: 30rpx;
+  background: linear-gradient(135deg, #ff6b6b 0%, #e53935 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: highlight-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes highlight-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ========== 主分享按钮 ========== */
+.btn-share {
   width: 100%;
-  height: 96rpx;
-  background: linear-gradient(135deg, #135da0 0%, #4287e0 100%);
-  border-radius: 48rpx;
+  height: 110rpx;
+  background: linear-gradient(135deg, #2b6cb0 0%, #3182ce 100%);
+  border-radius: 9999rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16rpx;
-  box-shadow: 0 8rpx 24rpx rgba(19, 93, 160, 0.35);
+  box-shadow: 0 40rpx 80rpx -20rpx rgba(43, 108, 176, 0.4);
+  padding: 0 40rpx;
+  border: none;
+  line-height: 1;
 }
 
-.action-btn-primary:active {
-  opacity: 0.85;
+.btn-share:active {
+  transform: scale(0.97);
+  opacity: 0.9;
 }
 
-.btn-text-primary {
-  font-size: 30rpx;
-  font-weight: 600;
+.btn-icon {
+  width: 44rpx;
+  height: 44rpx;
+  flex-shrink: 0;
+}
+
+.btn-share-text {
+  font-size: 32rpx;
+  font-weight: 700;
   color: #ffffff;
+  letter-spacing: 0;
+  text-align: center;
 }
 
-.btn-arrow {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.action-btn-secondary {
+/* ========== 次级按钮组 ========== */
+.btn-secondary-group {
   width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24rpx;
+}
+
+/* 次级按钮 - 浅底 */
+.btn-secondary-light {
   height: 96rpx;
-  background-color: #ffffff;
-  border-radius: 48rpx;
-  border: 2rpx solid #dadddf;
+  background-color: rgba(241, 243, 245, 0.5);
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12rpx;
+  gap: 16rpx;
+  border: none;
+  padding: 0;
 }
 
-.action-btn-secondary:active {
-  background-color: #f5f6f7;
+.btn-secondary-light:active {
+  background-color: #f1f3f5;
+  transform: scale(0.97);
 }
 
-.btn-text-secondary {
-  font-size: 30rpx;
+/* 次级按钮 - 描边 */
+.btn-secondary-outline {
+  height: 96rpx;
+  background-color: transparent;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  border: 2rpx solid rgba(74, 85, 104, 0.2);
+  padding: 0;
+}
+
+.btn-secondary-outline:active {
+  background-color: rgba(241, 243, 245, 0.3);
+  transform: scale(0.97);
+}
+
+.btn-secondary-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.btn-secondary-text {
+  font-size: 28rpx;
   font-weight: 600;
-  color: #595c5d;
+  color: #718096;
 }
 
-.btn-arrow-back {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #595c5d;
-}
-
-/* 状态卡片 */
+/* ========== 状态卡片（玻璃效果） ========== */
 .status-card {
   margin-top: 96rpx;
   width: 100%;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(48rpx);
-  -webkit-backdrop-filter: blur(48rpx);
-  border-radius: 16rpx;
-  padding: 48rpx;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+  border-radius: 24rpx;
+  padding: 40rpx;
   display: flex;
   align-items: center;
-  gap: 32rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.04);
+  gap: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 20rpx 60rpx -10rpx rgba(0, 0, 0, 0.04);
 }
 
 .status-icon-wrap {
-  width: 96rpx;
-  height: 96rpx;
+  width: 80rpx;
+  height: 80rpx;
   border-radius: 50%;
-  background-color: rgba(255, 197, 166, 0.3);
+  background-color: rgba(198, 246, 213, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -221,9 +238,8 @@
 }
 
 .status-icon {
-  width: 48rpx;
-  height: 48rpx;
-  color: #964300;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .status-info {
@@ -236,7 +252,7 @@
 .status-label {
   font-size: 20rpx;
   font-weight: 700;
-  color: #843a00;
+  color: #718096;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -244,17 +260,18 @@
 .status-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #2c2f30;
+  color: #1a202c;
 }
 
+/* ========== 头像组 ========== */
 .avatar-group {
   display: flex;
   align-items: center;
 }
 
 .avatar {
-  width: 64rpx;
-  height: 64rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
   border: 4rpx solid #ffffff;
   overflow: hidden;
@@ -272,14 +289,14 @@
 }
 
 .avatar-more {
-  background-color: #dadddf;
+  background-color: #edf2f7;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .avatar-more-text {
-  font-size: 20rpx;
+  font-size: 18rpx;
   font-weight: 700;
-  color: #595c5d;
+  color: #4a5568;
 }

@@ -86,6 +86,7 @@ exports.main = async (event, context) => {
             openTime: '09:00',
             closeTime: '23:00',
             sportType: '台球',
+            location: app.location || null,
             photoUrls: app.photoUrls || [],
             tags: [],
             status: 'active',

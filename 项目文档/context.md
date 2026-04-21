@@ -197,7 +197,49 @@ db.collection('matches').where({
 - `players.userId`（数组索引）
 - `status`（普通索引）
 
-### 7.3 云开发环境问题排查
+### 7.3 球局导航功能改造（方案A）
+
+**背景**：所有球房必须带有经纬度信息，确保导航功能100%准确跳转到球房位置。
+
+**数据流转链路**：
+```
+场馆创建 → venues.location (含经纬度)
+  → 商户入驻/添加球房 → 强制 wx.chooseLocation() 地图选点
+  → 发布球局 → 选择球房时传递 location
+  → createMatch 云函数 → 存储 venueLocation
+  → matches.venueLocation
+  → matchList/matchDetail 云函数 → 返回 location
+  → 前端导航 → wx.openLocation({ latitude, longitude })
+```
+
+**强制地图选点场景**：
+1. **商户入驻页（merchant-entry）**：地址字段改为 `disabled`，必须通过定位图标选择
+2. **添加球房页（add-venue）**：已有强制地图选点
+
+**关键云函数修改**：
+- `venueList`：返回场馆列表时增加 `location` 字段
+- `submitMerchantApplication`：接收并存储 `location`，增加经纬度校验
+- `approveVenue`：审核通过创建 venues 时传入 `location`
+- `createMatch`：接收并存储 `venueLocation`
+- `matchList`：返回数据时增加 `location`（优先取 `venueLocation`，兼容旧数据）
+- `matchDetail`：返回数据时增加 `location`
+- `myMatch`：新增 `getHostedRecruiting` 动作，精确查询用户发起的招募中球局
+
+### 7.4 球局卡片状态判断
+
+**蓝色主卡片三种状态**：
+| 场景 | 卡片状态 | 点击跳转 |
+|------|----------|----------|
+| 我发起的，没人进（recruiting/waiting） | `waiting-host` | 球局详情页 |
+| 人满了，已开始（playing） | `ongoing` | 结算页面 |
+| 我加入别人的球局（playing） | `ongoing` | 结算页面 |
+
+**判断逻辑**：
+1. `fetchOngoingMatch()` → `myMatch` 云函数 `getOngoing` 动作
+2. 如果 `hostId === openId` 且 `status in ['recruiting', 'waiting']` → 返回 null（不算进行中）
+3. 否则进入 `fetchMyHostedMatch()` → `myMatch` 云函数 `getHostedRecruiting` 动作
+
+### 7.5 云开发环境问题排查
 
 | 问题现象 | 可能原因 | 解决方案 |
 |---------|---------|---------|
@@ -205,7 +247,7 @@ db.collection('matches').where({
 | 云开发按钮无响应 | 环境异常、缓存问题 | 重启工具、清除缓存、重新登录 |
 | 接口调用失败 | 环境 ID 不匹配、权限问题 | 检查 `project.config.json` 配置 |
 
-### 7.4 临时绕过方案
+### 7.6 临时绕过方案
 
 当云函数不可用时，可使用本地数据临时测试：
 

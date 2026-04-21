@@ -9,7 +9,9 @@ Page({
     currentMatch: null,
     // 蓝色主卡片状态：idle-无球局 | waiting-host-发起的没人进 | ongoing-参与的人满了
     cardStatus: 'idle',
-    myHostedMatch: null  // 我发起的招募中的球局
+    myHostedMatch: null,  // 我发起的招募中的球局
+    monthTitle: '',
+    refreshing: false
   },
 
   onShow() {
@@ -23,7 +25,12 @@ Page({
 
   onLoad() {
     const nav = getNavLayout();
-    this.setData({ statusBarHeight: nav.statusBarHeight });
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    this.setData({
+      statusBarHeight: nav.statusBarHeight,
+      monthTitle: month + '月份'
+    });
   },
 
   /** 刷新进行中球局状态和详情 */
@@ -94,21 +101,12 @@ Page({
   /** 获取我发起的招募中的球局 */
   fetchMyHostedMatch() {
     return new Promise((resolve) => {
-      fetchNearbyGames({
-        page: 1,
-        pageSize: 10,
-        statuses: ['recruiting', 'waiting']
+      wx.cloud.callFunction({
+        name: 'myMatch',
+        data: { action: 'getHostedRecruiting' }
       }).then(res => {
-        if (res.success && res.data) {
-          let list = res.data;
-          if (res.data.list) {
-            list = res.data.list;
-          }
-          // 找到我发起的、还没满员的球局（且状态有效）
-          const hostedMatch = list.find(item => 
-            item.isHost && !item.isFull && item.status !== 'cancelled' && item.status !== 'completed'
-          );
-          resolve({ success: true, data: hostedMatch || null });
+        if (res.errMsg && res.errMsg.includes('ok') && res.result) {
+          resolve(res.result);
         } else {
           resolve({ success: false, data: null });
         }
@@ -231,5 +229,50 @@ Page({
   /** 筛选 */
   onFilterTap() {
     wx.showToast({ title: '筛选功能开发中', icon: 'none' });
+  },
+
+  /** 下拉刷新 */
+  onRefresh() {
+    this.setData({ refreshing: true });
+    this.refreshOngoingMatch();
+    this.loadMatches();
+    // 延迟关闭刷新状态，等待数据加载完成
+    setTimeout(() => {
+      this.setData({ refreshing: false });
+    }, 800);
+  },
+
+  /** 查看导航 */
+  onNavTap(e) {
+    const { address, location } = e.detail;
+    
+    if (location && location.latitude && location.longitude) {
+      // 有经纬度，直接打开地图
+      wx.openLocation({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        name: address || '球局位置',
+        address: address,
+        scale: 18
+      });
+    } else {
+      // 没有经纬度，使用搜索地址功能
+      wx.chooseLocation({
+        success: (res) => {
+          wx.openLocation({
+            latitude: res.latitude,
+            longitude: res.longitude,
+            name: res.name || address || '球局位置',
+            address: address || res.address,
+            scale: 18
+          });
+        },
+        fail: (err) => {
+          if (err.errMsg !== 'chooseLocation:fail cancel') {
+            wx.showToast({ title: '打开导航失败', icon: 'none' });
+          }
+        }
+      });
+    }
   }
 });

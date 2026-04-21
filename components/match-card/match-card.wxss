@@ -250,6 +250,19 @@
   gap: 2rpx;
 }
 
+/* 导航按钮样式（图标+两行文字） */
+.join-icon-nav {
+  width: 28rpx;
+  height: 28rpx;
+  margin-bottom: 4rpx;
+}
+
+.join-line-nav {
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .join-line-top,
 .join-line-bottom {
   font-size: 28rpx;

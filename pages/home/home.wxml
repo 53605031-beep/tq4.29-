@@ -26,6 +26,9 @@
     scroll-y
     enhanced
     show-scrollbar="{{false}}"
+    refresher-enabled
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="onRefresh"
   >
     <view class="main-inner">
       <!-- 消息通知横幅 -->
@@ -111,7 +114,7 @@
         <view class="section-head">
           <view class="section-title-wrap">
             <view class="section-bar"></view>
-            <text class="section-title">附近约局</text>
+            <text class="section-title">{{monthTitle}}积分赛信息</text>
           </view>
           <view class="filter-btn" bindtap="onFilterTap">
             <text class="filter-text">筛选列表</text>
@@ -125,12 +128,13 @@
 
         <view class="card-list">
           <match-card
-            wx:for="{{matchList}}"
-            wx:key="id"
-            item="{{item}}"
-            bind:jointap="onJoinGame"
-            bind:cardtap="onCardDetail"
-          />
+          wx:for="{{matchList}}"
+          wx:key="id"
+          item="{{item}}"
+          bind:jointap="onJoinGame"
+          bind:cardtap="onCardDetail"
+          bind:navtap="onNavTap"
+        />
         </view>
       </view>
     </view>

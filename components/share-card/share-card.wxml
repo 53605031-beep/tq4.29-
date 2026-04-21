@@ -1,0 +1,70 @@
+<view class="share-card-wrap" style="width: {{cardWidth}}rpx;">
+  <view class="share-card-bg" style="border-radius: {{borderRadius}}rpx;">
+    <view class="share-card-inner" style="border-radius: {{cardRadius}}rpx;">
+      
+      <!-- 顶部标题区 -->
+      <view class="share-card-header">
+        <view class="header-left">
+          <text class="header-label">MATCH INVITE</text>
+          <text class="header-title">球局分享卡</text>
+        </view>
+        <view class="header-badge">
+          <image class="header-badge-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+          <text class="header-badge-text">精品球室</text>
+        </view>
+      </view>
+      
+      <!-- 主内容区 -->
+      <view class="share-card-main">
+        
+        <!-- 8号球装饰 -->
+        <view class="share-ball-deco" wx:if="{{showBallDeco}}">
+          <image class="share-ball-img" src="/images/share-card-8ball.svg" mode="aspectFit" />
+        </view>
+        
+        <!-- STARTING TIME 标签 -->
+        <view class="share-time-label">STARTING TIME</view>
+        
+        <!-- 日期 -->
+        <text class="share-date">{{dateText}}</text>
+        
+        <!-- 时间 -->
+        <text class="share-time">{{timeText}}</text>
+        
+        <!-- 赛制标签 -->
+        <view class="share-format-pill">
+          <text class="share-format-text">{{formatText}}</text>
+        </view>
+        
+        <!-- 详情信息区 -->
+        <view class="share-info-list">
+          <view class="share-info-row">
+            <view class="share-info-icon share-info-icon-orange">
+              <image class="share-info-icon-img" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            </view>
+            <view class="share-info-content">
+              <text class="share-info-label">场馆位置</text>
+              <text class="share-info-value">{{venueName}}</text>
+            </view>
+          </view>
+          
+          <view class="share-info-row">
+            <view class="share-info-icon share-info-icon-green">
+              <image class="share-info-icon-img" src="/images/icons/icon-groups-primary.svg" mode="aspectFit" />
+            </view>
+            <view class="share-info-content">
+              <text class="share-info-label">当前人数</text>
+              <text class="share-info-value">{{playersText}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 球杆装饰 -->
+        <view class="share-cue-deco" wx:if="{{showCueDeco}}">
+          <image class="share-cue-img" src="/images/share-card-cue.svg" mode="aspectFit" />
+        </view>
+        
+      </view>
+    </view>
+  </view>
+</view>

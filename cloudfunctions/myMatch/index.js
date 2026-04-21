@@ -11,6 +11,8 @@ exports.main = async (event, context) => {
     switch (action) {
       case 'getOngoing':
         return await getOngoingMatch(OPENID);
+      case 'getHostedRecruiting':
+        return await getHostedRecruitingMatch(OPENID);
       case 'getAll':
         return await getAllMatches(OPENID);
       case 'getHistory':
@@ -28,13 +30,13 @@ exports.main = async (event, context) => {
  * 获取当前用户进行中的球局
  */
 async function getOngoingMatch(openId) {
-  // 查找状态为 waiting 或 playing 的球局
+  // 查找状态为 recruiting、waiting 或 playing 的球局
   const matchRes = await db.collection('matches')
     .where({
       players: db.command.elemMatch({
         userId: openId
       }),
-      status: db.command.in(['waiting', 'playing'])
+      status: db.command.in(['recruiting', 'waiting', 'playing'])
     })
     .limit(1)
     .get();
@@ -44,6 +46,11 @@ async function getOngoingMatch(openId) {
   }
 
   const match = matchRes.data[0];
+
+  // 如果是发起人且球局还在招募/等待中，不算进行中
+  if (match.hostId === openId && (match.status === 'recruiting' || match.status === 'waiting')) {
+    return { success: true, data: null };
+  }
   
   // 获取其他玩家信息
   const otherPlayers = (match.players || [])
@@ -89,6 +96,58 @@ async function getOngoingMatch(openId) {
       gameFormat: match.gameFormat || 5,
       playerA: playersInfo[0] || { name: '待加入', avatar: '' },
       playerB: myInfo
+    }
+  };
+}
+
+/**
+ * 获取用户发起的招募中的球局
+ */
+async function getHostedRecruitingMatch(openId) {
+  const matchRes = await db.collection('matches')
+    .where({
+      hostId: openId,
+      status: db.command.in(['recruiting', 'waiting'])
+    })
+    .orderBy('matchTime', 'asc')
+    .limit(1)
+    .get();
+
+  if (matchRes.data.length === 0) {
+    return { success: true, data: null };
+  }
+
+  const match = matchRes.data[0];
+  const players = match.players || [];
+  
+  return {
+    success: true,
+    data: {
+      id: match._id,
+      tagPrimary: { text: '招募中', type: 'tertiary' },
+      tagSecondary: { text: '招募中', type: 'green' },
+      distanceText: '',
+      title: match.venueName || '未知球房',
+      address: match.venueAddress || '',
+      location: match.venueLocation || match.location || null,
+      timeText: match.matchTime,
+      needText: '缺' + Math.max(0, (match.maxPlayers || 2) - players.length) + '人',
+      totalSlots: match.maxPlayers || 2,
+      currentPlayers: players.length,
+      isFull: players.length >= (match.maxPlayers || 2),
+      sportType: match.sportType || '台球',
+      gameFormat: match.gameFormat || 5,
+      payType: match.payType || 'aa',
+      status: match.status,
+      host: { name: '我', avatar: '' },
+      players: players.map(p => ({
+        id: p.userId,
+        name: p.nickName || '玩家',
+        avatar: p.avatarUrl || '',
+        isHost: p.userId === match.hostId
+      })),
+      isJoined: true,
+      isHost: true
     }
   };
 }

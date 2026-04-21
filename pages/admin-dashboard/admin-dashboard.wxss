@@ -215,6 +215,24 @@
   background-color: rgba(255, 255, 255, 0.2);
 }
 
+.metric-icon-blue {
+  background-color: rgba(117, 174, 247, 0.2);
+}
+
+.metric-icon-purple {
+  background-color: rgba(201, 177, 255, 0.2);
+}
+
+.metric-wm-blue {
+  opacity: 0.08;
+  filter: brightness(0) saturate(100%) invert(46%) sepia(60%) saturate(411%) hue-rotate(177deg) brightness(95%) contrast(89%);
+}
+
+.metric-wm-purple {
+  opacity: 0.08;
+  filter: brightness(0) saturate(100%) invert(64%) sepia(15%) saturate(2991%) hue-rotate(240deg) brightness(100%) contrast(85%);
+}
+
 .metric-icon {
   width: 48rpx;
   height: 48rpx;
@@ -570,6 +588,21 @@
   flex-shrink: 0;
 }
 
+.merchant-logo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.merchant-logo-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
 .merchant-logo {
   width: 100%;
   height: 100%;
@@ -680,6 +713,72 @@
   flex: 0 0 240rpx;
   width: 240rpx;
   justify-content: flex-end;
+}
+
+/* 用户启动次数表格样式 */
+.th-launch {
+  flex: 0 0 150rpx;
+  width: 150rpx;
+}
+
+.th-today {
+  flex: 0 0 120rpx;
+  width: 120rpx;
+}
+
+.th-total {
+  flex: 0 0 120rpx;
+  width: 120rpx;
+}
+
+.th-last {
+  flex: 0 0 250rpx;
+  width: 250rpx;
+}
+
+.td-launch {
+  flex: 0 0 150rpx;
+  width: 150rpx;
+}
+
+.td-today {
+  flex: 0 0 120rpx;
+  width: 120rpx;
+}
+
+.td-total {
+  flex: 0 0 120rpx;
+  width: 120rpx;
+}
+
+.td-last {
+  flex: 0 0 250rpx;
+  width: 250rpx;
+}
+
+.launch-count {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #135da0;
+}
+
+.today-count {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #007b33;
+}
+
+.total-count {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #964300;
+}
+
+.last-time {
+  font-size: 22rpx;
+  color: #595c5d;
+  line-height: 1.4;
+  word-break: break-all;
 }
 
 .action-btns {

@@ -1,0 +1,15 @@
+<svg width="80" height="200" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B6914"/>
+      <stop offset="30%" stop-color="#C49A30"/>
+      <stop offset="70%" stop-color="#A07828"/>
+      <stop offset="100%" stop-color="#6B5010"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10, -10) rotate(15, 30, 100)">
+    <rect x="20" y="0" width="20" height="200" rx="10" fill="url(#cueGrad)"/>
+    <rect x="22" y="0" width="6" height="200" rx="3" fill="rgba(255,255,255,0.15)"/>
+    <rect x="20" y="180" width="20" height="20" rx="2" fill="#f0f0f0"/>
+  </g>
+</svg>

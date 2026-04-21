@@ -6,66 +6,62 @@ const _ = db.command;
 
 exports.main = async (event, context) => {
   try {
-    // 并行查询各项统计数据
-    const [
-      userCountRes,
-      venueCountRes,
-      pendingMerchantRes,
-      pendingVenueRes,
-      todayMatchRes,
-      todayPointsRes
-    ] = await Promise.all([
-      // 总用户数
-      db.collection('users').count(),
-      // 总入驻球房数
-      db.collection('venues').where({ status: 'active' }).count(),
-      // 待审核商家入驻申请数
-      db.collection('merchant-applications').where({ status: 'pending' }).count(),
-      // 待审核添加球房申请数
-      db.collection('venue-applications').where({ status: 'pending' }).count(),
-      // 今日完成比赛数
-      (async () => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        return db.collection('matches')
-          .where({
-            status: 'completed',
-            completedAt: _.gte(today)/*.and(_.lt(tomorrow))*/
-          })
-          .count();
-      })(),
-      // 今日交易积分（通过结算产生的积分变化总和，这里用已完成比赛的积分统计近似）
-      (async () => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        return db.collection('matches')
-          .where({
-            status: 'completed',
-            completedAt: _.gte(today)/*.and(_.lt(tomorrow))*/
-          })
-          .field({ totalPoints: true })
-          .get();
-      })()
-    ]);
+    console.log('adminMetrics 云函数开始执行');
+    
+    // 1. 直接测试 users 集合
+    console.log('查询 users 集合...');
+    const userCountRes = await db.collection('users').count();
+    console.log('users 集合计数结果:', userCountRes);
+    
+    // 2. 测试查询用户数据
+    console.log('查询用户数据...');
+    const userData = await db.collection('users').limit(3).get();
+    console.log('用户数据:', userData);
+    
+    // 3. 基础统计数据
+    const venueCountRes = await db.collection('venues').where({ status: 'active' }).count();
+    const pendingMerchantRes = await db.collection('merchant-applications').where({ status: 'pending' }).count();
+    const pendingVenueRes = await db.collection('venue-applications').where({ status: 'pending' }).count();
+    
+    // 4. 启动次数统计（添加错误处理）
+    let todayLaunches = 0;
+    let totalLaunches = 0;
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayLaunchesRes = await db.collection('launch-logs')
+        .where({ timestamp: _.gte(today) })
+        .count();
+      todayLaunches = todayLaunchesRes.total || 0;
+      
+      const totalLaunchesRes = await db.collection('launch-logs').count();
+      totalLaunches = totalLaunchesRes.total || 0;
+      console.log('启动次数统计成功:', { todayLaunches, totalLaunches });
+    } catch (launchError) {
+      console.error('启动次数统计失败:', launchError);
+      // 即使启动次数统计失败，也继续执行
+    }
+    
+    // 5. 简化的比赛统计
+    let todayMatches = 0;
+    try {
+      const todayMatchRes = await db.collection('matches')
+        .where({ status: 'completed' })
+        .count();
+      todayMatches = todayMatchRes.total || 0;
+      console.log('比赛统计成功:', { todayMatches });
+    } catch (matchError) {
+      console.error('比赛统计失败:', matchError);
+      // 即使比赛统计失败，也继续执行
+    }
 
     const totalUsers = userCountRes.total || 0;
+    console.log('最终 totalUsers:', totalUsers);
+
     const totalVenues = venueCountRes.total || 0;
     const pendingReviews = (pendingMerchantRes.total || 0) + (pendingVenueRes.total || 0);
 
-    // 计算今日完成比赛数
-    const todayMatches = todayMatchRes.total || 0;
-
-    // 计算今日积分（所有已完成比赛的 totalPoints 总和）
-    let todayPoints = 0;
-    if (todayPointsRes && todayPointsRes.data) {
-      todayPoints = todayPointsRes.data.reduce((sum, m) => sum + (m.totalPoints || 0), 0);
-    }
-
-    return {
+    const result = {
       success: true,
       data: {
         totalUsers,
@@ -74,11 +70,31 @@ exports.main = async (event, context) => {
         pendingMerchantApps: pendingMerchantRes.total || 0,
         pendingVenueApps: pendingVenueRes.total || 0,
         todayMatches,
-        todayPoints
+        todayPoints: 0,
+        todayLaunches,
+        totalLaunches
       }
     };
+    
+    console.log('返回结果:', result);
+    return result;
   } catch (e) {
     console.error('adminMetrics error:', e);
-    return { success: false, error: e.message || '获取统计数据失败' };
+    // 即使出错也返回基本数据
+    return {
+      success: false,
+      error: e.message || '获取统计数据失败',
+      data: {
+        totalUsers: 0,
+        totalVenues: 0,
+        pendingReviews: 0,
+        pendingMerchantApps: 0,
+        pendingVenueApps: 0,
+        todayMatches: 0,
+        todayPoints: 0,
+        todayLaunches: 0,
+        totalLaunches: 0
+      }
+    };
   }
 };

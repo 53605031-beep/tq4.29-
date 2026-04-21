@@ -14,7 +14,8 @@ Page({
       hallName: "",
       address: "",
       contactName: "",
-      phone: ""
+      phone: "",
+      location: null
     },
     photoPaths: [],
     licensePath: "",
@@ -98,7 +99,11 @@ Page({
         if (!res || !res.name) return;
         this.setData({
           "form.address": res.address || "",
-          "form.hallName": this.data.form.hallName || res.name
+          "form.hallName": this.data.form.hallName || res.name,
+          "form.location": {
+            longitude: res.longitude,
+            latitude: res.latitude
+          }
         });
       },
       fail: (err) => {
@@ -161,13 +166,17 @@ Page({
       }
     }
 
-    const { hallName, address, contactName, phone } = this.data.form;
+    const { hallName, address, contactName, phone, location } = this.data.form;
     if (!hallName.trim()) {
       wx.showToast({ title: "请填写球房名称", icon: "none" });
       return;
     }
     if (!address.trim()) {
-      wx.showToast({ title: "请填写详细地址", icon: "none" });
+      wx.showToast({ title: "请点击地图选择球房位置", icon: "none" });
+      return;
+    }
+    if (!location || !location.longitude || !location.latitude) {
+      wx.showToast({ title: "请点击地图选择球房位置", icon: "none" });
       return;
     }
     if (!contactName.trim()) {
@@ -235,10 +244,10 @@ Page({
     }
 
     // 统一调用提交
-    await this.doSubmit(hallName, address, contactName, phone, finalPhotoUrls, finalLicenseUrl);
+    await this.doSubmit(hallName, address, contactName, phone, location, finalPhotoUrls, finalLicenseUrl);
   },
 
-  async doSubmit(hallName, address, contactName, phone, photoUrls, licenseUrl) {
+  async doSubmit(hallName, address, contactName, phone, location, photoUrls, licenseUrl) {
     wx.showLoading({ title: "提交中...", mask: true });
 
     const res = await submitMerchantApplication({
@@ -246,6 +255,7 @@ Page({
       address: address.trim(),
       contactName: contactName.trim(),
       phone: phone.trim(),
+      location: location || null,
       photoUrls,
       licenseUrl
     });

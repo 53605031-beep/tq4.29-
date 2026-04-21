@@ -34,6 +34,9 @@ Page({
   },
 
   startCountdownTimer() {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+    }
     this.updateCountdown();
     this.countdownTimer = setInterval(() => {
       this.updateCountdown();
@@ -55,9 +58,6 @@ Page({
   },
 
   onShow() {
-    if (typeof this.getTabBar === "function" && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
-    }
     this.refreshData();
   },
 
@@ -98,6 +98,7 @@ Page({
 
   async fetchCards() {
     this.setData({ isLoading: true });
+    wx.showLoading({ title: '加载中...' });
 
     try {
       const result = await lotteryApi.fetchTodayCards();
@@ -114,15 +115,22 @@ Page({
       }
     } catch (err) {
       console.error('获取卡片失败', err);
+      wx.showToast({
+        title: '获取卡片失败',
+        icon: 'none'
+      });
+    } finally {
+      wx.hideLoading();
     }
 
     // 获取我的抽奖记录
     try {
       const myWinsResult = await lotteryApi.fetchMyWins();
       if (myWinsResult.success && myWinsResult.data) {
-        const todayDraws = (myWinsResult.data.today || []).length;
+        const today = myWinsResult.data.today || [];
+        const todayDraws = today.length;
         this.setData({
-          myDraws: myWinsResult.data.today || [],
+          myDraws: today,
           myStats: {
             todayDraws,
             canDraw: todayDraws < 1,
@@ -196,22 +204,24 @@ Page({
 
       if (result.success && result.data) {
         const isWinner = result.data.isWinner;
+        const drawTime = result.data.drawTime || new Date().toISOString();
+        const nextDrawTime = result.data.nextDrawTime;
+
         const drawResult = {
           position: card.position,
           isWinner,
           content: result.data.content || card.content,
-          drawTime: new Date()
+          drawTime: new Date(drawTime)
         };
 
         const myDraws = [...this.data.myDraws, drawResult];
-        const nextDrawTime = new Date(Date.now() + 9 * 60 * 60 * 1000);
 
         this.setData({
           myDraws,
           myStats: {
             todayDraws: 1,
             canDraw: false,
-            lastDrawTime: drawResult.drawTime,
+            lastDrawTime: drawTime,
             nextDrawTime
           }
         });
@@ -228,9 +238,9 @@ Page({
         wx.hideLoading();
         this.showCardResult(drawResult, false);
 
-        // 延迟2秒后返回首页
+        // 延迟2秒后返回上一页
         setTimeout(() => {
-          wx.switchTab({ url: '/pages/index/index' });
+          wx.navigateBack();
         }, 2000);
       } else {
         wx.hideLoading();

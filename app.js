@@ -1,4 +1,4 @@
-const { login } = require('./apis/user.js');
+const { login, recordAppLaunch } = require('./apis/user.js');
 
 App({
   onLaunch() {
@@ -12,6 +12,7 @@ App({
     }
 
     this.autoLogin();
+    this.recordLaunch();
   },
 
   autoLogin() {
@@ -31,6 +32,12 @@ App({
       .catch(e => {
         console.error('登录异常:', e);
       });
+  },
+
+  recordLaunch() {
+    recordAppLaunch().catch(e => {
+      console.error('记录启动失败:', e);
+    });
   },
 
   globalData: {}

@@ -172,7 +172,7 @@ async function getVenueList(options = {}) {
 
 /**
  * 提交商家入驻申请
- * @param {Object} data - { hallName, address, contactName, phone, photoUrls, licenseUrl }
+ * @param {Object} data - { hallName, address, contactName, phone, location, photoUrls, licenseUrl }
  */
 async function submitMerchantApplication(data = {}) {
   let lastError;
@@ -272,6 +272,38 @@ async function getAdminMetrics() {
   }
 }
 
+/**
+ * 记录应用启动
+ */
+async function recordAppLaunch() {
+  try {
+    const res = await callCloudFunction('recordLaunch', {});
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '记录启动失败' };
+  } catch (e) {
+    console.error('recordAppLaunch error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 获取用户启动次数统计
+ */
+async function getUserLaunches() {
+  try {
+    const res = await callCloudFunction('getUserLaunches', {});
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '获取用户启动次数失败' };
+  } catch (e) {
+    console.error('getUserLaunches error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
 module.exports = {
   login,
   getMyInfo,
@@ -283,5 +315,7 @@ module.exports = {
   getMerchantApplications,
   approveVenue,
   addVenue,
-  getAdminMetrics
+  getAdminMetrics,
+  recordAppLaunch,
+  getUserLaunches
 };

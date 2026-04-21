@@ -49,7 +49,7 @@
         <view class="field-block">
           <text class="field-label">详细地址</text>
           <view class="field-input-wrap">
-            <input class="field-input field-input-pad-right" type="text" placeholder="请选择或输入具体地址" value="{{form.address}}" data-field="address" bindinput="onInput" id="input-address" />
+            <input class="field-input field-input-pad-right" type="text" placeholder="请点击右侧图标在地图上选择球房位置" value="{{form.address}}" disabled="true" />
             <view class="field-suffix-icon-wrap" catchtap="onChooseLocation">
               <image class="field-suffix-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
             </view>
