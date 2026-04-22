@@ -3,22 +3,44 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 
-// 写入通知
+// 写入通知（支持合并同发送者的未读通知）
 async function addNotification(data) {
-  const { toUserId, type, title, content, relatedId, relatedType } = data;
+  const { toUserId, fromUserId, type, title, content, relatedId, relatedType } = data;
   try {
-    await db.collection('notifications').add({
-      data: {
-        toUserId,
-        type,
-        title,
-        content: content || '',
-        relatedId: relatedId || '',
-        relatedType: relatedType || '',
-        isRead: false,
-        createdAt: db.serverDate()
-      }
-    });
+    // 检查是否已有该发送者的未读通知
+    const existingRes = await db.collection('notifications').where({
+      toUserId,
+      type,
+      fromUserId,
+      relatedId,
+      isRead: false
+    }).get();
+
+    if (existingRes.data.length > 0) {
+      // 有未读通知，更新内容
+      const existingId = existingRes.data[0]._id;
+      await db.collection('notifications').doc(existingId).update({
+        data: {
+          content: content || '',
+          updatedAt: db.serverDate()
+        }
+      });
+    } else {
+      // 无未读通知，创建新的
+      await db.collection('notifications').add({
+        data: {
+          toUserId,
+          fromUserId: fromUserId || '',
+          type,
+          title,
+          content: content || '',
+          relatedId: relatedId || '',
+          relatedType: relatedType || '',
+          isRead: false,
+          createdAt: db.serverDate()
+        }
+      });
+    }
   } catch (e) {
     console.error('写入通知失败:', e);
   }
@@ -49,11 +71,13 @@ exports.main = async (event, context) => {
       return { success: false, error: '球局不存在' };
     }
 
-    const players = matchRes.data.players || [];
-    const isParticipant = players.some(p => p.userId === OPENID);
-    if (!isParticipant) {
-      return { success: false, error: '您不在该球局中，无法发送消息' };
+    const match = matchRes.data;
+    // 检查球局状态，已完成或已取消的球局不允许发送消息
+    if (match.status === 'completed' || match.status === 'cancelled') {
+      return { success: false, error: '该球局已结束，无法发送消息' };
     }
+
+    const players = match.players || [];
 
     // 获取用户信息
     let userInfo = null;
@@ -86,6 +110,7 @@ exports.main = async (event, context) => {
     for (const player of otherPlayers) {
       await addNotification({
         toUserId: player.userId,
+        fromUserId: OPENID,
         type: 'chat_message',
         title: '新球局消息',
         content: `${senderName}：${trimmedContent.length > 30 ? trimmedContent.slice(0, 30) + '...' : trimmedContent}`,

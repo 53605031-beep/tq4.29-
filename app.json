@@ -21,6 +21,7 @@
     "pages/search-friends/search-friends",
     "pages/join-match-detail/join-match-detail",
     "pages/chat-dialog/chat-dialog",
+    "pages/my-treasure/my-treasure",
     "pages/lottery/lottery",
     "pages/product-add/product-add",
     "pages/product-edit/product-edit",

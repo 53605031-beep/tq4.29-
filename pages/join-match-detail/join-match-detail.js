@@ -26,26 +26,31 @@ Page({
     this.setData({ isLoading: true });
     wx.showLoading({ title: "加载中", mask: true });
 
-    const res = await getMatchDetail(matchId);
+    try {
+      const res = await getMatchDetail(matchId);
 
-    wx.hideLoading();
-    this.setData({ isLoading: false });
+      if (!res.success) {
+        wx.showToast({ title: res.error || "加载失败", icon: "none" });
+        return;
+      }
 
-    if (!res.success) {
-      wx.showToast({ title: res.error || "加载失败", icon: "none" });
-      return;
+      const match = res.data;
+
+      this.setData({
+        match: {
+          ...match,
+          statusText: this.getStatusText(match.status)
+        },
+        isHost: match.isHost,
+        isJoined: match.isJoined
+      });
+    } catch (err) {
+      console.error('加载球局详情失败:', err);
+      wx.showToast({ title: '加载失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+      this.setData({ isLoading: false });
     }
-
-    const match = res.data;
-
-    this.setData({
-      match: {
-        ...match,
-        statusText: this.getStatusText(match.status)
-      },
-      isHost: match.isHost,
-      isJoined: match.isJoined
-    });
   },
 
   getStatusText(status) {
@@ -69,9 +74,9 @@ Page({
   },
 
   onChat() {
-    const hostPlayer = (this.data.match.players || []).find(p => p.isHost);
+    const { matchId } = this.data;
     wx.navigateTo({
-      url: `/pages/chat-dialog/chat-dialog?userId=${hostPlayer ? hostPlayer.id : '1'}`
+      url: `/pages/chat-dialog/chat-dialog?matchId=${matchId}`
     });
   },
 
@@ -115,6 +120,18 @@ Page({
   },
 
   async onExit() {
+    // 登录校验
+    const app = getApp();
+    if (!app || !app.checkLogin || !app.checkLogin()) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    const failState = app.getLoginFailState ? app.getLoginFailState() : null;
+    if (failState && failState.failed) {
+      wx.showToast({ title: '登录已失效，请重启小程序', icon: 'none' });
+      return;
+    }
+
     const { match, matchId, isHost, isJoined } = this.data;
     if (!match || !matchId) return;
 
@@ -159,16 +176,21 @@ Page({
     this.setData({ isActionLoading: true });
     wx.showLoading({ title: "加入中...", mask: true });
 
-    const result = await joinMatch(matchId);
+    try {
+      const result = await joinMatch(matchId);
 
-    wx.hideLoading();
-    this.setData({ isActionLoading: false });
-
-    if (result.success) {
-      wx.showToast({ title: "加入成功", icon: "success" });
-      this.loadMatchDetail(matchId);
-    } else {
-      wx.showToast({ title: result.error || "加入失败", icon: "none" });
+      if (result.success) {
+        wx.showToast({ title: "加入成功", icon: "success" });
+        this.loadMatchDetail(matchId);
+      } else {
+        wx.showToast({ title: result.error || "加入失败", icon: "none" });
+      }
+    } catch (err) {
+      console.error('加入球局失败:', err);
+      wx.showToast({ title: '加入失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+      this.setData({ isActionLoading: false });
     }
   },
 
@@ -176,18 +198,23 @@ Page({
     this.setData({ isActionLoading: true });
     wx.showLoading({ title: "退出中...", mask: true });
 
-    const result = await leaveMatch(matchId);
+    try {
+      const result = await leaveMatch(matchId);
 
-    wx.hideLoading();
-    this.setData({ isActionLoading: false });
-
-    if (result.success) {
-      wx.showToast({ title: "已退出", icon: "success" });
-      setTimeout(() => {
-        wx.switchTab({ url: "/pages/home/home" });
-      }, 1000);
-    } else {
-      wx.showToast({ title: result.error || "退出失败", icon: "none" });
+      if (result.success) {
+        wx.showToast({ title: "已退出", icon: "success" });
+        setTimeout(() => {
+          wx.switchTab({ url: "/pages/home/home" });
+        }, 1000);
+      } else {
+        wx.showToast({ title: result.error || "退出失败", icon: "none" });
+      }
+    } catch (err) {
+      console.error('退出球局失败:', err);
+      wx.showToast({ title: '退出失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+      this.setData({ isActionLoading: false });
     }
   },
 
@@ -195,18 +222,23 @@ Page({
     this.setData({ isActionLoading: true });
     wx.showLoading({ title: "取消中...", mask: true });
 
-    const result = await cancelMatch(matchId);
+    try {
+      const result = await cancelMatch(matchId);
 
-    wx.hideLoading();
-    this.setData({ isActionLoading: false });
-
-    if (result.success) {
-      wx.showToast({ title: "球局已取消", icon: "success" });
-      setTimeout(() => {
-        wx.switchTab({ url: "/pages/home/home" });
-      }, 1000);
-    } else {
-      wx.showToast({ title: result.error || "取消失败", icon: "none" });
+      if (result.success) {
+        wx.showToast({ title: "球局已取消", icon: "success" });
+        setTimeout(() => {
+          wx.switchTab({ url: "/pages/home/home" });
+        }, 1000);
+      } else {
+        wx.showToast({ title: result.error || "取消失败", icon: "none" });
+      }
+    } catch (err) {
+      console.error('取消球局失败:', err);
+      wx.showToast({ title: '取消失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+      this.setData({ isActionLoading: false });
     }
   }
 });

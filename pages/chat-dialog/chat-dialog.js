@@ -23,8 +23,18 @@ Page({
     timeStamp: '',
     messages: [],
     inputValue: '',
-    isTyping: false,
-    scrollTimer: null
+    isSending: false,
+    scrollToId: '',
+    scrollTimer: null,
+
+    lastMessageCount: 0,
+    pollingTimer: null,
+    pollingInterval: 1000,
+    isActive: false,
+
+    quickPhrases: ['好的', '稍等', '马上到', '几点见？', 'OK', '到了'],
+
+    isLoadingMatchInfo: true
   },
 
   onLoad(options) {
@@ -36,48 +46,128 @@ Page({
       this.loadMatchInfo(options.matchId);
       this.loadChatHistory(options.matchId);
     }
+    this.setData({ isActive: true });
+  },
+
+  onShow() {
+    this.setData({ isActive: true });
+    this.startPolling();
+  },
+
+  onHide() {
+    this.setData({ isActive: false });
+    this.startBackgroundPolling();
+    this._clearScrollTimer();
+  },
+
+  onUnload() {
+    this.setData({ isActive: false });
+    this.stopPolling();
+    this._clearScrollTimer();
   },
 
   async loadMatchInfo(matchId) {
-    const res = await gameApi.getMatchDetail(matchId);
-    if (!res.success) return;
+    wx.showLoading({ title: '加载中', mask: true });
 
-    const detail = res.data;
-    const players = detail.players || [];
-    const myOpenId = wx.getStorageSync('userInfo')?.userId || '';
-
-    const otherPlayer = players.find(p => p.id !== myOpenId) || players[0] || {};
-
-    this.setData({
-      chatUser: {
-        id: otherPlayer.id || '',
-        name: otherPlayer.name || '对方',
-        avatar: otherPlayer.avatar || '/images/avatar-placeholder-1.svg',
-        status: 'online'
-      },
-      matchInfo: {
-        venueName: detail.venueName || '',
-        dateTime: detail.startTime || '',
-        format: detail.format || ''
+    try {
+      const res = await gameApi.getMatchDetail(matchId);
+      if (!res.success) {
+        wx.showToast({ title: res.error || '加载失败', icon: 'none' });
+        this.setData({ isLoadingMatchInfo: false });
+        return;
       }
-    });
+
+      const detail = res.data;
+      const players = detail.players || [];
+      const myOpenId = wx.getStorageSync('userInfo')?.userId || '';
+
+      const otherPlayer = players.find(p => p.id !== myOpenId) || players[0] || {};
+
+      this.setData({
+        chatUser: {
+          id: otherPlayer.id || '',
+          name: otherPlayer.name || '对方',
+          avatar: otherPlayer.avatar || '/images/avatar-placeholder-1.svg',
+          status: 'online'
+        },
+        matchInfo: {
+          venueName: detail.venueName || '',
+          dateTime: detail.startTime || '',
+          format: detail.format || ''
+        },
+        isLoadingMatchInfo: false
+      });
+    } catch (err) {
+      console.error('加载球局信息失败:', err);
+      wx.showToast({ title: '加载失败，请重试', icon: 'none' });
+      this.setData({ isLoadingMatchInfo: false });
+    } finally {
+      wx.hideLoading();
+    }
   },
 
   async loadChatHistory(matchId) {
     wx.showLoading({ title: '加载中...', mask: true });
 
-    const res = await gameApi.getChatHistory(matchId);
+    try {
+      const res = await gameApi.getChatHistory(matchId);
 
-    wx.hideLoading();
+      if (res.success) {
+        const msgs = res.data || [];
+        const now = new Date();
+        this.setData({
+          messages: msgs,
+          timeStamp: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`,
+          lastMessageCount: msgs.length
+        });
+        this.scrollToBottom();
+      }
+    } catch (err) {
+      console.error('加载聊天历史失败:', err);
+      wx.showToast({ title: '加载失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+    }
+  },
 
-    if (res.success) {
-      const msgs = res.data || [];
-      const now = new Date();
-      this.setData({
-        messages: msgs,
-        timeStamp: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
-      });
-      this.scrollToBottom();
+  startPolling() {
+    this.stopPolling();
+    this.pollingTimer = setInterval(() => {
+      this.refreshMessages();
+    }, this.data.pollingInterval);
+  },
+
+  startBackgroundPolling() {
+    this.stopPolling();
+    this.pollingTimer = setInterval(() => {
+      this.refreshMessages();
+    }, 8000);
+  },
+
+  stopPolling() {
+    if (this.pollingTimer) {
+      clearInterval(this.pollingTimer);
+      this.pollingTimer = null;
+    }
+  },
+
+  async refreshMessages() {
+    if (!this.data.matchId) return;
+
+    try {
+      const res = await gameApi.getChatHistory(this.data.matchId);
+      if (res.success) {
+        const newMsgs = res.data ? res.data : [];
+        if (newMsgs.length !== this.data.lastMessageCount) {
+          this.setData({
+            messages: newMsgs,
+            lastMessageCount: newMsgs.length
+          });
+          this.scrollToBottom();
+        }
+      }
+    } catch (err) {
+      console.error('轮询消息失败:', err);
     }
   },
 
@@ -99,7 +189,6 @@ Page({
   },
 
   onScrollUpper() {
-    // 暂不支持历史消息加载
   },
 
   onInput(e) {
@@ -107,6 +196,8 @@ Page({
   },
 
   async onSend() {
+    if (this.data.isSending) return;
+
     const content = this.data.inputValue.trim();
     if (!content) return;
 
@@ -124,36 +215,48 @@ Page({
     this.setData({
       messages: [...this.data.messages, newMessage],
       inputValue: '',
-      isTyping: true
+      isSending: true,
+      lastMessageCount: this.data.lastMessageCount + 1
     });
 
     this.scrollToBottom();
 
-    const res = await gameApi.sendMessage(matchId, content);
+    try {
+      const res = await gameApi.sendMessage(matchId, content);
 
-    const msgs = [...this.data.messages];
-    const tempIndex = msgs.findIndex(m => m.id === tempId);
+      const msgs = [...this.data.messages];
+      const tempIndex = msgs.findIndex(m => m.id === tempId);
 
-    if (res.success) {
-      if (tempIndex !== -1) {
-        msgs[tempIndex] = { ...res.data, id: res.data.id || tempId };
+      if (res.success) {
+        if (tempIndex !== -1) {
+          msgs[tempIndex] = { ...res.data, id: res.data.id || tempId };
+        }
+        this.setData({ messages: msgs, isSending: false });
+      } else {
+        if (tempIndex !== -1) {
+          msgs[tempIndex] = { ...msgs[tempIndex], failed: true };
+        }
+        this.setData({ messages: msgs, isSending: false });
+        wx.showToast({ title: res.error || '发送失败', icon: 'none' });
       }
-      this.setData({ messages: msgs, isTyping: false });
-    } else {
+
+      this.scrollToBottom();
+    } catch (err) {
+      console.error('发送消息异常:', err);
+      const msgs = [...this.data.messages];
+      const tempIndex = msgs.findIndex(m => m.id === tempId);
       if (tempIndex !== -1) {
         msgs[tempIndex] = { ...msgs[tempIndex], failed: true };
       }
-      this.setData({ messages: msgs, isTyping: false });
-      wx.showToast({ title: res.error || '发送失败', icon: 'none' });
+      this.setData({ messages: msgs, isSending: false });
+      wx.showToast({ title: '发送失败，请重试', icon: 'none' });
     }
-
-    this.scrollToBottom();
   },
 
   scrollToBottom() {
     if (this.scrollTimer) clearTimeout(this.scrollTimer);
     this.scrollTimer = setTimeout(() => {
-      wx.pageScrollTo && wx.pageScrollTo({ scrollTop: 99999, duration: 200 });
+      this.setData({ scrollToId: 'msg-bottom' });
     }, 150);
   },
 
@@ -168,6 +271,20 @@ Page({
 
   onVoice() {
     wx.showToast({ title: '语音功能暂未开放', icon: 'none' });
+  },
+
+  onQuickPhrase(e) {
+    const phrase = e.currentTarget.dataset.phrase;
+    if (!phrase) return;
+    this.setData({ inputValue: phrase });
+    this.onSend();
+  },
+
+  _clearScrollTimer() {
+    if (this.scrollTimer) {
+      clearTimeout(this.scrollTimer);
+      this.scrollTimer = null;
+    }
   },
 
   onSaveChat() {

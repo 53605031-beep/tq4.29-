@@ -23,7 +23,7 @@
     </view>
   </view>
 
-  <scroll-view class="main-scroll" scroll-y bindscrolltoupper="onScrollUpper">
+  <scroll-view class="main-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation bindscrolltoupper="onScrollUpper">
     <view class="main-inner">
       <!-- 球局摘要卡片 -->
       <view class="match-summary-card">
@@ -56,8 +56,13 @@
           <text class="time-divider-text">今天下午 {{timeStamp}}</text>
         </view>
 
+        <view class="chat-loading-wrap" wx:if="{{isLoadingMatchInfo}}">
+          <view class="chat-loading-spinner"></view>
+          <text class="chat-loading-text">加载球局信息中...</text>
+        </view>
+
         <!-- 消息列表 -->
-        <view class="message-list">
+        <view class="message-list" wx:if="{{!isLoadingMatchInfo}}">
           <block wx:for="{{messages}}" wx:key="id">
             <!-- 对方消息 -->
             <view class="message-item message-other" wx:if="{{item.type === 'other'}}">
@@ -77,16 +82,26 @@
           </block>
 
           <!-- 对方正在输入 -->
-          <view class="typing-indicator" wx:if="{{isTyping}}">
-            <text class="typing-text">{{chatUser.name}} 正在输入...</text>
+          <view class="typing-indicator" wx:if="{{isSending}}">
+            <text class="typing-text">发送中...</text>
           </view>
         </view>
+
+        <!-- 滚动到底部锚点 -->
+        <view id="msg-bottom" style="height:1rpx;"></view>
       </view>
     </view>
   </scroll-view>
 
   <!-- 底部输入栏 -->
   <view class="input-bar">
+    <view class="quick-phrases">
+      <block wx:for="{{quickPhrases}}" wx:key="*this">
+        <view class="quick-phrase-btn" bindtap="onQuickPhrase" data-phrase="{{item}}">
+          <text class="quick-phrase-text">{{item}}</text>
+        </view>
+      </block>
+    </view>
     <view class="input-bar-inner">
       <view class="input-add-btn" bindtap="onAddFile">
         <image class="input-btn-icon" src="/images/icons/icon-add.svg" mode="aspectFit" />

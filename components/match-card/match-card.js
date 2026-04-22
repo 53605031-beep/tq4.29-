@@ -9,8 +9,6 @@ Component({
     timeLine1: "",
     timeLine2: "",
     capacityLine: "",
-    btnText1: "立即",
-    btnText2: "加入",
     isJoined: false,
     isHost: false,
     isPlaying: false,
@@ -59,23 +57,6 @@ Component({
         ? '已满员'
         : (total !== "" ? `${val.needText || ""} / ${total}` : val.needText || "");
 
-      // 处理按钮文字和状态
-      let btnText1 = "立即";
-      let btnText2 = "加入";
-      if (isPlaying) {
-        btnText1 = "进入";
-        btnText2 = "球局";
-      } else if (isFull && !isJoined) {
-        btnText1 = "已满员";
-        btnText2 = "";
-      } else if (isJoined) {
-        btnText1 = "已加入";
-        btnText2 = "";
-      } else if (isHost) {
-        btnText1 = "管理";
-        btnText2 = "球局";
-      }
-
       // 处理标签（优先级：已加入 > 进行中 > 已满员 > 招募中）
       let tagType = "tertiary";
       let tagText = "招募中";
@@ -106,8 +87,6 @@ Component({
         timeLine1,
         timeLine2,
         capacityLine,
-        btnText1,
-        btnText2,
         isJoined,
         isHost,
         isPlaying,
@@ -121,6 +100,13 @@ Component({
   },
   methods: {
     onCardTap() {
+      const { isFull, isJoined } = this.data;
+
+      if (isFull && !isJoined) {
+        wx.showToast({ title: '球局已满员', icon: 'none' });
+        return;
+      }
+
       const id = this.data.item?.id;
       if (id) {
         this.triggerEvent("cardtap", { id });
@@ -128,19 +114,14 @@ Component({
     },
     onJoinTap() {
       const id = this.data.item?.id;
-      const isPlaying = this.data.isPlaying;
 
       if (id) {
-        if (isPlaying) {
-          // 进行中状态 → 进入详情/结算页面
-          this.triggerEvent("cardtap", { id });
-        } else {
-          // 其他状态 → 触发导航
-          this.triggerEvent("navtap", { 
-            address: this.data.item.address || '',
-            location: this.data.item.location || null
-          });
-        }
+        // 统一触发导航事件
+        this.triggerEvent("navtap", {
+          address: this.data.item.address || '',
+          location: this.data.item.location || null,
+          matchId: id
+        });
       }
     }
   }

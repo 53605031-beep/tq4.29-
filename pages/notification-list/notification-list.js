@@ -61,17 +61,20 @@ Page({
           };
         });
 
+        const mergedList = this.mergeNotifications(formatted);
+
         if (refresh) {
           this.setData({
-            notificationList: formatted,
-            total: res.data.total || 0,
+            notificationList: mergedList,
+            total: mergedList.length,
             page: 2,
             hasMore: list.length >= pageSize,
-            isEmpty: list.length === 0
+            isEmpty: mergedList.length === 0
           });
         } else {
+          const allNotifications = [...this.data.notificationList, ...mergedList];
           this.setData({
-            notificationList: [...this.data.notificationList, ...formatted],
+            notificationList: this.mergeNotifications(allNotifications),
             page: page + 1,
             hasMore: list.length >= pageSize
           });
@@ -92,6 +95,50 @@ Page({
     } finally {
       this.setData({ isLoading: false });
     }
+  },
+
+  mergeNotifications(list) {
+    const grouped = {};
+    list.forEach(item => {
+      if (item.type === 'chat_message') {
+        const senderName = this.extractSenderName(item.content);
+        const matchId = item.relatedId || '';
+        const key = `chat_${senderName}_${matchId}`;
+
+        if (!grouped[key]) {
+          grouped[key] = item;
+        } else {
+          const existing = grouped[key];
+          const isNewer = this.isNewer(item, existing);
+          if (isNewer || existing.isRead) {
+            grouped[key] = item;
+          }
+        }
+      } else {
+        grouped[`other_${item._id || item.id}`] = item;
+      }
+    });
+
+    return Object.values(grouped).sort((a, b) => {
+      const timeA = new Date(a.createdAt?.$date || a.createdAt).getTime();
+      const timeB = new Date(b.createdAt?.$date || b.createdAt).getTime();
+      return timeB - timeA;
+    });
+  },
+
+  isNewer(itemA, itemB) {
+    const timeA = new Date(itemA.createdAt?.$date || itemA.createdAt).getTime();
+    const timeB = new Date(itemB.createdAt?.$date || itemB.createdAt).getTime();
+    return timeA > timeB;
+  },
+
+  extractSenderName(content) {
+    if (!content) return '';
+    const match = content.match(/^(.+?)[：:]/);
+    if (match && match[1]) {
+      return match[1];
+    }
+    return content;
   },
 
   formatTime(serverDate) {
@@ -167,6 +214,52 @@ Page({
       await markNotificationRead(id);
     } catch (e) {
       console.error('标记已读失败:', e);
+    }
+  },
+
+  onNotificationLongPress(e) {
+    const { item } = e.currentTarget.dataset;
+    if (!item) return;
+
+    wx.showActionSheet({
+      itemList: ['删除通知'],
+      itemColor: '#b31b25',
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          this.deleteNotification(item);
+        }
+      }
+    });
+  },
+
+  async deleteNotification(item) {
+    wx.showLoading({ title: '删除中...', mask: true });
+
+    try {
+      const itemId = item._id || item.id;
+      if (!itemId) {
+        wx.hideLoading();
+        wx.showToast({ title: '删除失败', icon: 'none' });
+        return;
+      }
+
+      const { deleteNotification } = require('../../apis/notification.js');
+      const res = await deleteNotification(itemId);
+
+      if (res.success) {
+        wx.showToast({ title: '已删除', icon: 'success' });
+        this.setData({
+          notificationList: this.data.notificationList.filter(n => (n._id || n.id) !== itemId),
+          total: this.data.total - 1
+        });
+      } else {
+        wx.showToast({ title: res.error || '删除失败', icon: 'none' });
+      }
+    } catch (e) {
+      console.error('删除通知失败:', e);
+      wx.showToast({ title: '删除失败', icon: 'none' });
+    } finally {
+      wx.hideLoading();
     }
   },
 

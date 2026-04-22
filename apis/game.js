@@ -89,7 +89,11 @@ async function getMatchDetail(matchId) {
     const res = await callCloudFunction('matchDetail', { matchId });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const result = res.result;
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '获取详情失败' };
+      }
+      return { success: true, data: result.data };
     }
     return { success: false, error: res.errMsg || '获取详情失败' };
   } catch (e) {
@@ -174,6 +178,10 @@ async function cancelMatch(matchId) {
     const res = await callCloudFunction('cancelMatch', { matchId });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
+      const result = res.result;
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '取消失败' };
+      }
       return { success: true };
     }
     return { success: false, error: res.result?.error || res.errMsg || '取消失败' };
@@ -192,6 +200,10 @@ async function leaveMatch(matchId) {
     const res = await callCloudFunction('leaveMatch', { matchId });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
+      const result = res.result;
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '退出失败' };
+      }
       return { success: true };
     }
     return { success: false, error: res.result?.error || res.errMsg || '退出失败' };
@@ -216,6 +228,10 @@ async function updateMatchStatus(matchId, status) {
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
+      const result = res.result;
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '更新失败' };
+      }
       return { success: true };
     }
     return { success: false, error: res.errMsg || '更新失败' };
@@ -278,12 +294,17 @@ async function getChatHistory(matchId) {
     const res = await callCloudFunction('getChatHistory', { matchId });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data || [] };
+      const result = res.result;
+      // 业务层返回失败
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '获取聊天记录失败', data: [] };
+      }
+      return { success: true, data: result.data || [] };
     }
-    return { success: false, data: [] };
+    return { success: false, error: res.errMsg || '获取聊天记录失败', data: [] };
   } catch (e) {
     console.error('getChatHistory error:', e);
-    return { success: false, data: [] };
+    return { success: false, error: e.message || '网络错误', data: [] };
   }
 }
 
@@ -300,7 +321,16 @@ async function sendMessage(matchId, content) {
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const result = res.result;
+      // 检查业务层 success 字段
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '发送失败' };
+      }
+      // 检查业务层 data 是否存在
+      if (result && result.data) {
+        return { success: true, data: result.data };
+      }
+      return { success: false, error: '返回数据异常' };
     }
     return { success: false, error: res.errMsg || '发送失败' };
   } catch (e) {

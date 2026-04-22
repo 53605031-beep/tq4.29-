@@ -20,6 +20,26 @@ function callCloudFunction(name, data = {}) {
 }
 
 /**
+ * 处理登录态过期：自动重新登录
+ * @returns {Promise<boolean>} 重新登录是否成功
+ */
+async function handleLoginExpiration() {
+  try {
+    const app = getApp();
+    if (app && typeof app.autoLogin === 'function') {
+      await app.autoLogin();
+      // 检查重新登录是否成功
+      const userInfo = wx.getStorageSync('userInfo');
+      return !!(userInfo && userInfo.userId);
+    }
+    return false;
+  } catch (e) {
+    console.error('handleLoginExpiration error:', e);
+    return false;
+  }
+}
+
+/**
  * 用户登录（自动创建/更新用户）
  * @param {Object} userInfo - 用户信息 { nickName, avatarUrl, gender }
  */
@@ -44,23 +64,35 @@ async function login(userInfo = {}) {
       gender: userInfo.gender || 0
     });
 
-    if (res.errMsg && res.errMsg.includes('ok')) {
-      const data = res.result.data;
-      // 保存到本地
-      wx.setStorageSync('userInfo', {
-        userId: data.userId,
-        nickName: data.nickName,
-        avatarUrl: data.avatarUrl,
-        totalMatches: data.totalMatches,
-        winMatches: data.winMatches,
-        totalScore: data.totalScore,
-        ladderLevel: data.ladderLevel,
-        ladderPoints: data.ladderPoints,
-        isNew: data.isNew
-      });
-      return { success: true, data };
+    // 检查云函数调用是否成功
+    if (!res.errMsg || !res.errMsg.includes('ok')) {
+      return { success: false, error: res.errMsg || '云函数调用失败' };
     }
-    return { success: false, error: res.errMsg || '登录失败' };
+
+    // 检查云函数业务层是否成功
+    if (!res.result || res.result.success === false) {
+      return { success: false, error: (res.result && res.result.error) || '登录业务失败' };
+    }
+
+    const data = res.result.data;
+    // 防御性检查：确保必要字段存在
+    if (!data || !data.userId) {
+      return { success: false, error: '用户数据异常' };
+    }
+
+    // 保存到本地
+    wx.setStorageSync('userInfo', {
+      userId: data.userId,
+      nickName: data.nickName || '',
+      avatarUrl: data.avatarUrl || '',
+      totalMatches: data.totalMatches || 0,
+      winMatches: data.winMatches || 0,
+      totalScore: data.totalScore || 0,
+      ladderLevel: data.ladderLevel || 0,
+      ladderPoints: data.ladderPoints || 0,
+      isNew: data.isNew || false
+    });
+    return { success: true, data };
   } catch (e) {
     console.error('login error:', e);
     return { success: false, error: e.message || '网络错误' };
@@ -317,5 +349,6 @@ module.exports = {
   addVenue,
   getAdminMetrics,
   recordAppLaunch,
-  getUserLaunches
+  getUserLaunches,
+  handleLoginExpiration
 };

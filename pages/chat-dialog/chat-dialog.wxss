@@ -127,7 +127,7 @@
 }
 
 .main-inner {
-  padding: 16rpx 32rpx 32rpx;
+  padding: 16rpx 16rpx 32rpx;
   display: flex;
   flex-direction: column;
 }
@@ -247,6 +247,35 @@
   letter-spacing: 0.05em;
 }
 
+.chat-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.chat-loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #e6e8ea;
+  border-top-color: #135da0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chat-loading-text {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #abadae;
+}
+
 .message-list {
   display: flex;
   flex-direction: column;
@@ -257,7 +286,7 @@
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  gap: 16rpx;
+  gap: 8rpx;
   max-width: 85%;
 }
 
@@ -267,7 +296,7 @@
 
 .message-user {
   align-self: flex-end;
-  flex-direction: row-reverse;
+  flex-direction: row;
 }
 
 .message-avatar {
@@ -416,6 +445,42 @@
 .send-icon {
   width: 36rpx;
   height: 36rpx;
+}
+
+.quick-phrases {
+  display: flex;
+  flex-direction: row;
+  gap: 12rpx;
+  padding: 12rpx 32rpx 8rpx;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.quick-phrases::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-phrase-btn {
+  flex-shrink: 0;
+  padding: 8rpx 24rpx;
+  background-color: #f0f2f5;
+  border-radius: 9999rpx;
+  transition: all 0.2s ease;
+}
+
+.quick-phrase-btn:active {
+  background-color: #135da0;
+  transform: scale(0.95);
+}
+
+.quick-phrase-btn:active .quick-phrase-text {
+  color: #ffffff;
+}
+
+.quick-phrase-text {
+  font-size: 24rpx;
+  color: #595c5d;
+  white-space: nowrap;
 }
 
 .input-send-btn:not(.input-send-btn-active) .send-icon {

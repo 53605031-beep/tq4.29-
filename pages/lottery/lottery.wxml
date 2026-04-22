@@ -1,11 +1,9 @@
 <view class="page">
-  <!-- 冷却提示层（不遮挡卡片） -->
   <view class="cooling-hint" wx:if="{{isCoolingDown && !isLoading}}">
     <text class="cooling-hint-text">下次可抽取</text>
     <text class="cooling-hint-time">{{countdownText}}</text>
   </view>
 
-  <!-- 顶栏毛玻璃 -->
   <view class="page-top-frost">
     <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
     <view class="app-header">
@@ -14,41 +12,37 @@
           <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
         </view>
         <text class="header-title">击打邪恶土拨鼠</text>
-        <view class="header-right">
-          <!-- 占位保持标题居中 -->
+        <view class="header-right" bindtap="onCelebrationToTreasure">
+          <image src="/images/icons/icon-local-mall.svg" mode="aspectFit" />
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 主内容区 -->
-  <scroll-view
-    class="main-scroll"
-    scroll-y
-    enhanced
-    show-scrollbar="{{false}}"
-  >
+  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <view class="main-inner">
-      <!-- 奖池说明 -->
-      <view class="pool-info">
-        <view class="pool-header">
-          <text class="pool-title">今日奖池</text>
-          <text class="pool-date">{{today}}</text>
-        </view>
-        <view class="pool-desc">
-          <text class="pool-desc-text">今日抽中任意一张即中奖</text>
-        </view>
+      <!-- 期待感文案 -->
+      <view class="hero-banner">
+        <view class="hero-glow"></view>
+        <text class="hero-main-text">{{prizeText}}</text>
+        <text class="hero-sub-text">{{subPrizeText}}</text>
+      </view>
+
+      <!-- 碎片收集进度 -->
+      <view class="fragment-bar" wx:if="{{lotteryFragments > 0}}">
+        <text class="fragment-bar-label">碎片收集</text>
+        <text class="fragment-bar-count">{{lotteryFragments}} / 6</text>
       </view>
 
       <!-- 抽奖状态 -->
       <view class="draw-status">
         <view class="status-left">
-          <text class="status-label">今日已抽</text>
-          <text class="count-num">{{myStats.todayDraws >= 1 ? '1' : '0'}}</text>
-          <text class="count-unit">/ 1 次</text>
+          <text class="status-label">累计已抽</text>
+          <text class="count-num">{{myStats.todayDraws}}</text>
+          <text class="count-unit">次</text>
         </view>
         <view class="status-right">
-          <text class="status-label">下次抽取</text>
+          <text class="status-label">冷却结束</text>
           <text class="next-time">{{countdownText}}</text>
         </view>
       </view>
@@ -57,52 +51,35 @@
       <view class="my-draws" wx:if="{{myDraws.length > 0}}">
         <view class="draws-title">我的记录</view>
         <view class="draws-list">
-          <view 
-            class="draw-item {{item.isWinner ? 'winner' : ''}}"
-            wx:for="{{myDraws}}"
-            wx:key="position"
-          >
+          <view class="draw-item {{item.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="position">
             <text class="draw-position">第{{item.position}}张</text>
-            <text class="draw-content">{{item.content}}</text>
-            <text class="draw-result" wx:if="{{item.isWinner}}">🎉 中奖</text>
-            <text class="draw-result normal" wx:else>✨ 普通</text>
+            <text class="draw-content">{{item.prizeLabel || item.content}}</text>
+            <text class="draw-result" wx:if="{{item.prizeType === 'grand'}}">🎯 大奖</text>
+            <text class="draw-result mid" wx:elif="{{item.prizeType === 'mid'}}">💰 中奖</text>
+            <text class="draw-result fragment" wx:elif="{{item.prizeType === 'fragment'}}">🧩 碎片</text>
+            <text class="draw-result normal" wx:else>⭐ +1积分</text>
           </view>
         </view>
       </view>
 
       <!-- 卡片网格 -->
       <view class="card-grid">
-        <view 
-          wx:for="{{cards}}"
-          wx:key="position"
-          data-position="{{item.position}}"
-          bindtap="{{item.status === 'available' && !isCoolingDown ? 'onCardTap' : ''}}"
-          hover-class="{{item.status === 'available' && !isCoolingDown ? 'card-press' : ''}}"
-        >
-          <!-- 背面（可抽取） -->
-          <view class="card-item available {{isCoolingDown ? 'cooling' : ''}}" wx:if="{{item.status === 'available'}}">
-            <view class="card-back">
-              <text class="card-number">{{item.position}}</text>
-              <text class="card-hint">点击抽取</text>
-            </view>
-          </view>
-          
-          <!-- 正面（已抽取-他人） -->
-          <view class="card-item taken" wx:elif="{{item.drawnBy}}">
-            <view class="card-front other">
-              <text class="card-number small">{{item.position}}</text>
-              <text class="drawn-text">{{item.drawnBy}}</text>
-              <text class="drawn-hint">已抽取</text>
-            </view>
-          </view>
-
-          <!-- 正面（已抽取-自己） -->
-          <view class="card-item taken" wx:else>
-            <view class="card-front mine {{item.isWinner ? 'winner' : ''}}">
-              <text class="card-number small">{{item.position}}</text>
-              <text class="my-content">{{item.content}}</text>
-              <text class="my-result" wx:if="{{item.isWinner}}">🎉 中奖</text>
-              <text class="my-result normal" wx:else>✨ 普通</text>
+        <view wx:for="{{cards}}" wx:key="position" data-position="{{item.position}}" bindtap="{{item.status === 'available' && !isCoolingDown ? 'onCardTap' : ''}}" hover-class="{{item.status === 'available' && !isCoolingDown ? 'card-press' : ''}}">
+          <view class="card-wrap {{item.status === 'available' ? 'available' : 'taken'}} {{isCoolingDown ? 'cooling' : ''}} {{index === 0 && item.status === 'available' && !isCoolingDown ? 'card-recommended' : ''}}">
+            <view class="card-inner {{flipAnimation && flipCardData && flipCardData.position === item.position ? 'flipping' : ''}} {{item.status === 'taken' ? 'flipped' : ''}}">
+              <view class="card-front-face">
+                <view class="card-front-inner {{item.drawnBy === '我' ? 'mine' : 'other'}}">
+                  <text class="card-front-label">{{item.content}}</text>
+                  <text class="card-front-prize">{{item.prizeLabel}}</text>
+                  <text class="card-taken-by" wx:if="{{item.drawnBy && item.drawnBy !== '我'}}">{{item.drawnBy}}</text>
+                </view>
+              </view>
+              <view class="card-back-face">
+                <view class="card-back-inner">
+                  <text class="card-number">{{item.position}}</text>
+                  <text class="card-hint">点击抽取</text>
+                </view>
+              </view>
             </view>
           </view>
         </view>
@@ -113,14 +90,9 @@
         <view class="winners-header">
           <text class="winners-title">📢 昨日中奖榜</text>
         </view>
-        
         <block wx:if="{{yesterdayWinners.length > 0}}">
           <view class="winner-list">
-            <view 
-              class="winner-item {{item.rank <= 2 ? 'top' : ''}}"
-              wx:for="{{yesterdayWinners}}"
-              wx:key="rank"
-            >
+            <view class="winner-item {{item.rank <= 2 ? 'top' : ''}}" wx:for="{{yesterdayWinners}}" wx:key="rank">
               <view class="winner-rank">
                 <text wx:if="{{item.rank === 1}}">🥇</text>
                 <text wx:elif="{{item.rank === 2}}">🥈</text>
@@ -137,14 +109,44 @@
             </view>
           </view>
         </block>
-        
         <view wx:else class="winners-empty">
           <text>昨天无人中奖，运气都被用光啦 😢</text>
         </view>
       </view>
     </view>
-
-    <!-- 底部留白 -->
     <view class="scroll-bottom-spacer"></view>
   </scroll-view>
+
+  <!-- 大奖庆祝弹窗 -->
+  <view class="celebration-overlay {{showCelebration ? 'show' : ''}}" catchtap="onCelebrationClose">
+    <view class="celebration-modal {{celebrationType}}" catchtap="">
+      <view class="celebration-particles">
+        <view class="particle p1">✨</view>
+        <view class="particle p2">🎉</view>
+        <view class="particle p3">✨</view>
+        <view class="particle p4">🎊</view>
+        <view class="particle p5">✨</view>
+        <view class="particle p6">🎉</view>
+      </view>
+
+      <view class="celebration-icon">
+        <text wx:if="{{celebrationType === 'grand'}}">🎯</text>
+        <text wx:elif="{{celebrationType === 'mid'}}">💰</text>
+      </view>
+
+      <text class="celebration-title" wx:if="{{celebrationType === 'grand'}}">恭喜中大奖！</text>
+      <text class="celebration-title mid" wx:elif="{{celebrationType === 'mid'}}">恭喜中奖！</text>
+
+      <text class="celebration-prize">{{celebrationData && celebrationData.prizeLabel}}</text>
+
+      <view class="celebration-actions">
+        <view class="celebration-btn primary" bindtap="onCelebrationToTreasure">
+          <text>查看我的宝物</text>
+        </view>
+        <view class="celebration-btn secondary" bindtap="onCelebrationClose">
+          <text>知道了</text>
+        </view>
+      </view>
+    </view>
+  </view>
 </view>

@@ -12,14 +12,16 @@ Page({
       avatar: '/images/avatar-placeholder-1.svg',
       isWinner: false,
       score: 0,
-      maxScore: 7
+      maxScore: 7,
+      id: ''
     },
     playerB: {
       name: '加载中...',
       avatar: '/images/avatar-placeholder-2.svg',
       isWinner: false,
       score: 0,
-      maxScore: 7
+      maxScore: 7,
+      id: ''
     },
 
     playerADots: [],
@@ -44,57 +46,62 @@ Page({
   async loadMatchDetail(matchId) {
     wx.showLoading({ title: '加载中...', mask: true });
 
-    const res = await gameApi.getMatchDetail(matchId);
+    try {
+      const res = await gameApi.getMatchDetail(matchId);
 
-    wx.hideLoading();
+      if (!res.success) {
+        wx.showToast({ title: res.error || '加载失败', icon: 'none' });
+        return;
+      }
 
-    if (!res.success) {
-      wx.showToast({ title: res.error || '加载失败', icon: 'none' });
-      return;
-    }
+      const detail = res.data;
 
-    const detail = res.data;
+      // 如果已结算，直接提示并返回
+      if (detail.status === 'completed') {
+        wx.showToast({ title: '该球局已结算', icon: 'none' });
+        setTimeout(() => {
+          wx.switchTab({ url: '/pages/home/home' });
+        }, 1500);
+        return;
+      }
 
-    // 如果已结算，直接提示并返回
-    if (detail.status === 'completed') {
-      wx.showToast({ title: '该球局已结算', icon: 'none' });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-      return;
-    }
+      const players = detail.players || [];
 
-    const players = detail.players || [];
-
-    this.setData({
-      venue: detail.venueName || '未知场馆',
-      matchDetail: detail,
-      maxScore: detail.gameFormat || 7,
-
-      playerA: players[0] ? {
-        name: players[0].name,
-        avatar: players[0].avatar || '/images/avatar-placeholder-1.svg',
-        isWinner: detail.result?.winnerId === players[0].id,
-        score: detail.result?.winnerId === players[0].id
-          ? (detail.result?.winnerScore || 0)
-          : (detail.result?.loserScore || 0),
+      this.setData({
+        venue: detail.venueName || '未知场馆',
+        matchDetail: detail,
         maxScore: detail.gameFormat || 7,
-        id: players[0].id
-      } : this.data.playerA,
 
-      playerB: players[1] ? {
-        name: players[1].name,
-        avatar: players[1].avatar || '/images/avatar-placeholder-2.svg',
-        isWinner: detail.result?.winnerId === players[1].id,
-        score: detail.result?.winnerId === players[1].id
-          ? (detail.result?.winnerScore || 0)
-          : (detail.result?.loserScore || 0),
-        maxScore: detail.gameFormat || 7,
-        id: players[1].id
-      } : this.data.playerB
-    }, () => {
-      this.initDots();
-    });
+        playerA: players[0] ? {
+          name: players[0].name,
+          avatar: players[0].avatar || '/images/avatar-placeholder-1.svg',
+          isWinner: detail.result?.winnerId === players[0].id,
+          score: detail.result?.winnerId === players[0].id
+            ? (detail.result?.winnerScore || 0)
+            : (detail.result?.loserScore || 0),
+          maxScore: detail.gameFormat || 7,
+          id: players[0].id
+        } : this.data.playerA,
+
+        playerB: players[1] ? {
+          name: players[1].name,
+          avatar: players[1].avatar || '/images/avatar-placeholder-2.svg',
+          isWinner: detail.result?.winnerId === players[1].id,
+          score: detail.result?.winnerId === players[1].id
+            ? (detail.result?.winnerScore || 0)
+            : (detail.result?.loserScore || 0),
+          maxScore: detail.gameFormat || 7,
+          id: players[1].id
+        } : this.data.playerB
+      }, () => {
+        this.initDots();
+      });
+    } catch (err) {
+      console.error('加载球局详情失败:', err);
+      wx.showToast({ title: '加载失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
+    }
   },
 
   initDots() {
@@ -191,6 +198,24 @@ Page({
       return;
     }
 
+    // 登录校验
+    const app = getApp();
+    if (!app || !app.checkLogin || !app.checkLogin()) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    const failState = app.getLoginFailState ? app.getLoginFailState() : null;
+    if (failState && failState.failed) {
+      wx.showToast({ title: '登录已失效，请重启小程序', icon: 'none' });
+      return;
+    }
+
+    // 校验 matchDetail 是否已加载（Bug 3: 加载失败后禁止结算）
+    if (!this.data.matchDetail) {
+      wx.showToast({ title: '球局信息加载失败，请返回重试', icon: 'none' });
+      return;
+    }
+
     // 如果球局已结算，直接返回
     if (this.data.matchDetail && this.data.matchDetail.status === 'completed') {
       wx.showToast({ title: '该球局已结算', icon: 'none' });
@@ -198,6 +223,18 @@ Page({
     }
 
     const { playerA, playerB, matchId } = this.data;
+
+    // 校验玩家ID是否存在（Bug 1: 玩家ID校验）
+    if (!playerA.id || !playerB.id) {
+      wx.showToast({ title: '玩家信息未加载，请返回重试', icon: 'none' });
+      return;
+    }
+
+    // 处理平局场景（Bug 1: 平局处理）
+    if (playerA.score === playerB.score) {
+      wx.showToast({ title: '当前为平局，请调整比分后再确认', icon: 'none' });
+      return;
+    }
 
     // 自动根据分数判断胜负：分数高的获胜
     const playerAWin = playerA.score > playerB.score;
@@ -218,35 +255,39 @@ Page({
 
     wx.showLoading({ title: '提交中...', mask: true });
 
-    const result = await gameApi.submitResult(matchId, {
-      winnerId,
-      loserId,
-      winnerScore,
-      loserScore
-    });
-
-    wx.hideLoading();
-
-    if (result.success) {
-      const points = result.data?.result || {};
-      const playerAWin = playerA.score > playerB.score;
-
-      this.setData({
-        scoreChange: `+${points.winnerPoints || 0}`,
-        scoreSubmitted: true,
-        // 结算后更新胜负状态
-        playerA: { ...playerA, isWinner: playerAWin },
-        playerB: { ...playerB, isWinner: !playerAWin }
+    try {
+      const result = await gameApi.submitResult(matchId, {
+        winnerId,
+        loserId,
+        winnerScore,
+        loserScore
       });
 
-      wx.showToast({ title: '结算成功', icon: 'success' });
+      if (result.success) {
+        const points = result.data?.result || {};
 
-      setTimeout(() => {
-        // 使用 switchTab 返回首页，确保数据刷新
-        wx.switchTab({ url: '/pages/home/home' });
-      }, 1500);
-    } else {
-      wx.showToast({ title: result.error || '结算失败', icon: 'none' });
+        this.setData({
+          scoreChange: `+${points.winnerPoints || 0}`,
+          scoreSubmitted: true,
+          // 结算后更新胜负状态
+          playerA: { ...playerA, isWinner: playerAWin },
+          playerB: { ...playerB, isWinner: !playerAWin }
+        });
+
+        wx.showToast({ title: '结算成功', icon: 'success' });
+
+        setTimeout(() => {
+          // 使用 switchTab 返回首页，确保数据刷新
+          wx.switchTab({ url: '/pages/home/home' });
+        }, 1500);
+      } else {
+        wx.showToast({ title: result.error || '结算失败', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('提交结算失败:', err);
+      wx.showToast({ title: '结算失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
     }
   },
 

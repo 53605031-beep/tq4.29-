@@ -67,8 +67,25 @@ async function markNotificationRead(notificationId) {
   }
 }
 
+/**
+ * 删除单条通知
+ */
+async function deleteNotification(notificationId) {
+  try {
+    const res = await callCloudFunction('deleteNotification', { notificationId });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true };
+    }
+    return { success: false, error: res.errMsg || '删除通知失败' };
+  } catch (e) {
+    console.error('deleteNotification error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
 module.exports = {
   getNotifications,
   getUnreadCount,
-  markNotificationRead
+  markNotificationRead,
+  deleteNotification
 };

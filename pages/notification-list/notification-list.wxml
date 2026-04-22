@@ -26,6 +26,7 @@
       class="notification-item {{item.isNew ? 'is-new' : ''}}"
       bindtap="onNotificationTap"
       data-item="{{item}}"
+      bindlongpress="onNotificationLongPress"
     >
       <view class="notification-icon-wrap" style="background-color: {{item.iconColor}}20;">
         <view class="notification-icon {{item.iconType === 'check_circle' ? 'icon-check' : ''}} {{item.iconType === 'cancel' ? 'icon-cancel' : ''}} {{item.iconType === 'chat' ? 'icon-chat' : ''}} {{item.iconType === 'notifications' ? 'icon-notify' : ''}}">

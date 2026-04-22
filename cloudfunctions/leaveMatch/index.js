@@ -38,12 +38,25 @@ exports.main = async (event, context) => {
     }
 
     // 移除玩家
+    const remainingPlayers = (match.players || []).filter(p => p.userId !== OPENID);
+    const maxPlayers = match.maxPlayers || 2;
+
     await db.collection('matches').doc(matchId).update({
       data: {
         players: db.command.pull({ userId: OPENID }),
         updatedAt: db.serverDate()
       }
     });
+
+    // 如果剩余人数不足满员，回退为招募中状态
+    if (remainingPlayers.length < maxPlayers) {
+      await db.collection('matches').doc(matchId).update({
+        data: {
+          status: 'recruiting',
+          updatedAt: db.serverDate()
+        }
+      });
+    }
 
     return { success: true };
   } catch (e) {

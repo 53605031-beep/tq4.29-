@@ -15,21 +15,64 @@ Page({
     yesterdayWinners: [],
     isLoading: true,
     countdownText: '现在可抽',
-    isCoolingDown: false
+    isCoolingDown: false,
+    lotteryFragments: 0,
+    totalScore: 0,
+    selectedCardIndex: 0,
+    flipAnimation: false,
+    flipCardData: null,
+    showCelebration: false,
+    celebrationType: '',
+    celebrationData: null,
+    prizeText: '今日 1 张免1小时台费券，1 张9.9元/小时券',
+    subPrizeText: '今天手气王就是你！'
   },
 
   onLoad() {
     const nav = getNavLayout();
-    this.setData({
-      statusBarHeight: nav.statusBarHeight
-    });
+    this.setData({ statusBarHeight: nav.statusBarHeight });
     this.initLottery();
     this.startCountdownTimer();
+    this.initAudio();
   },
 
   onUnload() {
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
+    }
+    if (this.flipAudio) {
+      this.flipAudio.destroy();
+    }
+    if (this.winAudio) {
+      this.winAudio.destroy();
+    }
+  },
+
+  initAudio() {
+    try {
+      this.flipAudio = wx.createInnerAudioContext();
+      this.flipAudio.src = '/sounds/card-flip.wav';
+
+      this.winAudio = wx.createInnerAudioContext();
+      this.winAudio.src = '/sounds/win-celebrate.wav';
+    } catch (e) {
+      console.warn('音效初始化失败', e);
+    }
+  },
+
+  playFlipSound() {
+    if (this.flipAudio) {
+      this.flipAudio.stop();
+      this.flipAudio.seek(0);
+      this.flipAudio.play();
+    }
+  },
+
+  playWinSound() {
+    if (this.winAudio) {
+      this.winAudio.stop();
+      this.winAudio.seek(0);
+      this.winAudio.play();
     }
   },
 
@@ -89,11 +132,13 @@ Page({
 
     if (diff <= 0) return '现在可抽';
 
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const minutes = Math.floor(diff / (1000 * 60));
     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    if (minutes > 0) {
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+    return `00:${String(seconds).padStart(2, '0')}`;
   },
 
   async fetchCards() {
@@ -104,9 +149,8 @@ Page({
       const result = await lotteryApi.fetchTodayCards();
 
       if (result.success && result.data) {
-        this.setData({
-          cards: result.data.cards || []
-        });
+        const cards = result.data.cards || [];
+        this.setData({ cards });
       } else {
         wx.showToast({
           title: result.error || '获取卡片失败',
@@ -123,20 +167,32 @@ Page({
       wx.hideLoading();
     }
 
-    // 获取我的抽奖记录
     try {
       const myWinsResult = await lotteryApi.fetchMyWins();
       if (myWinsResult.success && myWinsResult.data) {
         const today = myWinsResult.data.today || [];
-        const todayDraws = today.length;
+        const lastDrawTime = myWinsResult.data.lastDrawTime;
+        const nextDrawTime = myWinsResult.data.nextDrawTime;
+        const lotteryFragments = myWinsResult.data.lotteryFragments || 0;
+        const totalScore = myWinsResult.data.totalScore || 0;
+
+        let canDraw = true;
+        if (lastDrawTime && nextDrawTime) {
+          const now = Date.now();
+          const nextTime = new Date(nextDrawTime).getTime();
+          canDraw = now >= nextTime;
+        }
+
         this.setData({
           myDraws: today,
           myStats: {
-            todayDraws,
-            canDraw: todayDraws < 1,
-            lastDrawTime: myWinsResult.data.lastDrawTime,
-            nextDrawTime: myWinsResult.data.nextDrawTime
-          }
+            todayDraws: today.length,
+            canDraw,
+            lastDrawTime,
+            nextDrawTime
+          },
+          lotteryFragments,
+          totalScore
         });
         this.updateCountdown();
       }
@@ -165,10 +221,19 @@ Page({
 
     if (!card) return;
 
-    // 检查卡片状态
+    const app = getApp();
+    if (!app || !app.checkLogin || !app.checkLogin()) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    const failState = app.getLoginFailState ? app.getLoginFailState() : null;
+    if (failState && failState.failed) {
+      wx.showToast({ title: '登录已失效，请重启小程序', icon: 'none' });
+      return;
+    }
+
     if (card.status === 'taken') {
       if (card.drawnBy === '我') {
-        // 查看自己抽过的卡
         const myDraw = this.data.myDraws.find(d => d.position === position);
         if (myDraw) {
           this.showCardResult(myDraw, true);
@@ -183,34 +248,50 @@ Page({
       return;
     }
 
-    // 检查是否可以抽
     if (!this.data.myStats.canDraw) {
       wx.showToast({
-        title: '今日已抽取，明天再来',
+        title: '冷却中，请稍后再试',
         icon: 'none'
       });
       return;
     }
 
-    // 执行抽奖
     this.doDraw(card);
   },
 
   async doDraw(card) {
+    this.playFlipSound();
+    this.setData({
+      flipAnimation: true,
+      flipCardData: card
+    });
+
+    setTimeout(() => {
+      this.startDrawProcess(card);
+    }, 600);
+  },
+
+  async startDrawProcess(card) {
     wx.showLoading({ title: '抽取中...' });
 
     try {
       const result = await lotteryApi.drawCard(card.position);
 
+      wx.hideLoading();
+      this.setData({ flipAnimation: false });
+
       if (result.success && result.data) {
-        const isWinner = result.data.isWinner;
+        const prizeType = result.data.prizeType || 'point';
+        const prizeLabel = result.data.prizeLabel || '+1积分';
         const drawTime = result.data.drawTime || new Date().toISOString();
         const nextDrawTime = result.data.nextDrawTime;
 
         const drawResult = {
           position: card.position,
-          isWinner,
+          isWinner: result.data.isWinner,
           content: result.data.content || card.content,
+          prizeType,
+          prizeLabel,
           drawTime: new Date(drawTime)
         };
 
@@ -219,7 +300,7 @@ Page({
         this.setData({
           myDraws,
           myStats: {
-            todayDraws: 1,
+            todayDraws: this.data.myStats.todayDraws + 1,
             canDraw: false,
             lastDrawTime: drawTime,
             nextDrawTime
@@ -229,21 +310,14 @@ Page({
 
         const cards = this.data.cards.map(c => {
           if (c.position === card.position) {
-            return { ...c, status: 'taken', drawnBy: '我' };
+            return { ...c, status: 'taken', drawnBy: '我', content: drawResult.content, prizeType, prizeLabel };
           }
           return c;
         });
         this.setData({ cards });
 
-        wx.hideLoading();
-        this.showCardResult(drawResult, false);
-
-        // 延迟2秒后返回上一页
-        setTimeout(() => {
-          wx.navigateBack();
-        }, 2000);
+        this.showCardResult(drawResult, false, result.data);
       } else {
-        wx.hideLoading();
         wx.showToast({
           title: result.error || '抽奖失败',
           icon: 'none'
@@ -251,6 +325,7 @@ Page({
       }
     } catch (err) {
       wx.hideLoading();
+      this.setData({ flipAnimation: false });
       wx.showToast({
         title: '抽奖失败，请重试',
         icon: 'none'
@@ -259,19 +334,66 @@ Page({
     }
   },
 
-  showCardResult(result, isView) {
-    const title = result.isWinner ? '🎉 恭喜中奖！' : '✨ 继续加油';
-    const content = result.isWinner
-      ? `你抽中了${result.content}！`
-      : `是${result.content}，下次好运！`;
+  showCardResult(result, isView, drawData = {}) {
+    const prizeType = result.prizeType || (result.isWinner ? 'grand' : 'point');
+    const prizeLabel = result.prizeLabel || '';
 
-    wx.showModal({
-      title,
-      content,
-      showCancel: false,
-      confirmText: isView ? '知道了' : '太棒了',
-      confirmColor: result.isWinner ? '#f59e0b' : '#666666'
-    });
+    if (isView) {
+      wx.showModal({
+        title: '我的卡片',
+        content: `第${result.position}张：${result.content}（${prizeLabel}）`,
+        showCancel: false,
+        confirmText: '知道了'
+      });
+      return;
+    }
+
+    if (prizeType === 'grand') {
+      this.playWinSound();
+      wx.vibrateLong();
+      this.setData({
+        showCelebration: true,
+        celebrationType: 'grand',
+        celebrationData: result
+      });
+    } else if (prizeType === 'mid') {
+      this.playWinSound();
+      wx.vibrateShort();
+      this.setData({
+        showCelebration: true,
+        celebrationType: 'mid',
+        celebrationData: result
+      });
+    } else if (prizeType === 'fragment') {
+      wx.vibrateShort();
+      const fragments = this.data.lotteryFragments;
+      const msg = fragments >= 6
+        ? `碎片${result.content}！恭喜集齐6张，自动兑换1小时台费券！`
+        : `获得${result.content}，已收集${fragments}/6张`;
+
+      wx.showModal({
+        title: '🧩 碎片收集',
+        content: msg,
+        showCancel: false,
+        confirmText: '继续加油',
+        confirmColor: '#f59e0b'
+      });
+    } else {
+      wx.showToast({
+        title: `+1积分，继续加油！`,
+        icon: 'success',
+        duration: 1500
+      });
+    }
+  },
+
+  onCelebrationClose() {
+    this.setData({ showCelebration: false });
+  },
+
+  onCelebrationToTreasure() {
+    this.setData({ showCelebration: false });
+    wx.navigateTo({ url: '/pages/my-treasure/my-treasure' });
   },
 
   onBack() {

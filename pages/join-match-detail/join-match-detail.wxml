@@ -11,7 +11,7 @@
   </view>
 
   <!-- 主滚动区域 -->
-  <scroll-view class="main-scroll" scroll-y>
+  <scroll-view class="main-scroll" scroll-y wx:if="{{!isLoading}}">
     <view class="main-inner">
 
       <!-- 场馆卡片 -->
@@ -118,7 +118,7 @@
   </scroll-view>
 
   <!-- 底部导航 -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" wx:if="{{!isLoading}}">
     <button class="chat-btn" bindtap="onChat">
       <image class="chat-icon" src="/images/icons/icon-chat.svg" mode="aspectFit" />
       <text class="chat-text">咨询</text>

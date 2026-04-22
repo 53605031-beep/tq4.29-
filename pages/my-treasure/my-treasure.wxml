@@ -1,0 +1,77 @@
+<view class="page">
+  <view class="page-top-frost">
+    <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+    <view class="app-header">
+      <view class="header-inner">
+        <view class="back-btn" bindtap="onBack" hover-class="back-press">
+          <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+        </view>
+        <text class="header-title">我的宝物</text>
+        <view class="header-right"></view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="main-inner">
+      <!-- 积分概览 -->
+      <view class="points-card">
+        <view class="points-left">
+          <text class="points-label">当前积分</text>
+          <text class="points-value">{{totalScore}}</text>
+        </view>
+        <view class="points-right">
+          <image src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 碎片收集进度 -->
+      <view class="fragment-card">
+        <view class="fragment-header">
+          <text class="fragment-title">碎片收集</text>
+          <text class="fragment-count">{{lotteryFragments}} / 6</text>
+        </view>
+        <view class="fragment-track">
+          <view class="fragment-fill" style="width: {{lotteryFragments * 100 / 6}}%;"></view>
+        </view>
+        <view class="fragment-slots">
+          <view class="fragment-slot {{index < lotteryFragments ? 'filled' : ''}}" wx:for="{{6}}" wx:key="index">
+            <text wx:if="{{index < lotteryFragments}}">✓</text>
+          </view>
+        </view>
+        <text class="fragment-hint">集齐6张碎片可兑换1小时台费券</text>
+      </view>
+
+      <!-- 我的券包 -->
+      <view class="voucher-section">
+        <view class="section-title">我的券包</view>
+
+        <block wx:if="{{vouchers.length > 0}}">
+          <view class="voucher-list">
+            <view class="voucher-item" wx:for="{{vouchers}}" wx:key="index">
+              <view class="voucher-icon-wrap {{item.type === 'grand' ? 'icon-grand' : item.type === 'mid' ? 'icon-mid' : 'icon-hour'}}">
+                <image wx:if="{{item.type === 'grand'}}" src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
+                <image wx:elif="{{item.type === 'mid'}}" src="/images/icons/icon-local-mall.svg" mode="aspectFit" />
+                <image wx:else src="/images/icons/icon-event-available.svg" mode="aspectFit" />
+              </view>
+              <view class="voucher-info">
+                <text class="voucher-name">{{item.label}}</text>
+                <text class="voucher-time">{{item.obtainedAt}}</text>
+              </view>
+              <view class="voucher-btn">
+                <text>去使用</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <view wx:else class="empty-state">
+          <image class="empty-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+          <text class="empty-text">还没有券包哦</text>
+          <text class="empty-hint">去击打邪恶土拨鼠试试手气吧~</text>
+        </view>
+      </view>
+    </view>
+    <view class="scroll-bottom-spacer"></view>
+  </scroll-view>
+</view>

@@ -32,7 +32,7 @@
   >
     <view class="main-inner">
       <!-- 消息通知横幅 -->
-      <notification-bar />
+      <notification-bar id="notificationBar" />
 
       <view class="quick-grid">
         <!-- 蓝色主卡片：根据 cardStatus 显示不同状态 -->

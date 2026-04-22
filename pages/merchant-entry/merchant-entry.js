@@ -29,46 +29,51 @@ Page({
   },
 
   async checkMerchantStatus() {
-    const [infoRes, appsRes] = await Promise.all([getMyInfo(), getMerchantApplications({ type: 'merchant', myOnly: true })]);
+    try {
+      const [infoRes, appsRes] = await Promise.all([getMyInfo(), getMerchantApplications({ type: 'merchant', myOnly: true })]);
 
-    if (infoRes.success && infoRes.data) {
-      if (infoRes.data.isMerchant) {
-        wx.redirectTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
-        return;
+      if (infoRes.success && infoRes.data) {
+        if (infoRes.data.isMerchant) {
+          wx.redirectTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
+          return;
+        }
       }
-    }
 
-    if (appsRes.success && appsRes.data?.list?.length > 0) {
-      const list = appsRes.data.list;
-      // 检查是否有被拒绝的申请
-      const rejectedApp = list.find(a => a.status === 'rejected');
-      if (rejectedApp) {
-        wx.showModal({
-          title: '入驻申请未通过',
-          content: `您的商家入驻申请未通过审核${rejectedApp.hallName ? `（球房："${rejectedApp.hallName}"）` : ''}，请重新提交。`,
-          showCancel: false,
-          confirmText: '重新申请',
-          success: (res) => {
-            if (res.confirm) {
-              // 可以清空之前的申请记录，让用户重新填写
-              // 或者直接留在页面让用户修改
+      if (appsRes.success && appsRes.data?.list?.length > 0) {
+        const list = appsRes.data.list;
+        // 检查是否有被拒绝的申请
+        const rejectedApp = list.find(a => a.status === 'rejected');
+        if (rejectedApp) {
+          wx.showModal({
+            title: '入驻申请未通过',
+            content: `您的商家入驻申请未通过审核${rejectedApp.hallName ? `（球房："${rejectedApp.hallName}"）` : ''}，请重新提交。`,
+            showCancel: false,
+            confirmText: '重新申请',
+            success: (res) => {
+              if (res.confirm) {
+                // 可以清空之前的申请记录，让用户重新填写
+                // 或者直接留在页面让用户修改
+              }
             }
-          }
-        });
-        return;
+          });
+          return;
+        }
+        // 检查是否有待审核的申请
+        const pendingApp = list.find(a => a.status === 'pending');
+        if (pendingApp) {
+          wx.showModal({
+            title: '已有待审核申请',
+            content: `您的球房"${pendingApp.hallName}"正在审核中，请耐心等待`,
+            showCancel: false,
+            confirmText: '我知道了',
+            complete: () => wx.navigateBack()
+          });
+          return;
+        }
       }
-      // 检查是否有待审核的申请
-      const pendingApp = list.find(a => a.status === 'pending');
-      if (pendingApp) {
-        wx.showModal({
-          title: '已有待审核申请',
-          content: `您的球房"${pendingApp.hallName}"正在审核中，请耐心等待`,
-          showCancel: false,
-          confirmText: '我知道了',
-          complete: () => wx.navigateBack()
-        });
-        return;
-      }
+    } catch (err) {
+      console.error('检查商家状态异常:', err);
+      // 异常时静默处理，允许用户继续填写表单
     }
   },
 
@@ -199,83 +204,95 @@ Page({
     let finalPhotoUrls = this.data.photoPaths;
     let finalLicenseUrl = this.data.licensePath;
 
-    // 上传球房照片
-    if (this.data.photoPaths.length > 0) {
-      wx.showLoading({ title: "上传球房照片...", mask: true });
-      const photoResult = await uploadImagesToCloud(this.data.photoPaths, 'venues/photos/');
-      wx.hideLoading();
-      if (photoResult.success && photoResult.fileIDs && photoResult.fileIDs.length > 0) {
-        finalPhotoUrls = photoResult.fileIDs;
-      } else if (photoResult.errors && photoResult.errors.length > 0) {
-        const confirmed = await new Promise(resolve => {
-          wx.showModal({
-            title: "部分图片上传失败",
-            content: photoResult.errors[0] + "，是否继续提交？",
-            success: (r) => resolve(r.confirm)
-          });
-        });
-        if (!confirmed) {
-          this.setData({ isSubmitting: false });
-          return;
+    try {
+      // 上传球房照片
+      if (this.data.photoPaths.length > 0) {
+        wx.showLoading({ title: "上传球房照片...", mask: true });
+        try {
+          const photoResult = await uploadImagesToCloud(this.data.photoPaths, 'venues/photos/');
+          if (photoResult.success && photoResult.fileIDs && photoResult.fileIDs.length > 0) {
+            finalPhotoUrls = photoResult.fileIDs;
+          } else if (photoResult.errors && photoResult.errors.length > 0) {
+            const confirmed = await new Promise(resolve => {
+              wx.showModal({
+                title: "部分图片上传失败",
+                content: photoResult.errors[0] + "，是否继续提交？",
+                success: (r) => resolve(r.confirm)
+              });
+            });
+            if (!confirmed) {
+              return;
+            }
+          }
+        } finally {
+          wx.hideLoading();
         }
       }
-    }
 
-    // 上传营业执照
-    if (this.data.licensePath) {
-      wx.showLoading({ title: "上传营业执照...", mask: true });
-      const licenseResult = await uploadImagesToCloud([this.data.licensePath], 'venues/licenses/');
-      wx.hideLoading();
-      if (licenseResult.success && licenseResult.fileIDs && licenseResult.fileIDs.length > 0) {
-        finalLicenseUrl = licenseResult.fileIDs[0];
-      } else {
-        const confirmed = await new Promise(resolve => {
-          wx.showModal({
-            title: "营业执照上传失败",
-            content: "是否继续提交？",
-            success: (r) => resolve(r.confirm)
-          });
-        });
-        if (!confirmed) {
-          this.setData({ isSubmitting: false });
-          return;
+      // 上传营业执照
+      if (this.data.licensePath) {
+        wx.showLoading({ title: "上传营业执照...", mask: true });
+        try {
+          const licenseResult = await uploadImagesToCloud([this.data.licensePath], 'venues/licenses/');
+          if (licenseResult.success && licenseResult.fileIDs && licenseResult.fileIDs.length > 0) {
+            finalLicenseUrl = licenseResult.fileIDs[0];
+          } else {
+            const confirmed = await new Promise(resolve => {
+              wx.showModal({
+                title: "营业执照上传失败",
+                content: "是否继续提交？",
+                success: (r) => resolve(r.confirm)
+              });
+            });
+            if (!confirmed) {
+              return;
+            }
+          }
+        } finally {
+          wx.hideLoading();
         }
       }
-    }
 
-    // 统一调用提交
-    await this.doSubmit(hallName, address, contactName, phone, location, finalPhotoUrls, finalLicenseUrl);
+      // 统一调用提交
+      await this.doSubmit(hallName, address, contactName, phone, location, finalPhotoUrls, finalLicenseUrl);
+    } finally {
+      this.setData({ isSubmitting: false });
+    }
   },
 
   async doSubmit(hallName, address, contactName, phone, location, photoUrls, licenseUrl) {
     wx.showLoading({ title: "提交中...", mask: true });
 
-    const res = await submitMerchantApplication({
-      hallName: hallName.trim(),
-      address: address.trim(),
-      contactName: contactName.trim(),
-      phone: phone.trim(),
-      location: location || null,
-      photoUrls,
-      licenseUrl
-    });
-
-    wx.hideLoading();
-    this.setData({ isSubmitting: false });
-
-    if (res && res.success) {
-      wx.showToast({ title: "提交成功，请等待管理员审核", icon: "none", duration: 3000 });
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 2000);
-    } else {
-      const msg = res && res.error ? res.error : "提交失败，请重试";
-      wx.showModal({
-        title: "提交失败",
-        content: msg,
-        showCancel: false,
-        confirmText: "我知道了"
+    try {
+      const res = await submitMerchantApplication({
+        hallName: hallName.trim(),
+        address: address.trim(),
+        contactName: contactName.trim(),
+        phone: phone.trim(),
+        location: location || null,
+        photoUrls,
+        licenseUrl
       });
+
+      if (res && res.success) {
+        wx.showToast({ title: "提交成功，请等待管理员审核", icon: "none", duration: 3000 });
+        setTimeout(() => {
+          wx.navigateBack();
+        }, 2000);
+      } else {
+        const msg = res && res.error ? res.error : "提交失败，请重试";
+        wx.showModal({
+          title: "提交失败",
+          content: msg,
+          showCancel: false,
+          confirmText: "我知道了"
+        });
+      }
+    } catch (err) {
+      console.error('提交商家申请失败:', err);
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' });
+    } finally {
+      wx.hideLoading();
     }
   },
 

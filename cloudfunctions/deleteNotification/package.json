@@ -1,0 +1,8 @@
+{
+  "name": "deleteNotification",
+  "version": "1.0.0",
+  "description": "删除单条通知",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

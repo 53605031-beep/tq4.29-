@@ -153,6 +153,19 @@ Page({
   async onPublish() {
     if (!this.data.canSubmit || this.data.isPublishing) return;
 
+    // 登录校验
+    const app = getApp();
+    if (!app || !app.checkLogin || !app.checkLogin()) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    // 检查登录失败状态
+    const failState = app.getLoginFailState ? app.getLoginFailState() : null;
+    if (failState && failState.failed) {
+      wx.showToast({ title: '登录已失效，请重启小程序', icon: 'none' });
+      return;
+    }
+
     const { venue, selectedTimeText, currentFormat, currentPayType } = this.data;
     if (!venue.name || !selectedTimeText) return;
 

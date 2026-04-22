@@ -60,52 +60,63 @@ exports.main = async (event, context) => {
       throw addErr;
     }
 
-    // 创建今日配置 - 随机选择2个中奖者，随机位置分布
-    const winnerPool = ['楚秉杰', '郑宇伯', '赵心童', '梁文博', '杨帆', '刘闯'];
-    const shuffled = winnerPool.sort(() => Math.random() - 0.5);
+    // 创建今日配置 - 36张卡片：1大奖+1中奖+6碎片+28积分卡
+    const cardContents = [];
     
-    // 随机生成2个中奖位置（1-36）
+    // 大奖：楚秉杰 - 免1小时台费券
+    cardContents.push({ content: '楚秉杰', prizeType: 'grand', prizeLabel: '免1小时台费券', isWinner: true });
+    
+    // 中奖：郑宇伯 - 9.9元/小时券
+    cardContents.push({ content: '郑宇伯', prizeType: 'mid', prizeLabel: '9.9元/小时券', isWinner: true });
+    
+    // 6张碎片
+    for (let i = 1; i <= 6; i++) {
+      cardContents.push({ content: `碎片${i}`, prizeType: 'fragment', prizeLabel: `碎片${i}/6`, isWinner: false });
+    }
+    
+    // 28张积分卡
+    const fillerNames = getStarNames();
+    for (let i = 0; i < 28; i++) {
+      cardContents.push({ content: fillerNames[i % fillerNames.length], prizeType: 'point', prizeLabel: '+1积分', isWinner: false });
+    }
+    
+    // Fisher-Yates 随机洗牌算法
+    for (let i = cardContents.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cardContents[i], cardContents[j]] = [cardContents[j], cardContents[i]];
+    }
+    
+    // 随机选择2个中奖位置用于 winners 配置
     const allPositions = Array.from({ length: 36 }, (_, i) => i + 1);
     const shuffledPositions = allPositions.sort(() => Math.random() - 0.5);
-    const winnerPositions = [shuffledPositions[0], shuffledPositions[1]];
+    const grandPrizePos = shuffledPositions[0];
+    const midPrizePos = shuffledPositions[1];
     
     const winners = [
-      { position: winnerPositions[0], name: shuffled[0], avatar: '' },
-      { position: winnerPositions[1], name: shuffled[1], avatar: '' }
+      { position: grandPrizePos, name: '楚秉杰', avatar: '' },
+      { position: midPrizePos, name: '郑宇伯', avatar: '' }
     ];
-
+    
     // 更新配置中的 winners
     await db.collection('daily-config').where({ date: today }).update({
       data: { winners: winners, updatedAt: db.serverDate() }
     });
-
-    // 生成36张卡片
-    const starNames = getStarNames();
+    
+    // 按洗牌后的顺序写入1-36位置
     const batchSize = 10;
-
     for (let i = 0; i < 36; i += batchSize) {
       const batch = [];
-
+      
       for (let j = i; j < Math.min(i + batchSize, 36); j++) {
-        const pos = j + 1;
-        let content, isWinner;
-
-        if (pos === winnerPositions[0]) {
-          content = winners[0].name;
-          isWinner = true;
-        } else if (pos === winnerPositions[1]) {
-          content = winners[1].name;
-          isWinner = true;
-        } else {
-          content = starNames[(pos - 1) % starNames.length];
-          isWinner = false;
-        }
-
+        const cardItem = cardContents[j];
+        
         batch.push({
           date: today,
-          position: pos,
-          content: content,
-          isWinner: isWinner,
+          position: j + 1,
+          content: cardItem.content,
+          prizeType: cardItem.prizeType,
+          prizeLabel: cardItem.prizeLabel,
+          isWinner: cardItem.isWinner,
           status: 'available',
           takenBy: null,
           takenAt: null,

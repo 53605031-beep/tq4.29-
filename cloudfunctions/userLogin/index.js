@@ -14,9 +14,11 @@ exports.main = async (event, context) => {
     const userRes = await db.collection('users').where({ userId: OPENID }).get();
 
     if (userRes.data.length === 0) {
-      // 新用户：创建记录
-      const finalNickName = nickName && nickName.trim() ? nickName : '球友' + Math.floor(1000 + Math.random() * 9000);
-      
+      // 新用户：云函数统一生成昵称
+      const finalNickName = nickName && nickName.trim()
+        ? nickName
+        : '球友' + Math.floor(1000 + Math.random() * 9000);
+
       await db.collection('users').add({
         data: {
           userId: OPENID,
@@ -53,23 +55,15 @@ exports.main = async (event, context) => {
         }
       };
     } else {
-      // 老用户
+      // 老用户：不覆盖已有昵称，直接返回数据库中的信息
       const user = userRes.data[0];
-      // 如果昵称是默认值，重新生成
-      let finalNickName = user.nickName;
-      if (!finalNickName || finalNickName === '新用户' || finalNickName === '用户') {
-        finalNickName = nickName && nickName.trim() ? nickName : '球友' + Math.floor(1000 + Math.random() * 9000);
-        await db.collection('users').where({ userId: OPENID }).update({
-          data: { nickName: finalNickName, updatedAt: db.serverDate() }
-        });
-      }
 
       return {
         success: true,
         data: {
           isNew: false,
           userId: OPENID,
-          nickName: finalNickName,
+          nickName: user.nickName || '',
           avatarUrl: user.avatarUrl || avatarUrl || '',
           totalMatches: user.totalMatches || 0,
           winMatches: user.winMatches || 0,

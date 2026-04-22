@@ -7,16 +7,14 @@ const _ = db.command;
 /**
  * 提交比赛结果并更新积分
  *
- * 积分规则（参考前端）：
- * - 胜者积分 = 基础分 + 对手积分差补偿
- * - 输家积分 = 基础分 - 分差惩罚（最低 100）
- * - 天梯积分随胜率持续累积
+ * 积分规则：
+ * - 胜者得 5 积分
+ * - 败者得 2 积分
  */
 
 // 基础积分常量
-const BASE_WIN_POINTS = 400;
-const BASE_LOSE_POINTS = 100;
-const POINTS_PER_SCORE_GAP = 5; // 每差1分补偿/惩罚的积分
+const WIN_POINTS = 5;
+const LOSE_POINTS = 2;
 
 // 天梯升级所需积分阈值
 const LADDER_UPGRADE_THRESHOLD = 200;
@@ -26,11 +24,7 @@ const LADDER_DOWNGRADE_THRESHOLD = -50;
  * 计算一场比赛的积分变动
  */
 function calcPoints(winnerScore, loserScore) {
-  const gap = winnerScore - loserScore;
-  const gapCompensation = gap * POINTS_PER_SCORE_GAP;
-  const winnerPoints = BASE_WIN_POINTS + gapCompensation;
-  const loserPoints = Math.max(BASE_LOSE_POINTS, BASE_LOSE_POINTS - gap * POINTS_PER_SCORE_GAP);
-  return { winnerPoints, loserPoints };
+  return { winnerPoints: WIN_POINTS, loserPoints: LOSE_POINTS };
 }
 
 /**

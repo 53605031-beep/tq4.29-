@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
 
 function formatDate(date) {
   const y = date.getFullYear();
@@ -20,17 +21,39 @@ exports.main = async (event, context) => {
       .orderBy('position', 'asc')
       .get();
 
+    const cards = cardsRes.data;
+    
+    // 批量收集所有抽取者的openid
+    const takenByOpenIds = [...new Set(cards.filter(c => c.takenBy).map(c => c.takenBy))];
+    
+    // 查询这些openid对应的用户昵称
+    let nickNameMap = {};
+    if (takenByOpenIds.length > 0) {
+      const usersRes = await db.collection('users')
+        .where({
+          userId: _.in(takenByOpenIds)
+        })
+        .field({ userId: true, nickName: true })
+        .get();
+      
+      usersRes.data.forEach(u => {
+        nickNameMap[u.userId] = u.nickName || '未知用户';
+      });
+    }
+    
     return {
       success: true,
       data: {
         date: today,
-        cards: cardsRes.data.map(c => ({
+        cards: cards.map(c => ({
           position: c.position,
           content: c.content,
+          prizeType: c.prizeType || 'point',
+          prizeLabel: c.prizeLabel || '+1积分',
           cardType: c.isWinner ? 'photo' : 'name',
           isWinner: c.isWinner,
           status: c.status,
-          drawnBy: c.takenBy || null
+          drawnBy: c.takenBy ? (nickNameMap[c.takenBy] || '未知用户') : null
         }))
       }
     };
