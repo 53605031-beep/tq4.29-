@@ -1,0 +1,222 @@
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <view class="nav-bar" style="padding-top:{{statusBarHeight}}px">
+    <view class="nav-content">
+      <view class="nav-back" bindtap="onBack">
+        <image class="nav-back-icon" src="/images/icon-arrow-back.svg" mode="aspectFit" />
+      </view>
+      <text class="nav-title">每日小游戏</text>
+      <view class="nav-placeholder"></view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <scroll-view class="scroll-content" scroll-y enhanced show-scrollbar="{{false}}" wx:if="{{!isLoading && !showPrizeModal}}">
+    <!-- 冷却提示 -->
+    <view class="cooldown-tip" wx:if="{{isCoolingDown}}">
+      <text class="cooldown-icon">⏳</text>
+      <text class="cooldown-text">冷却中 {{countdownText}}</text>
+    </view>
+
+    <!-- 抽奖状态 -->
+    <view class="draw-status">
+      <view class="status-left">
+        <text class="status-label">累计已抽</text>
+        <text class="count-num">{{myStats.todayDraws}}</text>
+        <text class="status-unit">次</text>
+      </view>
+    </view>
+
+    <!-- 碎片进度条 -->
+    <view class="fragment-bar" wx:if="{{lotteryFragments > 0}}">
+      <view class="fragment-left">
+        <text class="fragment-icon">🧩</text>
+        <text class="fragment-text">碎片收集</text>
+      </view>
+      <view class="fragment-right">
+        <text class="fragment-count">{{lotteryFragments}} / 6</text>
+        <view class="fragment-progress">
+          <view class="fragment-fill" style="width:{{lotteryFragments / 6 * 100}}%"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 卡片网格 -->
+    <view class="card-grid">
+      <view
+        wx:for="{{cards}}"
+        wx:key="position"
+        wx:for-item="card"
+        data-position="{{card.position}}"
+        bindtap="onCardTap"
+        hover-class="{{card.status === 'available' && myStats.canDraw && !flipAnimation ? 'card-press' : ''}}"
+      >
+        <view class="card-wrap {{card.status === 'available' ? 'available' : 'taken'}} {{isCoolingDown ? 'cooling' : ''}}">
+          <view class="card-inner {{flipAnimation && flipCardData && flipCardData.position === card.position ? 'flipping' : ''}} {{card.status === 'taken' ? 'flipped' : ''}}">
+            <!-- 正面 -->
+            <view class="card-front-face">
+              <view class="card-front-inner {{card.drawnBy === '我' ? 'mine' : 'other'}}">
+                <text class="card-front-label">{{card.content}}</text>
+                <text class="card-front-prize">{{card.prizeLabel}}</text>
+                <text class="card-taken-by" wx:if="{{card.drawnBy && card.drawnBy !== '我'}}">{{card.drawnBy}}</text>
+              </view>
+            </view>
+            <!-- 背面 -->
+            <view class="card-back-face">
+              <view class="card-back-inner">
+                <text class="card-number">{{card.position}}</text>
+                <text class="card-hint">点击抽取</text>
+                <text class="card-coin" wx:if="{{card.status === 'available'}}">🪙</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 我的抽奖记录 -->
+    <view class="my-draws" wx:if="{{myStats.todayDraws > 0}}">
+      <view class="draws-header" bindtap="toggleDraws">
+        <text class="draws-title">我的记录</text>
+        <text class="draws-count">共 {{myStats.todayDraws}} 次</text>
+        <view class="draws-arrow {{drawsExpanded ? 'expanded' : ''}}">
+          <view class="arrow-icon-down">▼</view>
+        </view>
+      </view>
+
+      <!-- 收起时：显示最新一条 -->
+      <view class="draws-latest" wx:if="{{!drawsExpanded && myDraws.length > 0}}">
+        <text class="latest-label">最近：</text>
+        <text class="latest-content">{{myDraws[0].content}} - {{myDraws[0].prizeLabel}}</text>
+      </view>
+
+      <!-- 展开时：显示列表 -->
+      <view class="draws-list" wx:if="{{drawsExpanded}}">
+        <view class="draw-item {{item.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="position" wx:for-item="record">
+          <text class="draw-position">第{{record.position}}张</text>
+          <text class="draw-content">{{record.prizeLabel || record.content}}</text>
+          <text class="draw-result" wx:if="{{record.prizeType === 'grand'}}">🎯 大奖</text>
+          <text class="draw-result mid" wx:elif="{{record.prizeType === 'mid'}}">💰 中奖</text>
+          <text class="draw-result fragment" wx:elif="{{record.prizeType === 'fragment'}}">🧩 碎片</text>
+          <text class="draw-result normal" wx:else>⭐ +1积分</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 昨日击打榜 -->
+      <view class="yesterday-winners" wx:if="{{yesterdayWinners.length > 0}}">
+        <view class="winners-title">🏆 昨日击打榜</view>
+      <view class="winners-list">
+          <view class="winner-item" wx:for="{{yesterdayWinners}}" wx:key="rank" wx:for-item="winner" wx:if="{{winner.rank <= 2}}">
+          <view class="winner-rank {{winner.rank <= 3 ? 'top' : ''}}">
+            <text class="rank-text" wx:if="{{winner.rank === 1}}">🥇</text>
+            <text class="rank-text" wx:elif="{{winner.rank === 2}}">🥈</text>
+            <text class="rank-text" wx:elif="{{winner.rank === 3}}">🥉</text>
+            <text class="rank-num" wx:else>{{winner.rank}}</text>
+          </view>
+          <image class="winner-avatar" src="{{winner.userAvatar || '/images/avatar-placeholder-1.svg'}}" mode="aspectFill" binderror="onAvatarError" data-rank="{{winner.rank}}" />
+          <text class="winner-name">{{winner.userName}}</text>
+          <text class="winner-prize">{{winner.prizeLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部安全区 -->
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 中奖庆祝动画 -->
+  <view class="celebration-overlay {{showCelebration ? 'show' : ''}}">
+    <view class="celebration-card">
+      <view class="celebration-icon">{{celebrationType === 'fragment' ? '' : '🎉'}}</view>
+      <image class="celebration-photo" wx:if="{{celebrationType === 'cbj' && celebrationData.photo}}" src="{{celebrationData.photo}}" mode="aspectFill" />
+      <image class="celebration-photo" wx:if="{{celebrationType === 'zyb' && celebrationData.photo}}" src="{{celebrationData.photo}}" mode="aspectFill" />
+      <view class="celebration-title" wx:if="{{celebrationType === 'cbj'}}">恭喜击打了楚秉杰！</view>
+      <view class="celebration-title" wx:elif="{{celebrationType === 'zyb'}}">恭喜你击打了郑宇伯！</view>
+      <view class="celebration-title" wx:elif="{{celebrationType === 'fragment'}}">恭喜集齐6张碎片！</view>
+      <view class="celebration-title" wx:elif="{{celebrationType === 'grand'}}">🎯 恭喜获得大奖！</view>
+      <view class="celebration-title" wx:elif="{{celebrationType === 'mid'}}">💰 恭喜中奖！</view>
+      <view class="celebration-desc">{{celebrationData.desc || prizeText}}</view>
+      <view class="celebration-sub">{{celebrationData.subDesc || subPrizeText}}</view>
+      <view class="celebration-btns">
+        <view class="celebration-btn primary" bindtap="onCelebrationClose">开心收下</view>
+        <view class="celebration-btn secondary" bindtap="onCelebrationToTreasure">去我的宝包</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 奖品介绍弹窗 -->
+  <view class="prize-modal-overlay {{showPrizeModal ? 'show' : ''}}" bindtap="onPrizeModalBackdrop">
+    <view class="prize-modal" catchtap="onPrizeModalStop">
+      <!-- 装饰模糊圆 -->
+      <view class="prize-modal-deco deco-top-right"></view>
+      <view class="prize-modal-deco deco-bottom-left"></view>
+
+      <view class="prize-modal-inner">
+        <!-- 8号球图标 -->
+        <view class="prize-ball-icon">
+          <image class="ball-img" src="/images/8-ball.svg" mode="aspectFit" />
+          <view class="ball-glow"></view>
+        </view>
+
+        <!-- 标题 -->
+        <text class="prize-modal-title">击打楚霸王 · 丰厚奖励</text>
+
+        <!-- 中奖率徽章 -->
+        <view class="prize-winrate">
+          <view class="winrate-dot"></view>
+          <text class="winrate-text">中奖率 78%</text>
+        </view>
+
+        <!-- 奖品网格 -->
+        <view class="prize-grid">
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-hour.svg" mode="aspectFit" />
+            <text class="prize-item-label">当日免台费\n1小时券</text>
+          </view>
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-discount.svg" mode="aspectFit" />
+            <text class="prize-item-label">当日6折券</text>
+          </view>
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-gem.svg" mode="aspectFit" />
+            <text class="prize-item-label">宝石碎片</text>
+          </view>
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-mint.svg" mode="aspectFit" />
+            <text class="prize-item-label">薄荷豆</text>
+          </view>
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-point.svg" mode="aspectFit" />
+            <text class="prize-item-label">积分卡</text>
+          </view>
+          <view class="prize-item">
+            <image class="prize-item-icon" src="/images/prize-drink.svg" mode="aspectFit" />
+            <text class="prize-item-label">饮料一瓶</text>
+          </view>
+        </view>
+
+        <!-- CTA 按钮 -->
+        <view class="prize-cta" bindtap="onEnterGame">
+          <text class="prize-cta-text">立即进入，当今天手气王</text>
+        </view>
+
+        <!-- 提示文字 -->
+        <view class="prize-hint">
+          <text class="hint-icon">ℹ</text>
+          <text class="hint-text">每天0点刷新，先到先得</text>
+        </view>
+
+        <!-- 关闭按钮 -->
+        <view class="prize-close" bindtap="onClosePrizeModal">
+          <image class="close-icon" src="/images/close-modal.svg" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -24,13 +24,16 @@ alwaysApply: true
 ```
 pages/           # 页面文件（每个页面独立文件夹）
 components/      # 公共自定义组件
-utils/           # 工具函数、公共方法
 images/          # 静态图片资源
-styles/          # 公共样式（wxss）
+  icons/         # 图标资源
 apis/            # 接口请求封装
+cloudfunctions/  # 云函数目录
+  utils/         # 云函数工具函数
+custom-tab-bar/  # 自定义 TabBar
 app.js           # 全局逻辑
 app.json         # 全局配置
 app.wxss         # 全局样式
+.cloudbaserc     # 云开发配置
 ```
 
 ### 命名规则
@@ -48,8 +51,9 @@ app.wxss         # 全局样式
 - 数据统一放在 `data` 中，**禁止直接修改 `this.data`，必须用 `this.setData`**
 - 使用 `const` / `let`，不使用 `var`
 - 方法命名：小驼峰，如 `getUserInfo`、`submitForm`
-- 接口请求统一放在 `/apis` 目录，页面不直接写原生请求
-- 公共工具方法放在 `/utils`，如 `formatTime`、`debounce`
+- 接口请求统一放在 `/apis` 目录，使用云函数调用 `wx.cloud.callFunction`
+- 云函数调用必须做异常捕获，统一处理错误返回格式
+- 公共工具方法放在 `/cloudfunctions/utils`，如 `callCloudFunction`、`formatTime`
 
 ### WXML 规范
 
@@ -81,6 +85,14 @@ app.wxss         # 全局样式
 - 禁止频繁调用接口，必须做防抖 / 节流
 - 分包加载：主包体积 ≤ 1.5MB，总大小 ≤ 16MB
 
+### 云函数规范
+
+- 云函数使用 `async/await` 语法，统一错误处理
+- 云函数返回格式统一：`{ success: boolean, data: any, error: string }`
+- 数据库查询必须加索引，避免全表扫描
+- 云函数执行时间控制在 5 秒以内，避免超时
+- 敏感操作必须验证用户权限，使用 `OPENID` 进行身份校验
+
 ---
 
 ## 四、命名统一规则
@@ -95,16 +107,6 @@ app.wxss         # 全局样式
 
 ---
 
-## 六、高频硬约束（底线规则）
-
-- 禁止删除未备份的文件
-- 禁止在代码中硬编码密钥、密码、Token 等敏感信息
-- 禁止在循环中调用 `this.setData`（必须缓存后一次性更新）
-- 禁止使用空的 `catch` 块（必须记录或处理错误）
-- 禁止在未用户确认的情况下执行删除、覆盖等不可逆操作
-
----
-
 ## 五、禁止行为（红线规则）
 
 - 禁止直接修改 `this.data`，必须用 `this.setData`
@@ -115,3 +117,13 @@ app.wxss         # 全局样式
 - 禁止不看规则就回答
 - 禁止不考虑对话上下文就给出断章取义的答案
 - 禁止不说明依据就提出建议
+
+---
+
+## 六、高频硬约束（底线规则）
+
+- 禁止删除未备份的文件
+- 禁止在代码中硬编码密钥、密码、Token 等敏感信息
+- 禁止在循环中调用 `this.setData`（必须缓存后一次性更新）
+- 禁止使用空的 `catch` 块（必须记录或处理错误）
+- 禁止在未用户确认的情况下执行删除、覆盖等不可逆操作

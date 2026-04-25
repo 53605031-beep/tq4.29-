@@ -139,7 +139,7 @@
         </view>
         <view class="funnel-col">
           <view class="funnel-trap funnel-bg-3 funnel-w-80" style="clip-path: polygon(0% 0%, 100% 0%, 88% 100%, 12% 100%);">
-            <text class="funnel-step-label">参与约局</text>
+            <text class="funnel-step-label">参与赛事</text>
             <text class="funnel-num funnel-num-md">4,285</text>
           </view>
           <view class="funnel-rate">

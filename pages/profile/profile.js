@@ -5,14 +5,18 @@ const { getUnreadCount } = require("../../apis/notification.js");
 Page({
   data: {
     statusBarHeight: 20,
+    headerNavHeight: 44,
     userName: "加载中...",
     userLevel: "LV.0",
     pointsDisplay: "0",
+    beanCount: 0,
     progressPercent: 0,
     progressLabel: "0 / 1000",
     userAvatar: "",
     unreadCount: 0,
-    hasWechatAuth: false,
+    showEditModal: false,
+    editAvatar: "",
+    editNickname: "",
     menuRows: [
       { id: "notification", title: "消息通知", icon: "/images/icons/icon-notification.svg" },
       { id: "credit", title: "信用中心", icon: "/images/icons/icon-credit.svg" },
@@ -25,7 +29,12 @@ Page({
 
   onLoad() {
     const nav = getNavLayout();
-    this.setData({ statusBarHeight: nav.statusBarHeight });
+    // 计算导航栏高度：从胶囊按钮顶部到底部的距离，加上合适的内边距
+    const headerNavHeight = nav.menuButtonTop - nav.statusBarHeight + nav.menuButtonHeight;
+    this.setData({
+      statusBarHeight: nav.statusBarHeight,
+      headerNavHeight
+    });
   },
 
   onShow() {
@@ -39,34 +48,31 @@ Page({
   async loadUserInfo() {
     try {
       const cached = wx.getStorageSync('userInfo') || {};
-      const hasWechatAuth = !!(cached.avatarUrl && cached.avatarUrl.startsWith('http'));
       
-      // 本地优先显示，不依赖服务器
       if (cached.userId) {
         this.setData({
           userName: cached.nickName || ('球友' + (cached.userId ? cached.userId.slice(-4) : Math.floor(1000 + Math.random() * 9000))),
           userLevel: 'LV.' + (cached.ladderLevel || 0),
           pointsDisplay: cached.totalScore !== undefined ? cached.totalScore.toLocaleString() : '0',
+          beanCount: cached.beanCount || 0,
           userAvatar: cached.avatarUrl || '',
           progressPercent: this.calcProgress(cached.ladderPoints || 0),
-          progressLabel: (cached.ladderPoints || 0) + ' / 1000',
-          hasWechatAuth: hasWechatAuth
+          progressLabel: (cached.ladderPoints || 0) + ' / 1000'
         });
       }
 
-      // 从服务器更新（静默，不覆盖昵称）
       const res = await getMyInfo();
       if (res.success && res.data) {
         const data = res.data;
-        // 只更新其他字段，昵称以本地为准
         wx.setStorageSync('userInfo', { ...cached, ...data });
         this.setData({
+          userName: data.nickName || cached.nickName || this.data.userName,
           userLevel: 'LV.' + (data.ladderLevel || 0),
           pointsDisplay: data.totalScore !== undefined ? data.totalScore.toLocaleString() : '0',
+          beanCount: data.beanCount || 0,
           userAvatar: data.avatarUrl || cached.avatarUrl || '',
           progressPercent: this.calcProgress(data.ladderPoints || 0),
-          progressLabel: (data.ladderPoints || 0) + ' / 1000',
-          hasWechatAuth: !!(data.avatarUrl && data.avatarUrl.startsWith('http'))
+          progressLabel: (data.ladderPoints || 0) + ' / 1000'
         });
       }
     } catch (e) {
@@ -121,6 +127,103 @@ Page({
     wx.showToast({ title: "去签到", icon: "none" });
   },
 
+  onOpenEditModal() {
+    this.setData({
+      showEditModal: true,
+      editAvatar: this.data.userAvatar,
+      editNickname: this.data.userName
+    });
+  },
+
+  stopPropagation() {
+    // 阻止事件冒泡到 mask
+  },
+
+  onCloseEditModal() {
+    this.setData({
+      showEditModal: false,
+      editAvatar: "",
+      editNickname: ""
+    });
+  },
+
+  onChooseAvatarInModal(e) {
+    const avatarUrl = e.detail.avatarUrl;
+    if (avatarUrl) {
+      this.setData({ editAvatar: avatarUrl });
+    }
+  },
+
+  onNicknameInput(e) {
+    this.setData({ editNickname: e.detail.value });
+  },
+
+  onNicknameChangeInModal(e) {
+    const nickName = e.detail.value.trim();
+    if (nickName) {
+      this.setData({ editNickname: nickName });
+    }
+  },
+
+  async onSaveEdit() {
+    const { editAvatar, editNickname, userAvatar, userName } = this.data;
+    if (!editAvatar && !editNickname.trim()) {
+      wx.showToast({ title: '没有任何修改', icon: 'none' });
+      return;
+    }
+
+    wx.showLoading({ title: '保存中...', mask: true });
+    try {
+      const updateData = {};
+      let finalAvatarUrl = userAvatar;
+
+      if (editAvatar && editAvatar !== userAvatar) {
+        const { uploadImageToCloud } = require('../../utils/system.js');
+        const uploadResult = await uploadImageToCloud(editAvatar, 'avatars/');
+        if (uploadResult.success) {
+          updateData.avatarUrl = uploadResult.fileID;
+          finalAvatarUrl = uploadResult.fileID;
+        } else {
+          wx.hideLoading();
+          wx.showToast({ title: '头像上传失败', icon: 'none' });
+          return;
+        }
+      }
+
+      if (editNickname.trim() && editNickname.trim() !== userName) {
+        updateData.nickName = editNickname.trim();
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        wx.hideLoading();
+        wx.showToast({ title: '没有任何修改', icon: 'none' });
+        return;
+      }
+
+      const result = await updateUserInfo(updateData);
+      wx.hideLoading();
+
+      if (result.success && result.data) {
+        this.setData({
+          userName: result.data.nickName || editNickname.trim() || userName,
+          userAvatar: finalAvatarUrl,
+          showEditModal: false,
+          editAvatar: "",
+          editNickname: ""
+        });
+        const cached = wx.getStorageSync('userInfo') || {};
+        wx.setStorageSync('userInfo', { ...cached, ...result.data });
+        wx.showToast({ title: '保存成功', icon: 'success' });
+      } else {
+        wx.showToast({ title: '保存失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('保存个人信息失败:', e);
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    }
+  },
+
   onCheckIn() {
     wx.showToast({ title: "立即签到", icon: "none" });
   },
@@ -168,52 +271,60 @@ Page({
     }
   },
 
-  onAvatarTap() {
-    if (this.data.hasWechatAuth) {
-      wx.showToast({ title: '已是微信授权账号', icon: 'none' });
-    } else {
-      this.onAuthTap();
+  async onChooseAvatar(e) {
+    const avatarUrl = e.detail.avatarUrl;
+    if (!avatarUrl) return;
+
+    wx.showLoading({ title: '保存中...', mask: true });
+    try {
+      const { uploadImageToCloud } = require('../../utils/system.js');
+      const uploadResult = await uploadImageToCloud(avatarUrl, 'avatars/');
+      if (!uploadResult.success) {
+        wx.hideLoading();
+        wx.showToast({ title: '头像上传失败', icon: 'none' });
+        return;
+      }
+
+      const result = await updateUserInfo({ avatarUrl: uploadResult.fileID });
+      wx.hideLoading();
+
+      if (result.success && result.data) {
+        this.setData({ userAvatar: result.data.avatarUrl || avatarUrl });
+        const cached = wx.getStorageSync('userInfo') || {};
+        wx.setStorageSync('userInfo', { ...cached, ...result.data });
+        wx.showToast({ title: '头像已更新', icon: 'success' });
+      } else {
+        wx.showToast({ title: '保存失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('保存头像失败:', e);
+      wx.showToast({ title: '保存失败', icon: 'none' });
     }
   },
 
-  onAuthTap() {
-    if (this.data.hasWechatAuth) {
-      return;
-    }
-    wx.getUserProfile({
-      desc: '用于获取微信头像和昵称',
-      success: async (res) => {
-        const userInfo = res.userInfo;
-        wx.showLoading({ title: '授权中...', mask: true });
-        try {
-          const result = await updateUserInfo({
-            nickName: userInfo.nickName,
-            avatarUrl: userInfo.avatarUrl,
-            gender: userInfo.gender
-          });
-          wx.hideLoading();
-          if (result.success) {
-            wx.setStorageSync('userInfo', { ...wx.getStorageSync('userInfo'), ...result.data });
-            this.setData({
-              userName: result.data.nickName,
-              userAvatar: result.data.avatarUrl,
-              hasWechatAuth: true
-            });
-            wx.showToast({ title: '授权成功', icon: 'success' });
-          } else {
-            wx.showToast({ title: '授权失败', icon: 'none' });
-          }
-        } catch (e) {
-          wx.hideLoading();
-          console.error('授权失败:', e);
-          wx.showToast({ title: '授权失败', icon: 'none' });
-        }
-      },
-      fail: (err) => {
-        console.error('getUserProfile fail:', err);
-        wx.showToast({ title: '授权已取消', icon: 'none' });
+  async onNicknameChange(e) {
+    const nickName = e.detail.value.trim();
+    if (!nickName) return;
+
+    wx.showLoading({ title: '保存中...', mask: true });
+    try {
+      const result = await updateUserInfo({ nickName });
+      wx.hideLoading();
+
+      if (result.success && result.data) {
+        this.setData({ userName: result.data.nickName || nickName });
+        const cached = wx.getStorageSync('userInfo') || {};
+        wx.setStorageSync('userInfo', { ...cached, ...result.data });
+        wx.showToast({ title: '昵称已更新', icon: 'success' });
+      } else {
+        wx.showToast({ title: '保存失败', icon: 'none' });
       }
-    });
+    } catch (e) {
+      wx.hideLoading();
+      console.error('保存昵称失败:', e);
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    }
   },
 
   onAdminLongPress() {

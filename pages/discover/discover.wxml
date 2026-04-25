@@ -35,8 +35,41 @@
 
       <!-- 核心入口宫格卡片 2×2 -->
       <view class="entry-grid">
+        <!-- 每日线下小游戏 -->
+        <view class="cream-card" bindtap="onDailyGame" hover-class="card-press">
+          <view class="card-icon icon-game">
+            <image src="/images/icons/icon-gamepad.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">击打楚秉杰</view>
+            <view class="card-desc">🔥 今日36张卡，2张中大奖</view>
+          </view>
+        </view>
+
+        <!-- 5分点训练营 -->
+        <view class="cream-card" bindtap="onTrainingCamp" hover-class="card-press">
+          <view class="card-icon icon-training">
+            <image src="/images/icons/icon-school.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">5分点训练营</view>
+            <view class="card-desc">专业技巧速成</view>
+          </view>
+        </view>
+
+        <!-- 传统人人赛 -->
+        <!-- <view class="cream-card" bindtap="onEveryoneMatch" hover-class="card-press">
+          <view class="card-icon icon-match">
+            <image src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+          </view>
+          <view class="card-content">
+            <view class="card-title">传统人人赛</view>
+            <view class="card-desc">全民竞技赢奖金</view>
+          </view>
+        </view> -->
+
         <!-- 击打邪恶土拨鼠 -->
-        <view class="cream-card lottery-card" bindtap="onDailyLottery" hover-class="card-press">
+        <!-- <view class="cream-card lottery-card" bindtap="onDailyLottery" hover-class="card-press">
           <view class="card-icon icon-lottery">
             <image src="/images/icons/icon-auto-awesome.svg" mode="aspectFit" />
           </view>
@@ -47,40 +80,7 @@
           <view class="lottery-badge">
             <text>火热进行中</text>
           </view>
-        </view>
-
-        <!-- 台球训练营 -->
-        <view class="cream-card" bindtap="onTrainingCamp" hover-class="card-press">
-          <view class="card-icon icon-training">
-            <image src="/images/icons/icon-school.svg" mode="aspectFit" />
-          </view>
-          <view class="card-content">
-            <view class="card-title">台球训练营</view>
-            <view class="card-desc">专业技巧速成</view>
-          </view>
-        </view>
-
-        <!-- 传统人人赛 -->
-        <view class="cream-card" bindtap="onEveryoneMatch" hover-class="card-press">
-          <view class="card-icon icon-match">
-            <image src="/images/icons/icon-trophy.svg" mode="aspectFit" />
-          </view>
-          <view class="card-content">
-            <view class="card-title">传统人人赛</view>
-            <view class="card-desc">全民竞技赢奖金</view>
-          </view>
-        </view>
-
-        <!-- 每日线下小游戏 -->
-        <view class="cream-card" bindtap="onDailyGame" hover-class="card-press">
-          <view class="card-icon icon-game">
-            <image src="/images/icons/icon-gamepad.svg" mode="aspectFit" />
-          </view>
-          <view class="card-content">
-            <view class="card-title">每日线下小游戏</view>
-            <view class="card-desc">轻松娱乐时光</view>
-          </view>
-        </view>
+        </view> -->
       </view>
 
       <!-- 天梯榜 - 升级版 -->

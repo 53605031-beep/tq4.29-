@@ -2,7 +2,7 @@
   <view class="tab-bar-surface">
     <view class="tab-item {{selected === 0 ? 'tab-item-active' : ''}}" data-index="0" bindtap="onSwitch">
       <image class="tab-icon" src="{{selected === 0 ? '/images/icons/icon-sports-handball.svg' : '/images/icons/icon-sports-handball-gray.svg'}}" mode="aspectFit" />
-      <text class="tab-label {{selected === 0 ? 'tab-label-on' : ''}}">约局</text>
+      <text class="tab-label {{selected === 0 ? 'tab-label-on' : ''}}">赛事信息</text>
     </view>
     <view class="tab-item {{selected === 1 ? 'tab-item-active' : ''}}" data-index="1" bindtap="onSwitch">
       <image class="tab-icon" src="{{selected === 1 ? '/images/icons/icon-explore-white.svg' : '/images/icons/icon-explore.svg'}}" mode="aspectFit" />

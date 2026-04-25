@@ -2,6 +2,29 @@
 
 > 记录项目开发状态，随时了解完成进度
 
+## 2026-04-23
+### 个人中心 Bento 风格重构
+- 个人信息主卡片改为 Bento 风格布局（头像昵称行 + 2×2 资产卡片网格）
+- 资产卡片：黄金球员、信誉分、薄荷豆、积分余额
+- 编辑个人信息改为弹窗交互（头像选择 + 昵称输入 + 一键保存）
+- 用户昵称系统：首次进入自动生成随机昵称（"球友XXXX"），支持用户自定义
+
+### TabBar 文案调整
+- 首页 TabBar 文案从"约局"改为"赛事信息"
+
+### 发现页入口调整
+- 交换"击打邪恶土拨鼠"和"每日线下小游戏"卡片位置
+
+### 全局文案统一
+- 首页注释：约局首页 → 赛事首页
+- match-waiting 页面：约局须知 → 赛事须知，取消约局 → 取消赛事
+- admin-dashboard：参与约局 → 参与赛事
+
+### 云函数昵称逻辑修复
+- `userInfo` 云函数：空昵称自动生成随机昵称并写入数据库
+- `lotteryDraw` 云函数：新用户创建从"新用户"改为随机昵称（"球友XXXX"）
+- 修复 `updateUserInfo` API 传参格式（包装到 `updateData` 对象）
+
 ---
 
 ## 📋 项目基本信息
@@ -10,7 +33,7 @@
 |---------|-----------|
 | 项目类型 | 微信小程序 |
 | 开发阶段 | 进行中 |
-| 最后更新 | 2026-04-22 |
+| 最后更新 | 2026-04-23 |
 
 ---
 
@@ -350,4 +373,132 @@
 
 ---
 
+### 2026-04-23 聊天与通知体验优化
+
+**聊天页体验优化（5项）**
+- ✅ **未加入可发消息**：移除 `sendMessage` 云函数参与者校验，允许未加入球局的用户发送消息咨询
+- ✅ **消息实时显示**：聊天页新增智能轮询机制（页面活跃 1 秒/切后台 8 秒），双方发消息可实时看到
+- ✅ **消息气泡优化**：调整头像和气泡间距，右侧消息头像正确靠右显示
+- ✅ **快捷短语**：聊天输入框上方新增 6 个快捷短语按钮（好的/稍等/马上到/几点见？/OK/到了）
+- ✅ **加载状态修复**：`loadMatchInfo` 不再静默失败，增加 `wx.showLoading` 和错误 toast；`getMatchDetail` API 增加 `res.result.success` 检查
+
+**通知体验优化（4项）**
+- ✅ **通知实时轮询**：首页新增 3 秒轮询机制，通知横幅可实时更新
+- ✅ **通知合并（云端）**：`sendMessage` 云函数新增通知合并逻辑，同发送者未读通知自动更新内容不增加条数
+- ✅ **通知合并（前端）**：`notification-list` 新增 `mergeNotifications` 方法，按发送者+球局去重合并显示
+- ✅ **长按删除通知**：新建 `deleteNotification` 云函数，通知列表支持长按删除；修复 `toUserId !== OPENID` 导致假删除的问题
+
+**修复文件汇总（共 8 个文件）**：
+| 文件 | 修复内容 |
+|------|----------|
+| cloudfunctions/sendMessage/index.js | 移除参与者校验 + 通知合并逻辑 |
+| cloudfunctions/deleteNotification/index.js | 新建通知删除云函数 |
+| pages/chat-dialog/chat-dialog.js | 智能轮询 + 快捷短语 + 加载状态修复 |
+| pages/chat-dialog/chat-dialog.wxml | 快捷短语按钮 + 加载动画 |
+| pages/chat-dialog/chat-dialog.wxss | 头像间距 + 快捷短语样式 + 加载动画 |
+| pages/home/home.js | 通知 3 秒轮询 |
+| pages/notification-list/notification-list.js | 通知合并 + 长按删除 |
+| pages/notification-list/notification-list.wxml | 长按事件 |
+| apis/game.js | getMatchDetail 增加业务层 success 检查 |
+| apis/notification.js | 新增 deleteNotification 接口 |
+
+**需上传云函数**：`sendMessage`、`deleteNotification`
+
+---
+
 *提示：每次完成新功能或修改后，记得更新这个文件哦！*
+
+---
+
+### 2026-04-23 抽奖小游戏页面重构
+
+**项目概述**：全新重构"击打楚秉杰"抽奖小游戏，修复旧版所有问题，实现多用户实时同步。
+
+#### 页面重构
+- ✅ **新建页面**：`pages/new-tu/new-tu`，完全重写 WXML/JS/WXSS/JSON
+- ✅ **入口变更**：发现页"击打楚秉杰"卡片 → 跳转到新页面
+- ✅ **旧页面保留**：`pages/lottery/lottery` 保留未删除
+
+#### 核心功能
+- ✅ **36张卡片抽奖系统**：6×6 网格布局，正方形卡片
+- ✅ **卡片视觉**：红色渐变背面 + 右上角金币🪙，正面显示内容+奖品标签
+- ✅ **翻转动画**：600ms CSS 3D 翻转 + 音效
+- ✅ **奖品类型**：
+  - 大奖（1张）：楚秉杰/郑宇伯 → 特殊庆祝弹窗（含照片）
+  - 中奖（1张）：9.9元/小时券
+  - 碎片（6张）：集齐6张自动兑换1小时台费券
+  - 普通（28张）：+1积分
+
+#### 多用户实时同步
+- ✅ **15秒轮询**：可抽取状态下每15秒自动刷新卡片池
+- ✅ **智能合并**：仅更新他人翻开的卡片，保留本地已翻状态
+- ✅ **冷却结束刷新**：冷却结束时同步刷新卡片池+我的记录
+- ✅ **生命周期管理**：`onShow` 恢复轮询、`onHide` 停止轮询、`onUnload` 彻底清理
+
+#### 修复的Bug（12项）
+| 编号 | 严重程度 | 问题 | 修复方案 |
+|------|---------|------|---------|
+| Bug #1 | 🔴 致命 | 冷却时间1分钟（应为9小时） | 云函数改为9小时，前端提示改为"X分钟" |
+| Bug #2 | 🔴 致命 | 并发抽奖竞态条件 | 使用数据库事务 + update where 条件双重保护 |
+| Bug #3 | 🟠 严重 | 登录状态检查防御不足 | 增加 `typeof app.checkLogin !== 'function'` 防御 |
+| Bug #4 | 🟠 严重 | 冷却结束刷新闪烁 | 新增 `updateCoolingStatusOnly()` 避免完整 loading |
+| Bug #5 | 🟠 严重 | 碎片数量显示不准确 | 抽奖后从返回结果同步更新 `lotteryFragments` |
+| Bug #6 | 🟠 严重 | 音频无降级处理 | `playFlipSound/playWinSound` 增加 try-catch |
+| Bug #7 | 🟡 一般 | 动画期间可重复点击 | 同步变量 `_isDrawing` + 卡片临时 `taking` 状态 |
+| Bug #8 | 🟡 一般 | 头像 fallback | `binderror` 替换为默认头像 |
+| Bug #9 | 🟡 一般 | 页面卸载定时器报错 | `_isDestroyed` 守卫 + 所有异步回调检查 |
+| Bug #10 | 🟡 一般 | `wx:key` 重复警告 | 卡片使用 `*this`，记录使用 `position` |
+| Bug #11 | 🟡 一般 | 卡片右边溢出 | `gap: 7rpx` + `box-sizing` + `overflow-x: hidden` |
+| Bug #12 | 🟡 一般 | 冷却时卡片状态回退 | `fetchTodayCardsOnly` 智能合并，保留本地状态 |
+
+#### 庆祝弹窗
+- ✅ **楚秉杰弹窗**：320×320rpx 照片 + "恭喜击打了楚秉杰！"
+- ✅ **郑宇伯弹窗**：320×320rpx 照片 + "恭喜你击打了郑宇伯！"
+- ✅ **碎片集齐**：自动兑换提示 + 庆祝动画
+- ✅ **中奖/大奖**：标准庆祝卡片 + "去我的宝包"按钮
+
+#### 奖品介绍弹窗
+- ✅ **首次进入自动弹出**：8号球图标 + 6个奖品网格 + "中奖率78%"
+- ✅ **每次进入都弹出**：不依赖本地缓存
+- ✅ **点击"立即进入"或背景遮罩关闭**
+- ✅ **底部提示**："每天0点刷新，先到先得"
+
+#### 昨日击打榜
+- ✅ **只查楚秉杰/郑宇伯**：`db.command.in(['楚秉杰', '郑宇伯'])`
+- ✅ **只显示前2名**：`wx:if="{{winner.rank <= 2}}"`
+- ✅ **显示用户昵称**：`userName` 字段绑定
+
+#### 界面优化
+- ✅ **移除黄色奖品提示卡片**："累计已抽"独占一行，更简洁
+- ✅ **发现页入口修改**：
+  - 左上：击打楚秉杰 → `pages/new-tu/new-tu`
+  - 右上：5分点训练营
+  - 下方两个胶囊隐藏（注释包裹）
+
+#### 云函数修改
+| 云函数 | 修改内容 |
+|--------|---------|
+| `lotteryDraw` | 冷却9小时、事务+原子更新、`updateRes.stats.updated` 检查 |
+| `lotteryToday` | 自动初始化卡片池（数据不存在时） |
+| `lotteryMyWins` | 冷却9小时、限制10条记录 |
+| `lotteryYesterdayWinners` | 只查楚秉杰/郑宇伯 |
+
+#### 新增资源
+| 文件 | 说明 |
+|------|------|
+| `images/cbj-photo.png` | 楚秉杰照片 |
+| `images/zyb-photo.png` | 郑宇伯照片 |
+| `images/8-ball.svg` | 8号球图标 |
+| `images/prize-hour.svg` | 免台费1小时券图标 |
+| `images/prize-discount.svg` | 6折券图标 |
+| `images/prize-gem.svg` | 宝石碎片图标 |
+| `images/prize-mint.svg` | 薄荷豆图标 |
+| `images/prize-point.svg` | 积分卡图标 |
+| `images/prize-drink.svg` | 饮料一瓶图标 |
+| `images/close-modal.svg` | 关闭按钮图标 |
+
+#### 需上传云函数
+- `lotteryDraw`（冷却时间+事务）
+- `lotteryToday`（自动初始化）
+- `lotteryMyWins`（冷却+limit）
+- `lotteryYesterdayWinners`（只查楚/郑）

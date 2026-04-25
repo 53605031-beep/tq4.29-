@@ -11,22 +11,98 @@ function formatDate(date) {
   return `${y}-${m}-${d}`;
 }
 
+function getStarNames() {
+  return [
+    '丁俊晖', '赵心童', '梁文博', '傅家俊', '颜丙涛',
+    '特朗普', '马斯克', '马云', '马化腾', '雷军',
+    '周杰伦', '刘德华', '成龙', '姚明', '林丹',
+    '爱因斯坦', '牛顿', '居里夫人', '贝多芬', '莎士比亚',
+    '孔子', '老子', '李世民', '诸葛亮', '秦始皇',
+    '普京', '奥巴马', '拜登', '扎克伯格', '比尔盖茨',
+    '巴菲特', '李嘉诚', '王健林', '许家印'
+  ];
+}
+
+async function initDailyCards(today) {
+  const cardContents = [];
+  
+  cardContents.push({ content: '楚秉杰', prizeType: 'grand', prizeLabel: '免1小时台费券', isWinner: true });
+  cardContents.push({ content: '郑宇伯', prizeType: 'mid', prizeLabel: '9.9元/小时券', isWinner: true });
+  
+  for (let i = 1; i <= 6; i++) {
+    cardContents.push({ content: `碎片${i}`, prizeType: 'fragment', prizeLabel: `碎片${i}/6`, isWinner: false });
+  }
+  
+  const fillerNames = getStarNames();
+  for (let i = 0; i < 28; i++) {
+    cardContents.push({ content: fillerNames[i % fillerNames.length], prizeType: 'point', prizeLabel: '+1积分', isWinner: false });
+  }
+  
+  for (let i = cardContents.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cardContents[i], cardContents[j]] = [cardContents[j], cardContents[i]];
+  }
+  
+  const batchSize = 10;
+  for (let i = 0; i < 36; i += batchSize) {
+    const batch = [];
+    for (let j = i; j < Math.min(i + batchSize, 36); j++) {
+      const cardItem = cardContents[j];
+      batch.push({
+        date: today,
+        position: j + 1,
+        content: cardItem.content,
+        prizeType: cardItem.prizeType,
+        prizeLabel: cardItem.prizeLabel,
+        isWinner: cardItem.isWinner,
+        status: 'available',
+        takenBy: null,
+        takenAt: null,
+        createdAt: db.serverDate()
+      });
+    }
+    await db.collection('card-status').add({ data: batch });
+  }
+
+  return cardContents;
+}
+
 exports.main = async (event, context) => {
   const today = formatDate(new Date());
 
   try {
-    // 检查今日配置是否存在，不存在则由 initDaily 创建，这里直接返回现有数据
-    const cardsRes = await db.collection('card-status')
+    let cardsRes = await db.collection('card-status')
       .where({ date: today })
       .orderBy('position', 'asc')
       .get();
 
+    // 如果今天数据不存在，自动初始化
+    if (!cardsRes.data || cardsRes.data.length === 0) {
+      console.log('今日卡片数据不存在，自动初始化...');
+      await initDailyCards(today);
+      
+      cardsRes = await db.collection('card-status')
+        .where({ date: today })
+        .orderBy('position', 'asc')
+        .get();
+    } else if (event.forceReset) {
+      // 强制重置：清除今天的数据并重新初始化（测试用）
+      console.log('强制重置今日卡片数据...');
+      await db.collection('card-status')
+        .where({ date: today })
+        .remove();
+      await initDailyCards(today);
+      
+      cardsRes = await db.collection('card-status')
+        .where({ date: today })
+        .orderBy('position', 'asc')
+        .get();
+    }
+
     const cards = cardsRes.data;
     
-    // 批量收集所有抽取者的openid
     const takenByOpenIds = [...new Set(cards.filter(c => c.takenBy).map(c => c.takenBy))];
     
-    // 查询这些openid对应的用户昵称
     let nickNameMap = {};
     if (takenByOpenIds.length > 0) {
       const usersRes = await db.collection('users')

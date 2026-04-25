@@ -17,7 +17,7 @@ exports.main = async (event, context) => {
   const today = formatDate(new Date());
 
   try {
-    // 检查冷却时间（1分钟）
+    // 检查冷却时间（2秒 - 测试用）
     const recentRecords = await db.collection('draw-records')
       .where({
         userId: OPENID
@@ -28,7 +28,7 @@ exports.main = async (event, context) => {
     
     if (recentRecords.data.length > 0) {
       const lastDrawTime = new Date(recentRecords.data[0].drawTime);
-      const cooldownMs = 1 * 60 * 1000;
+      const cooldownMs = 2 * 1000;
       const now = new Date();
       const timeDiff = now.getTime() - lastDrawTime.getTime();
       
@@ -42,45 +42,60 @@ exports.main = async (event, context) => {
       }
     }
 
-    // 检查该卡片是否已被抽取
-    const cardRes = await db.collection('card-status')
-      .where({
-        date: today,
-        position: position
-      })
-      .get();
+    // 使用事务检查并更新卡片状态（防止并发竞态条件）
+    let card;
+    const transaction = await db.startTransaction();
+    try {
+      const cardRes = await transaction.collection('card-status')
+        .where({
+          date: today,
+          position: position,
+          status: 'available'
+        })
+        .get();
 
-    if (cardRes.data.length === 0) {
-      return {
-        success: false,
-        error: '卡片不存在'
-      };
+      if (cardRes.data.length === 0) {
+        await transaction.rollback();
+        return {
+          success: false,
+          error: '卡片不存在或已被抽取'
+        };
+      }
+
+      card = cardRes.data[0];
+
+      // 使用 update 的 where 条件作为原子操作（双重保护）
+      const updateRes = await transaction.collection('card-status')
+        .where({
+          date: today,
+          position: position,
+          status: 'available'
+        })
+        .update({
+          data: {
+            status: 'taken',
+            takenBy: OPENID,
+            takenAt: db.serverDate()
+          }
+        });
+
+      // 如果更新影响行数为0，说明被其他请求抢先了
+      if (updateRes.stats.updated === 0) {
+        await transaction.rollback();
+        return {
+          success: false,
+          error: '卡片已被抽取'
+        };
+      }
+
+      await transaction.commit();
+    } catch (e) {
+      await transaction.rollback();
+      throw e;
     }
-
-    const card = cardRes.data[0];
-    if (card.status === 'taken') {
-      return {
-        success: false,
-        error: '该卡片已被抽取'
-      };
-    }
-
-    // 执行抽奖：更新卡片状态
-    await db.collection('card-status')
-      .where({
-        date: today,
-        position: position
-      })
-      .update({
-        data: {
-          status: 'taken',
-          takenBy: OPENID,
-          takenAt: db.serverDate()
-        }
-      });
 
     const drawTime = new Date();
-    const nextDrawTime = new Date(drawTime.getTime() + 1 * 60 * 1000);
+    const nextDrawTime = new Date(drawTime.getTime() + 2 * 1000);
     const prizeType = card.prizeType || 'point';
     const prizeLabel = card.prizeLabel || '+1积分';
 
@@ -108,20 +123,32 @@ exports.main = async (event, context) => {
     let newFragments = 0;
 
     if (isNewUser) {
+      const finalNickName = '球友' + Math.floor(1000 + Math.random() * 9000);
       const initialFragments = prizeType === 'fragment' ? 1 : 0;
       const initialPoints = prizeType === 'point' ? 1 : 0;
       await db.collection('users').add({
         data: {
           userId: OPENID,
-          nickName: '新用户',
+          nickName: finalNickName,
           avatarUrl: '',
+          gender: 0,
           totalDraws: 1,
           totalWins: card.isWinner ? 1 : 0,
           totalScore: initialPoints,
+          beanCount: 0,
           lotteryFragments: initialFragments,
           vouchers: prizeType === 'grand' || prizeType === 'mid' ? [
             { type: prizeType, label: prizeLabel, obtainedAt: db.serverDate() }
           ] : [],
+          ladderLevel: 0,
+          ladderPoints: 0,
+          totalMatches: 0,
+          winMatches: 0,
+          myMatches: [],
+          friends: [],
+          todayLaunches: 0,
+          totalLaunches: 0,
+          lastLaunchAt: null,
           createdAt: db.serverDate(),
           updatedAt: db.serverDate()
         }

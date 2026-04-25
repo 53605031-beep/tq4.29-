@@ -28,22 +28,23 @@ exports.main = async (event, context) => {
       totalScore = user.totalScore || 0;
     }
 
-    // 获取今日抽奖记录
+    // 获取今日抽奖记录（最多10条）
     const recordsRes = await db.collection('draw-records')
       .where({
         userId: OPENID,
         date: today
       })
       .orderBy('drawTime', 'desc')
+      .limit(10)
       .get();
 
     const records = recordsRes.data;
     const lastDrawTime = records.length > 0 ? records[0].drawTime : null;
 
-    // 计算下次可抽时间（1分钟后）
+    // 计算下次可抽时间（2秒后 - 测试用）
     let nextDrawTime = null;
     if (lastDrawTime) {
-      nextDrawTime = new Date(new Date(lastDrawTime).getTime() + 1 * 60 * 1000).toISOString();
+      nextDrawTime = new Date(new Date(lastDrawTime).getTime() + 2 * 1000).toISOString();
     }
 
     return {

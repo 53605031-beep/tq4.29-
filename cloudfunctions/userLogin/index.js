@@ -30,6 +30,7 @@ exports.main = async (event, context) => {
           totalMatches: 0,
           winMatches: 0,
           totalScore: 0,
+          beanCount: 0,
           ladderLevel: 0,
           ladderPoints: 0,
           myMatches: [],
@@ -50,6 +51,7 @@ exports.main = async (event, context) => {
           totalMatches: 0,
           winMatches: 0,
           totalScore: 0,
+          beanCount: 0,
           ladderLevel: 0,
           ladderPoints: 0
         }
@@ -68,6 +70,7 @@ exports.main = async (event, context) => {
           totalMatches: user.totalMatches || 0,
           winMatches: user.winMatches || 0,
           totalScore: user.totalScore || 0,
+          beanCount: user.beanCount || 0,
           ladderLevel: user.ladderLevel || 0,
           ladderPoints: user.ladderPoints || 0
         }

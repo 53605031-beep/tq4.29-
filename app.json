@@ -23,6 +23,7 @@
     "pages/chat-dialog/chat-dialog",
     "pages/my-treasure/my-treasure",
     "pages/lottery/lottery",
+    "pages/new-tu/new-tu",
     "pages/product-add/product-add",
     "pages/product-edit/product-edit",
     "pages/notification-list/notification-list"
@@ -41,7 +42,7 @@
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "约局"
+        "text": "赛事信息"
       },
       {
         "pagePath": "pages/discover/discover",

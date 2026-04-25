@@ -17,11 +17,11 @@ exports.main = async (event, context) => {
   const yesterdayStr = formatDate(yesterday);
 
   try {
-    // 获取昨日中奖记录
+    // 获取昨日击打记录（仅楚秉杰和郑宇伯）
     const winnersRes = await db.collection('draw-records')
       .where({
         date: yesterdayStr,
-        isWinner: true
+        content: db.command.in(['楚秉杰', '郑宇伯'])
       })
       .orderBy('drawTime', 'asc')
       .get();
@@ -36,7 +36,7 @@ exports.main = async (event, context) => {
           userAvatar = userRes.data[0].avatarUrl || '';
         }
       } catch (e) {
-        console.error('获取中奖用户信息失败:', e);
+        console.error('获取击打用户信息失败:', e);
       }
 
       return {
@@ -46,7 +46,8 @@ exports.main = async (event, context) => {
         userAvatar: userAvatar,
         position: w.position,
         content: w.content,
-        drawTime: w.drawTime
+        drawTime: w.drawTime,
+        prizeLabel: w.content === '楚秉杰' ? '击打楚秉杰' : '击打郑宇伯'
       };
     }));
 

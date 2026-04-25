@@ -35,7 +35,9 @@ Page({
   },
 
   onDailyGame() {
-    wx.showToast({ title: '每日游戏', icon: 'none' });
+    wx.navigateTo({
+      url: '/pages/new-tu/new-tu'
+    });
   },
 
   onCommunity() {

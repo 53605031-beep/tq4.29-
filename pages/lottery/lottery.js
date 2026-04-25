@@ -25,8 +25,12 @@ Page({
     celebrationType: '',
     celebrationData: null,
     prizeText: '今日 1 张免1小时台费券，1 张9.9元/小时券',
-    subPrizeText: '今天手气王就是你！'
+    subPrizeText: '今天手气王就是你！',
+    drawsExpanded: false
   },
+
+  _isDrawing: false,
+  _isDestroyed: false,
 
   onLoad() {
     const nav = getNavLayout();
@@ -37,14 +41,18 @@ Page({
   },
 
   onUnload() {
+    this._isDestroyed = true;
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
     }
     if (this.flipAudio) {
       this.flipAudio.destroy();
+      this.flipAudio = null;
     }
     if (this.winAudio) {
       this.winAudio.destroy();
+      this.winAudio = null;
     }
   },
 
@@ -61,18 +69,26 @@ Page({
   },
 
   playFlipSound() {
-    if (this.flipAudio) {
-      this.flipAudio.stop();
-      this.flipAudio.seek(0);
-      this.flipAudio.play();
+    try {
+      if (this.flipAudio) {
+        this.flipAudio.stop();
+        this.flipAudio.seek(0);
+        this.flipAudio.play();
+      }
+    } catch (e) {
+      console.warn('播放翻牌音效失败', e);
     }
   },
 
   playWinSound() {
-    if (this.winAudio) {
-      this.winAudio.stop();
-      this.winAudio.seek(0);
-      this.winAudio.play();
+    try {
+      if (this.winAudio) {
+        this.winAudio.stop();
+        this.winAudio.seek(0);
+        this.winAudio.play();
+      }
+    } catch (e) {
+      console.warn('播放胜利音效失败', e);
     }
   },
 
@@ -87,6 +103,7 @@ Page({
   },
 
   updateCountdown() {
+    if (this._isDestroyed) return;
     const { nextDrawTime, canDraw } = this.data.myStats;
     if (canDraw) {
       this.setData({ countdownText: '现在可抽', isCoolingDown: false });
@@ -95,8 +112,47 @@ Page({
     const text = this.formatCountdown(nextDrawTime);
     this.setData({ countdownText: text, isCoolingDown: true });
     if (text === '现在可抽') {
-      this.setData({ isCoolingDown: false });
-      this.refreshData();
+      this.setData({ isCoolingDown: false, myStats: { ...this.data.myStats, canDraw: true } });
+      this.updateCoolingStatusOnly();
+    }
+  },
+
+  updateCoolingStatusOnly() {
+    this.fetchMyStatsOnly();
+  },
+
+  async fetchMyStatsOnly() {
+    try {
+      const myStatsResult = await lotteryApi.fetchMyWins();
+      if (this._isDestroyed || !this.setData) return;
+      if (myStatsResult.success && myStatsResult.data) {
+        const today = myStatsResult.data.today || [];
+        const lastDrawTime = myStatsResult.data.lastDrawTime;
+        const nextDrawTime = myStatsResult.data.nextDrawTime;
+        const lotteryFragments = myStatsResult.data.lotteryFragments || 0;
+        const totalScore = myStatsResult.data.totalScore || 0;
+
+        let canDraw = true;
+        if (lastDrawTime && nextDrawTime) {
+          const now = Date.now();
+          const nextTime = new Date(nextDrawTime).getTime();
+          canDraw = now >= nextTime;
+        }
+
+        this.setData({
+          myDraws: today,
+          myStats: {
+            todayDraws: today.length,
+            canDraw,
+            lastDrawTime,
+            nextDrawTime
+          },
+          lotteryFragments,
+          totalScore
+        });
+      }
+    } catch (err) {
+      console.error('获取我的统计信息失败', err);
     }
   },
 
@@ -147,6 +203,7 @@ Page({
 
     try {
       const result = await lotteryApi.fetchTodayCards();
+      if (this._isDestroyed) return;
 
       if (result.success && result.data) {
         const cards = result.data.cards || [];
@@ -169,6 +226,7 @@ Page({
 
     try {
       const myWinsResult = await lotteryApi.fetchMyWins();
+      if (this._isDestroyed) return;
       if (myWinsResult.success && myWinsResult.data) {
         const today = myWinsResult.data.today || [];
         const lastDrawTime = myWinsResult.data.lastDrawTime;
@@ -216,17 +274,19 @@ Page({
   },
 
   onCardTap(e) {
+    if (this.data.flipAnimation || this._isDrawing) return;
+
     const position = e.currentTarget.dataset.position;
     const card = this.data.cards.find(c => c.position === position);
 
     if (!card) return;
 
     const app = getApp();
-    if (!app || !app.checkLogin || !app.checkLogin()) {
+    if (!app || typeof app.checkLogin !== 'function' || !app.checkLogin()) {
       wx.showToast({ title: '请先登录', icon: 'none' });
       return;
     }
-    const failState = app.getLoginFailState ? app.getLoginFailState() : null;
+    const failState = typeof app.getLoginFailState === 'function' ? app.getLoginFailState() : null;
     if (failState && failState.failed) {
       wx.showToast({ title: '登录已失效，请重启小程序', icon: 'none' });
       return;
@@ -256,19 +316,47 @@ Page({
       return;
     }
 
+    this._isDrawing = true;
     this.doDraw(card);
   },
 
   async doDraw(card) {
+    this._isDrawing = true;
     this.playFlipSound();
+    const cards = this.data.cards.map(c => {
+      if (c.position === card.position) {
+        return { ...c, status: 'taking' };
+      }
+      return c;
+    });
     this.setData({
       flipAnimation: true,
-      flipCardData: card
+      flipCardData: card,
+      cards
     });
 
     setTimeout(() => {
-      this.startDrawProcess(card);
+      this._startDrawProcess(card);
     }, 600);
+  },
+
+  async _startDrawProcess(card) {
+    // 检查冷却状态
+    if (!this.data.myStats.canDraw && this.data.myStats.nextDrawTime) {
+      this._isDrawing = false;
+      // 恢复卡片状态（移除 taking 状态）
+      const cards = this.data.cards.map(c => {
+        if (c.position === card.position) {
+          return { ...c, status: 'available' };
+        }
+        return c;
+      });
+      this.setData({ flipAnimation: false, cards });
+      wx.showToast({ title: '冷却中，请稍后再试', icon: 'none' });
+      return;
+    }
+
+    this.startDrawProcess(card);
   },
 
   async startDrawProcess(card) {
@@ -278,6 +366,7 @@ Page({
       const result = await lotteryApi.drawCard(card.position);
 
       wx.hideLoading();
+      // 清除翻转动画（卡片已有 .flipped 类保持翻转状态）
       this.setData({ flipAnimation: false });
 
       if (result.success && result.data) {
@@ -285,6 +374,7 @@ Page({
         const prizeLabel = result.data.prizeLabel || '+1积分';
         const drawTime = result.data.drawTime || new Date().toISOString();
         const nextDrawTime = result.data.nextDrawTime;
+        const fragmentsEarned = result.data.fragmentsEarned || 0;
 
         const drawResult = {
           position: card.position,
@@ -304,8 +394,10 @@ Page({
             canDraw: false,
             lastDrawTime: drawTime,
             nextDrawTime
-          }
+          },
+          lotteryFragments: this.data.lotteryFragments + fragmentsEarned
         });
+        this._isDrawing = false;
         this.updateCountdown();
 
         const cards = this.data.cards.map(c => {
@@ -318,6 +410,15 @@ Page({
 
         this.showCardResult(drawResult, false, result.data);
       } else {
+        this._isDrawing = false;
+        // 恢复卡片状态
+        const cards = this.data.cards.map(c => {
+          if (c.position === card.position) {
+            return { ...c, status: 'available' };
+          }
+          return c;
+        });
+        this.setData({ cards });
         wx.showToast({
           title: result.error || '抽奖失败',
           icon: 'none'
@@ -325,7 +426,15 @@ Page({
       }
     } catch (err) {
       wx.hideLoading();
-      this.setData({ flipAnimation: false });
+      this._isDrawing = false;
+      // 恢复卡片状态
+      const cards = this.data.cards.map(c => {
+        if (c.position === card.position) {
+          return { ...c, status: 'available' };
+        }
+        return c;
+      });
+      this.setData({ cards });
       wx.showToast({
         title: '抽奖失败，请重试',
         icon: 'none'
@@ -396,7 +505,21 @@ Page({
     wx.navigateTo({ url: '/pages/my-treasure/my-treasure' });
   },
 
+  onAvatarError(e) {
+    const { rank } = e.currentTarget.dataset;
+    const winners = [...this.data.yesterdayWinners];
+    const winner = winners.find(w => w.rank === rank);
+    if (winner) {
+      winner.userAvatar = '/images/default-avatar.png';
+      this.setData({ yesterdayWinners: winners });
+    }
+  },
+
   onBack() {
     wx.navigateBack();
+  },
+
+  toggleDraws() {
+    this.setData({ drawsExpanded: !this.data.drawsExpanded });
   }
 });

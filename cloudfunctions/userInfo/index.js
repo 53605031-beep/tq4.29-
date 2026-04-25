@@ -14,14 +14,25 @@ async function getUserInfo(openId) {
   }
   
   const user = userRes.data[0];
+  
+  // 如果昵称字段为空，自动生成随机昵称并更新数据库
+  let finalNickName = user.nickName;
+  if (!finalNickName || !finalNickName.trim()) {
+    finalNickName = '球友' + Math.floor(1000 + Math.random() * 9000);
+    await db.collection('users')
+      .where({ userId: openId })
+      .update({ data: { nickName: finalNickName, updatedAt: db.serverDate() } });
+  }
+  
   return {
     userId: user.userId,
-    nickName: user.nickName || '新用户',
+    nickName: finalNickName,
     avatarUrl: user.avatarUrl || '',
     gender: user.gender || 0,
     totalMatches: user.totalMatches || 0,
     winMatches: user.winMatches || 0,
     totalScore: user.totalScore || 0,
+    beanCount: user.beanCount || 0,
     ladderLevel: user.ladderLevel || 0,
     ladderPoints: user.ladderPoints || 0,
     isMerchant: user.isMerchant || false,

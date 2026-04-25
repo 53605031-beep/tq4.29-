@@ -1,5 +1,5 @@
 /**
- * 设计稿：约局首页
+ * 设计稿：赛事首页
  * 色板：页底 #F7F8FA、主色 #2B66C4；单位均为 rpx，Flex 布局
  */
 @import "../../styles/common.wxss";

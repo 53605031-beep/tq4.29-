@@ -88,6 +88,7 @@ async function login(userInfo = {}) {
       totalMatches: data.totalMatches || 0,
       winMatches: data.winMatches || 0,
       totalScore: data.totalScore || 0,
+      beanCount: data.beanCount || 0,
       ladderLevel: data.ladderLevel || 0,
       ladderPoints: data.ladderPoints || 0,
       isNew: data.isNew || false
@@ -124,9 +125,11 @@ async function updateUserInfo(userInfo) {
   try {
     const res = await callCloudFunction('userInfo', {
       action: 'update',
-      nickName: userInfo.nickName || '',
-      avatarUrl: userInfo.avatarUrl || '',
-      gender: userInfo.gender || 0
+      updateData: {
+        nickName: userInfo.nickName || '',
+        avatarUrl: userInfo.avatarUrl || '',
+        gender: userInfo.gender || 0
+      }
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {

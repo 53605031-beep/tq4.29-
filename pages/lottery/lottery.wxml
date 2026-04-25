@@ -48,10 +48,24 @@
       </view>
 
       <!-- 我的抽奖记录 -->
-      <view class="my-draws" wx:if="{{myDraws.length > 0}}">
-        <view class="draws-title">我的记录</view>
-        <view class="draws-list">
-          <view class="draw-item {{item.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="position">
+      <view class="my-draws" wx:if="{{myStats.todayDraws > 0}}">
+        <view class="draws-header" bindtap="toggleDraws">
+          <text class="draws-title">我的记录</text>
+          <text class="draws-count">共 {{myStats.todayDraws}} 次</text>
+          <view class="draws-arrow {{drawsExpanded ? 'expanded' : ''}}">
+            <view class="arrow-icon-down">▼</view>
+          </view>
+        </view>
+
+        <!-- 收起时：显示最新一条 -->
+        <view class="draws-latest" wx:if="{{!drawsExpanded && myDraws.length > 0}}">
+          <text class="latest-label">最近：</text>
+          <text class="latest-content">{{myDraws[0].content}} - {{myDraws[0].prizeLabel}}</text>
+        </view>
+
+        <!-- 展开时：显示10条列表 -->
+        <view class="draws-list" wx:if="{{drawsExpanded}}">
+          <view class="draw-item {{item.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="*this">
             <text class="draw-position">第{{item.position}}张</text>
             <text class="draw-content">{{item.prizeLabel || item.content}}</text>
             <text class="draw-result" wx:if="{{item.prizeType === 'grand'}}">🎯 大奖</text>
@@ -64,7 +78,7 @@
 
       <!-- 卡片网格 -->
       <view class="card-grid">
-        <view wx:for="{{cards}}" wx:key="position" data-position="{{item.position}}" bindtap="{{item.status === 'available' && !isCoolingDown ? 'onCardTap' : ''}}" hover-class="{{item.status === 'available' && !isCoolingDown ? 'card-press' : ''}}">
+        <view wx:for="{{cards}}" wx:key="*this" data-position="{{item.position}}" bindtap="onCardTap" hover-class="{{item.status === 'available' && !isCoolingDown ? 'card-press' : ''}}">
           <view class="card-wrap {{item.status === 'available' ? 'available' : 'taken'}} {{isCoolingDown ? 'cooling' : ''}} {{index === 0 && item.status === 'available' && !isCoolingDown ? 'card-recommended' : ''}}">
             <view class="card-inner {{flipAnimation && flipCardData && flipCardData.position === item.position ? 'flipping' : ''}} {{item.status === 'taken' ? 'flipped' : ''}}">
               <view class="card-front-face">
@@ -78,6 +92,7 @@
                 <view class="card-back-inner">
                   <text class="card-number">{{item.position}}</text>
                   <text class="card-hint">点击抽取</text>
+                  <text class="card-coin" wx:if="{{item.status === 'available'}}">🪙</text>
                 </view>
               </view>
             </view>
@@ -98,7 +113,7 @@
                 <text wx:elif="{{item.rank === 2}}">🥈</text>
                 <text wx:else>{{item.rank}}</text>
               </view>
-              <image class="winner-avatar" src="{{item.userAvatar}}" mode="aspectFill" />
+              <image class="winner-avatar" src="{{item.userAvatar}}" mode="aspectFill" binderror="onAvatarError" data-rank="{{item.rank}}" />
               <view class="winner-info">
                 <text class="winner-name">{{item.userName}}</text>
                 <text class="winner-detail">抽中 {{item.prize}}（第{{item.position}}张）</text>

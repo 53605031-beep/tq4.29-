@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <circle cx="24" cy="24" r="18" fill="#10B981" opacity="0.15"/>
+  <circle cx="24" cy="22" r="8" fill="#10B981"/>
+  <text x="24" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="white">豆</text>
+</svg>

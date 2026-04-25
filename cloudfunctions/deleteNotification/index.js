@@ -13,7 +13,16 @@ exports.main = async (event, context) => {
 
   try {
     const res = await db.collection('notifications').doc(notificationId).get();
-    if (!res.data || res.data.toUserId !== OPENID) {
+    if (!res.data) {
+      return { success: false, error: '通知不存在' };
+    }
+
+    // 检查是否是接收者的通知
+    const notification = res.data;
+    const isRecipient = notification.toUserId === OPENID;
+    
+    // 如果 toUserId 不匹配，再检查 fromUserId（防止字段不一致）
+    if (!isRecipient && notification.fromUserId !== OPENID) {
       return { success: false, error: '无权删除此通知' };
     }
 

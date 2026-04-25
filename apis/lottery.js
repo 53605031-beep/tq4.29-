@@ -29,7 +29,7 @@ function callCloudFunction(name, data = {}) {
  */
 async function fetchTodayCards() {
   try {
-    const res = await callCloudFunction('lotteryToday');
+    const res = await callCloudFunction('lotteryToday', {});
     if (res.errMsg && res.errMsg.includes('ok')) {
       return { success: true, data: res.result.data };
     }
