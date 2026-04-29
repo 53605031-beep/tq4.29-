@@ -23,6 +23,16 @@ exports.main = async (event, context) => {
     const pendingMerchantRes = await db.collection('merchant-applications').where({ status: 'pending' }).count();
     const pendingVenueRes = await db.collection('venue-applications').where({ status: 'pending' }).count();
     
+    // 3.1 待审核商品统计
+    let pendingProductsCount = 0;
+    try {
+      const pendingProductsRes = await db.collection('products').where({ status: 'pending' }).count();
+      pendingProductsCount = pendingProductsRes.total || 0;
+      console.log('待审核商品统计成功:', { pendingProductsCount });
+    } catch (productError) {
+      console.error('待审核商品统计失败:', productError);
+    }
+    
     // 4. 启动次数统计（添加错误处理）
     let todayLaunches = 0;
     let totalLaunches = 0;

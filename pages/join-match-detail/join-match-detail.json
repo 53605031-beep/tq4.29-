@@ -1,5 +1,7 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "player-card-modal": "/components/player-card-modal/player-card-modal"
+  },
   "navigationBarTitleText": "球局详情",
   "navigationStyle": "custom"
 }

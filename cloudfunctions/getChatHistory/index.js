@@ -12,7 +12,6 @@ exports.main = async (event, context) => {
   }
 
   try {
-    // 获取聊天记录（最多50条，按时间正序）
     const chatRes = await db.collection('match-chats')
       .where({ matchId })
       .orderBy('createdAt', 'asc')
@@ -21,7 +20,6 @@ exports.main = async (event, context) => {
 
     const messages = chatRes.data || [];
 
-    // 填充发送者信息
     const filledMessages = await Promise.all(messages.map(async (msg) => {
       try {
         const userRes = await db.collection('users').where({ userId: msg.senderId }).get();
@@ -49,6 +47,31 @@ exports.main = async (event, context) => {
         createdAt: msg.createdAt
       };
     }));
+
+    const avatarCloudIds = [];
+    filledMessages.forEach(m => {
+      if (m.avatar && m.avatar.startsWith('cloud:')) avatarCloudIds.push(m.avatar);
+    });
+
+    if (avatarCloudIds.length > 0) {
+      try {
+        const uniqueIds = [...new Set(avatarCloudIds)];
+        const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds });
+        if (urlRes && urlRes.fileList) {
+          const cloudIdToUrl = {};
+          urlRes.fileList.forEach(item => {
+            cloudIdToUrl[item.fileID] = item.tempFileURL || item.download_url || item.fileID;
+          });
+          filledMessages.forEach(m => {
+            if (m.avatar && cloudIdToUrl[m.avatar]) {
+              m.avatar = cloudIdToUrl[m.avatar];
+            }
+          });
+        }
+      } catch (urlErr) {
+        console.error('[getChatHistory] 批量转换头像URL失败:', urlErr);
+      }
+    }
 
     return {
       success: true,

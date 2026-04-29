@@ -416,6 +416,58 @@
   border-color: #135da0;
 }
 
+.player-avatar-frame-bronze .player-avatar {
+  border: 3rpx solid #cd7f32;
+  box-shadow: 0 0 12rpx rgba(205, 127, 50, 0.3);
+}
+
+.player-avatar-frame-silver .player-avatar {
+  border: 3rpx solid #c0c0c0;
+  box-shadow: 0 0 12rpx rgba(192, 192, 192, 0.3);
+}
+
+.player-avatar-frame-gold .player-avatar {
+  border: 3rpx solid #ffd700;
+  box-shadow: 0 0 16rpx rgba(255, 215, 0, 0.4);
+}
+
+.player-avatar-frame-platinum {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  box-shadow: 0 0 16rpx rgba(102, 126, 234, 0.4);
+}
+
+.player-avatar-frame-platinum .player-avatar {
+  border: 3rpx solid #ffffff;
+}
+
+.player-avatar-frame-diamond {
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%) !important;
+  box-shadow: 0 0 20rpx rgba(168, 85, 247, 0.5);
+}
+
+.player-avatar-frame-diamond .player-avatar {
+  border: 3rpx solid #ffffff;
+}
+
+.player-avatar-frame-master {
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%) !important;
+  box-shadow: 0 0 24rpx rgba(255, 215, 0, 0.6), 0 0 40rpx rgba(255, 170, 0, 0.3);
+  animation: masterGlow 2s ease-in-out infinite;
+}
+
+.player-avatar-frame-master .player-avatar {
+  border: 3rpx solid #ffffff;
+}
+
+@keyframes masterGlow {
+  0%, 100% {
+    box-shadow: 0 0 24rpx rgba(255, 215, 0, 0.6), 0 0 40rpx rgba(255, 170, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 32rpx rgba(255, 215, 0, 0.8), 0 0 56rpx rgba(255, 170, 0, 0.5);
+  }
+}
+
 .player-avatar {
   width: 100%;
   height: 100%;

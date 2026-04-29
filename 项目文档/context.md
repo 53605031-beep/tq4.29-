@@ -214,7 +214,7 @@ db.collection('matches').where({
 ```
 
 **强制地图选点场景**：
-1. **商户入驻页（merchant-entry）**：地址字段改为 `disabled`，必须通过定位图标选择
+1. **商户入驻页（merchant-entry）**：名称和地址字段改为 `disabled`，必须通过定位图标选择
 2. **添加球房页（add-venue）**：已有强制地图选点
 
 **关键云函数修改**：
@@ -226,7 +226,46 @@ db.collection('matches').where({
 - `matchDetail`：返回数据时增加 `location`
 - `myMatch`：新增 `getHostedRecruiting` 动作，精确查询用户发起的招募中球局
 
-### 7.4 球局卡片状态判断
+### 7.4 商家身份验证机制
+
+**统一使用 `merchantVenueId` 验证商家权限**
+
+商家入驻审核通过后，系统会：
+1. 在 `venues` 集合创建球房记录
+2. 在 `users` 集合更新用户：`isMerchant: true`, `merchantVenueId: venueId`
+
+所有需要验证商家身份的接口，应通过用户信息中的 `merchantVenueId` 进行验证，而非通过 `applicantId` 匹配：
+
+```javascript
+// ✅ 正确方式：通过 merchantVenueId 验证
+const userRes = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+if (!userRes.data[0].merchantVenueId || userRes.data[0].merchantVenueId !== venueId) {
+  return { success: false, error: '无权操作' };
+}
+```
+
+**已改造的云函数**：
+- `manageVenue` (getMyVenue)
+- `manageProduct` (handleAdd / handleUpdate / handleList / handleGet / handleDelete)
+
+### 7.5 商品数据统一
+
+**统一使用 `products` 集合存储商品数据**
+
+商家新增、管理、福利社展示、商品兑换、管理审核均使用同一个 `products` 集合。
+
+**商品状态流转**：
+```
+商家新增 → status: 'pending' → 管理员审核 → status: 'approved' → 福利社可见
+```
+
+**相关云函数**：
+- `manageProduct`：商家管理商品（增删改查）
+- `getBenefitsData`：福利社数据（查询 `status: 'approved'` 的商品）
+- `exchangeProduct`：商品兑换（事务中扣减库存）
+- `adminReviewProduct`：管理员审核商品
+
+### 7.6 球局卡片状态判断
 
 **蓝色主卡片三种状态**：
 | 场景 | 卡片状态 | 点击跳转 |

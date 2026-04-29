@@ -44,7 +44,12 @@
         </view>
         <view class="field-block">
           <text class="field-label">球房名称</text>
-          <input class="field-input" type="text" placeholder="例如：巅峰台球俱乐部" value="{{form.hallName}}" data-field="hallName" bindinput="onInput" />
+          <view class="field-input-wrap">
+            <input class="field-input field-input-pad-right" type="text" placeholder="请点击右侧图标在地图上选择球房位置" value="{{form.hallName}}" disabled="true" />
+            <view class="field-suffix-icon-wrap" catchtap="onChooseLocation">
+              <image class="field-suffix-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
+            </view>
+          </view>
         </view>
         <view class="field-block">
           <text class="field-label">详细地址</text>

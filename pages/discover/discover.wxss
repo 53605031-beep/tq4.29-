@@ -188,6 +188,41 @@
   letter-spacing: 0.5rpx;
 }
 
+/* 击打楚秉杰入口角标 */
+.game-entry-card {
+  position: relative;
+  overflow: visible !important;
+}
+
+.red-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  width: 44rpx;
+  height: 44rpx;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(239, 68, 68, 0.6);
+  z-index: 10;
+  animation: badge-pulse 1.5s ease-in-out infinite;
+}
+
+.badge-text {
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 900;
+  line-height: 1;
+  margin-top: -2rpx;
+}
+
+@keyframes badge-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4rpx 16rpx rgba(239, 68, 68, 0.6); }
+  50% { transform: scale(1.1); box-shadow: 0 6rpx 24rpx rgba(239, 68, 68, 0.8); }
+}
+
 /* ========== 卡片文字 ========== */
 .card-content {
   display: flex;

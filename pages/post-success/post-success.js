@@ -63,9 +63,12 @@ Page({
   },
 
   onShareAppMessage() {
+    const { matchId } = this.data;
     return {
       title: "来打球吧！我在等球友加入",
-      path: `/pages/home/home`
+      path: matchId
+        ? `/pages/join-match-detail/join-match-detail?matchId=${matchId}`
+        : `/pages/home/home`
     };
   },
 

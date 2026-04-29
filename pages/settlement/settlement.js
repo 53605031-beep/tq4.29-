@@ -1,7 +1,9 @@
 const gameApi = require('../../apis/game.js');
+const { getNavLayout } = require('../../utils/system.js');
 
 Page({
   data: {
+    statusBarHeight: 20,
     venue: '加载中...',
     matchId: '',
     matchDetail: null,
@@ -28,18 +30,23 @@ Page({
     playerBDots: [],
 
     duration: '--:--',
-    scoreChange: '+0',
+    matchStartTime: 0,
+    playerAPointsChange: '+0',
+    playerBPointsChange: '+0',
 
     scoreSubmitted: false
   },
 
   onLoad(options) {
     console.log('Settlement page loaded with options:', options);
+    const nav = getNavLayout();
+    this.setData({ statusBarHeight: nav.statusBarHeight });
     if (options.matchId) {
       this.setData({ matchId: options.matchId });
       this.loadMatchDetail(options.matchId);
     } else {
       this.initDots();
+      this.calcScoreChange();
     }
   },
 
@@ -66,35 +73,41 @@ Page({
       }
 
       const players = detail.players || [];
+      const playerAData = players[0] ? {
+        name: players[0].name,
+        avatar: players[0].avatar || '/images/avatar-placeholder-1.svg',
+        isWinner: detail.result?.winnerId === players[0].id,
+        score: detail.result?.winnerId === players[0].id
+          ? (detail.result?.winnerScore || 0)
+          : (detail.result?.loserScore || 0),
+        maxScore: detail.gameFormat || 7,
+        id: players[0].id,
+        frameType: this.getFrameType(players[0].totalScore || 0)
+      } : this.data.playerA;
+
+      const playerBData = players[1] ? {
+        name: players[1].name,
+        avatar: players[1].avatar || '/images/avatar-placeholder-2.svg',
+        isWinner: detail.result?.winnerId === players[1].id,
+        score: detail.result?.winnerId === players[1].id
+          ? (detail.result?.winnerScore || 0)
+          : (detail.result?.loserScore || 0),
+        maxScore: detail.gameFormat || 7,
+        id: players[1].id,
+        frameType: this.getFrameType(players[1].totalScore || 0)
+      } : this.data.playerB;
 
       this.setData({
         venue: detail.venueName || '未知场馆',
         matchDetail: detail,
+        matchStartTime: detail.matchStartTime || Date.now(),
         maxScore: detail.gameFormat || 7,
-
-        playerA: players[0] ? {
-          name: players[0].name,
-          avatar: players[0].avatar || '/images/avatar-placeholder-1.svg',
-          isWinner: detail.result?.winnerId === players[0].id,
-          score: detail.result?.winnerId === players[0].id
-            ? (detail.result?.winnerScore || 0)
-            : (detail.result?.loserScore || 0),
-          maxScore: detail.gameFormat || 7,
-          id: players[0].id
-        } : this.data.playerA,
-
-        playerB: players[1] ? {
-          name: players[1].name,
-          avatar: players[1].avatar || '/images/avatar-placeholder-2.svg',
-          isWinner: detail.result?.winnerId === players[1].id,
-          score: detail.result?.winnerId === players[1].id
-            ? (detail.result?.winnerScore || 0)
-            : (detail.result?.loserScore || 0),
-          maxScore: detail.gameFormat || 7,
-          id: players[1].id
-        } : this.data.playerB
+        playerA: playerAData,
+        playerB: playerBData
       }, () => {
         this.initDots();
+        this.calcScoreChange();
+        this.refreshPointsPreview();
       });
     } catch (err) {
       console.error('加载球局详情失败:', err);
@@ -130,14 +143,30 @@ Page({
     const player = e.currentTarget.dataset.player;
     const score = parseInt(e.detail.value) || 0;
     const key = player === 'A' ? 'playerA' : 'playerB';
-    const otherKey = player === 'A' ? 'playerB' : 'playerA';
     const maxScore = this.data.maxScore;
 
-    this.setData({
-      [key]: { ...this.data[key], score: Math.min(Math.max(score, 0), maxScore) }
-    });
+    const newPlayerA = {
+      ...this.data.playerA,
+      score: player === 'A' ? Math.min(Math.max(score, 0), maxScore) : this.data.playerA.score
+    };
+    const newPlayerB = {
+      ...this.data.playerB,
+      score: player === 'B' ? Math.min(Math.max(score, 0), maxScore) : this.data.playerB.score
+    };
 
-    this.initDots();
+    // 根据新分数重新计算胜负
+    newPlayerA.isWinner = newPlayerA.score > newPlayerB.score;
+    newPlayerB.isWinner = newPlayerB.score > newPlayerA.score;
+    if (newPlayerA.score === newPlayerB.score) {
+      newPlayerA.isWinner = false;
+      newPlayerB.isWinner = false;
+    }
+
+    this.setData({ playerA: newPlayerA, playerB: newPlayerB }, () => {
+      this.initDots();
+      this.calcScoreChange();
+      this.refreshPointsPreview();
+    });
   },
 
   onSetWinner(e) {
@@ -160,8 +189,47 @@ Page({
       score: player === 'B' ? winScore : loseScore
     };
 
-    this.setData({ playerA: newPlayerA, playerB: newPlayerB });
-    this.initDots();
+    this.setData({ playerA: newPlayerA, playerB: newPlayerB }, () => {
+      this.initDots();
+      this.calcScoreChange();
+      this.refreshPointsPreview();
+    });
+  },
+
+  calcScoreChange() {
+    const { playerA, playerB } = this.data;
+    if (playerA.score === playerB.score) {
+      this.setData({ playerAPointsChange: '+0', playerBPointsChange: '+0' });
+      return;
+    }
+    const playerAWin = playerA.score > playerB.score;
+    this.setData({
+      playerAPointsChange: playerAWin ? '+6' : '+2',
+      playerBPointsChange: playerAWin ? '+2' : '+6'
+    });
+  },
+
+  async refreshPointsPreview() {
+    const { playerA, playerB } = this.data;
+    if (playerA.score === playerB.score) return;
+    if (!playerA.id || !playerB.id) return;
+
+    try {
+      const playerAWin = playerA.score > playerB.score;
+      const winnerId = playerAWin ? playerA.id : playerB.id;
+      const loserId = playerAWin ? playerB.id : playerA.id;
+
+      const res = await gameApi.getPointsPreview(winnerId, loserId);
+      if (res && res.success) {
+        const { winnerPoints, loserPoints } = res.data;
+        this.setData({
+          playerAPointsChange: playerAWin ? `+${winnerPoints}` : `+${loserPoints}`,
+          playerBPointsChange: playerAWin ? `+${loserPoints}` : `+${winnerPoints}`
+        });
+      }
+    } catch (err) {
+      console.error('refreshPointsPreview error:', err);
+    }
   },
 
   // 点击圆点增加分数
@@ -169,7 +237,6 @@ Page({
     const { player, num } = e.currentTarget.dataset;
     const { playerA, playerB } = this.data;
 
-    // 更新点击玩家的分数
     const newPlayerA = { ...playerA };
     const newPlayerB = { ...playerB };
 
@@ -179,17 +246,18 @@ Page({
       newPlayerB.score = num;
     }
 
-    // 自动判断胜负：分数高的获胜
     newPlayerA.isWinner = newPlayerA.score > newPlayerB.score;
     newPlayerB.isWinner = newPlayerB.score > newPlayerA.score;
-    // 如果分数相同，都不是胜者
     if (newPlayerA.score === newPlayerB.score) {
       newPlayerA.isWinner = false;
       newPlayerB.isWinner = false;
     }
 
-    this.setData({ playerA: newPlayerA, playerB: newPlayerB });
-    this.initDots();
+    this.setData({ playerA: newPlayerA, playerB: newPlayerB }, () => {
+      this.initDots();
+      this.calcScoreChange();
+      this.refreshPointsPreview();
+    });
   },
 
   async onConfirmSettlement() {
@@ -264,12 +332,13 @@ Page({
       });
 
       if (result.success) {
-        const points = result.data?.result || {};
+        const elapsed = this.data.matchStartTime
+          ? Date.now() - this.data.matchStartTime
+          : 0;
 
         this.setData({
-          scoreChange: `+${points.winnerPoints || 0}`,
+          duration: this.formatDuration(elapsed),
           scoreSubmitted: true,
-          // 结算后更新胜负状态
           playerA: { ...playerA, isWinner: playerAWin },
           playerB: { ...playerB, isWinner: !playerAWin }
         });
@@ -297,5 +366,87 @@ Page({
 
   onHome() {
     wx.switchTab({ url: '/pages/home/home' });
+  },
+
+  onPlayerTap(e) {
+    const { player } = e.currentTarget.dataset;
+    const playerData = player === 'A' ? this.data.playerA : this.data.playerB;
+    if (!playerData || !playerData.id) return;
+
+    const MAX_POINTS = 70;
+    const progressPercent = Math.min(100, Math.floor(((playerData.currentMonthPoints || 0) / MAX_POINTS) * 100));
+    const playerLevel = this.calculateLevel(playerData.currentMonthPoints || 0);
+
+    this.setData({
+      showPlayerModal: true,
+      selectedPlayer: {
+        name: playerData.name,
+        avatar: playerData.avatar,
+        frameType: playerData.frameType,
+        level: playerLevel,
+        rankName: this.getRankName(playerData.totalScore || 0),
+        winCount: playerData.winCount || 0,
+        loseCount: playerData.loseCount || 0,
+        totalMatches: playerData.totalMatches || 0,
+        winRate: playerData.winRate || '0%',
+        currentMonthPoints: playerData.currentMonthPoints || 0,
+        historicalMaxPoints: playerData.historicalMaxPoints || 0,
+        maxPoints: MAX_POINTS,
+        progressPercent
+      }
+    });
+  },
+
+  onClosePlayerModal() {
+    this.setData({
+      showPlayerModal: false,
+      selectedPlayer: null
+    });
+  },
+
+  calculateLevel(score) {
+    if (score < 1) return 1;
+    if (score <= 5) return Math.floor(score * 4) + 1;
+    if (score <= 10) return Math.floor((score - 5) * 2) + 21;
+    if (score <= 20) return Math.floor(score - 5) + 26;
+    if (score <= 30) return Math.floor((score - 20) * 1.5) + 36;
+    if (score <= 50) return Math.floor((score - 30) * 2) + 51;
+    if (score <= 80) return Math.floor((score - 50) * 1) + 91;
+    if (score <= 150) return Math.floor((score - 80) * 0.4) + 121;
+    if (score <= 300) return Math.floor((score - 150) * 0.17) + 149;
+    if (score <= 800) return Math.floor((score - 300) * 0.04) + 174;
+    if (score <= 1500) return Math.floor((score - 800) * 0.02) + 194;
+    if (score <= 2500) return Math.floor((score - 1500) * 0.01) + 208;
+    return 218;
+  },
+
+  getRankName(score) {
+    if (score >= 2500) return "大师";
+    if (score >= 2000) return "钻石";
+    if (score >= 1500) return "铂金";
+    if (score >= 1000) return "黄金";
+    if (score >= 500) return "白银";
+    return "青铜";
+  },
+
+  formatDuration(ms) {
+    if (!ms || ms <= 0) return '--:--';
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  },
+
+  getFrameType(score) {
+    if (score >= 2500) return "master";
+    if (score >= 2000) return "diamond";
+    if (score >= 1500) return "platinum";
+    if (score >= 1000) return "gold";
+    if (score >= 500) return "silver";
+    return "bronze";
   }
 });

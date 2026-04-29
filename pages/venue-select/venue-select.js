@@ -1,5 +1,6 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { getVenueList } = require("../../apis/user.js");
+const app = getApp();
 
 Page({
   data: {
@@ -8,13 +9,17 @@ Page({
     selectedIndex: -1,
     currentVenueId: '',
     venues: [],
-    isLoading: true
+    isLoading: true,
+    scene: ''
   },
 
   onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
-    this.setData({ currentVenueId: options.venueId || '' });
+    this.setData({ 
+      currentVenueId: options.venueId || '',
+      scene: options.scene || ''
+    });
     this.loadVenues();
   },
 
@@ -56,19 +61,34 @@ Page({
   },
 
   onConfirm() {
-    const { selectedIndex, venues } = this.data;
+    const { selectedIndex, venues, scene } = this.data;
     if (selectedIndex < 0) {
       wx.showToast({ title: "请先选择球房", icon: "none" });
       return;
     }
     const venue = venues[selectedIndex];
+    const venueId = venue.id || venue._id || '';
+    const venueName = venue.name || '';
+
+    app.globalData.currentVenueId = venueId;
+    app.globalData.currentVenueName = venueName;
+    wx.setStorageSync('currentVenueId', venueId);
+    wx.setStorageSync('currentVenueName', venueName);
+
+    if (scene === 'benefits') {
+      wx.redirectTo({
+        url: `/pages/benefits/benefits?venueId=${venueId}`
+      });
+      return;
+    }
+
     const pages = getCurrentPages();
     const prevPage = pages[pages.length - 2];
     if (prevPage) {
       prevPage.setData({
         venue: {
-          id: venue.id || venue._id || '',
-          name: venue.name,
+          id: venueId,
+          name: venueName,
           address: venue.address || '',
           location: venue.location || null
         }

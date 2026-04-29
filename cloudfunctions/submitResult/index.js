@@ -8,37 +8,38 @@ const _ = db.command;
  * 提交比赛结果并更新积分
  *
  * 积分规则：
- * - 胜者得 5 积分
- * - 败者得 2 积分
+ * - 胜者得 3 积分
+ * - 败者得 1 积分
+ * - 每月前 5 场 2 倍积分
+ * 
+ * 薄荷豆规则：
+ * - 胜者得 15 薄荷豆
+ * - 败者得 5 薄荷豆
  */
 
 // 基础积分常量
-const WIN_POINTS = 5;
-const LOSE_POINTS = 2;
+const WIN_POINTS = 3;
+const LOSE_POINTS = 1;
+const MULTIPLIER_GAMES = 5;
+const MULTIPLIER = 2;
 
-// 天梯升级所需积分阈值
-const LADDER_UPGRADE_THRESHOLD = 200;
-const LADDER_DOWNGRADE_THRESHOLD = -50;
-
-/**
- * 计算一场比赛的积分变动
- */
-function calcPoints(winnerScore, loserScore) {
-  return { winnerPoints: WIN_POINTS, loserPoints: LOSE_POINTS };
-}
+// 薄荷豆常量
+const WIN_BEANS = 15;
+const LOSE_BEANS = 5;
 
 /**
- * 计算天梯积分变动
+ * 计算本月积分（考虑 2 倍积分）
  */
-function calcLadderPointsChange(winnerScore, loserScore, currentLadderPoints) {
-  const gap = winnerScore - loserScore;
-  // 大比分胜利额外奖励天梯积分
-  if (gap >= 3) {
-    return LADDER_UPGRADE_THRESHOLD;
-  } else if (gap >= 1) {
-    return Math.floor(gap * 10);
-  }
-  return 0;
+function calcPoints(winnerCurrentMonthGames, loserCurrentMonthGames) {
+  const winnerMultiplier = winnerCurrentMonthGames < MULTIPLIER_GAMES ? MULTIPLIER : 1;
+  const loserMultiplier = loserCurrentMonthGames < MULTIPLIER_GAMES ? MULTIPLIER : 1;
+  
+  return {
+    winnerPoints: WIN_POINTS * winnerMultiplier,
+    loserPoints: LOSE_POINTS * loserMultiplier,
+    winnerBeans: WIN_BEANS,
+    loserBeans: LOSE_BEANS
+  };
 }
 
 exports.main = async (event, context) => {
@@ -78,9 +79,22 @@ exports.main = async (event, context) => {
       return { success: false, error: '该球局已结算' };
     }
 
-    // 计算积分
-    const { winnerPoints, loserPoints } = calcPoints(winnerScore, loserScore);
-    const ladderChange = calcLadderPointsChange(winnerScore, loserScore, 0);
+    // 查询双方当前本月已打场次
+    const [winnerUser, loserUser] = await Promise.all([
+      db.collection('users').where({ userId: winnerId }).get(),
+      db.collection('users').where({ userId: loserId }).get()
+    ]);
+
+    const winnerData = winnerUser.data[0] || {};
+    const loserData = loserUser.data[0] || {};
+
+    const winnerCurrentMonthGames = (winnerData.currentMonthWins || 0) + (winnerData.currentMonthLosses || 0);
+    const loserCurrentMonthGames = (loserData.currentMonthWins || 0) + (loserData.currentMonthLosses || 0);
+
+    // 计算积分和薄荷豆
+    const { winnerPoints, loserPoints, winnerBeans, loserBeans } = calcPoints(
+      winnerCurrentMonthGames, loserCurrentMonthGames
+    );
 
     // 更新球局状态和结果
     console.log('submitResult: 更新球局状态为 completed, matchId:', matchId);
@@ -109,27 +123,38 @@ exports.main = async (event, context) => {
         loserScore,
         winnerPoints,
         loserPoints,
+        winnerBeans,
+        loserBeans,
         createdAt: db.serverDate()
       }
     });
 
     // 更新胜者用户统计
+    const newWinnerMonthPoints = (winnerData.currentMonthPoints || 0) + winnerPoints;
+    const newWinnerMonthWins = (winnerData.currentMonthWins || 0) + 1;
     await db.collection('users').where({ userId: winnerId }).update({
       data: {
         totalMatches: _.inc(1),
         winMatches: _.inc(1),
         totalScore: _.inc(winnerPoints),
-        ladderPoints: _.inc(ladderChange),
+        currentMonthPoints: newWinnerMonthPoints,
+        currentMonthWins: newWinnerMonthWins,
+        mintBeans: _.inc(winnerBeans),
         updatedAt: db.serverDate()
       }
     });
 
     // 更新败者用户统计
+    const newLoserMonthPoints = (loserData.currentMonthPoints || 0) + loserPoints;
+    const newLoserMonthLosses = (loserData.currentMonthLosses || 0) + 1;
     await db.collection('users').where({ userId: loserId }).update({
       data: {
         totalMatches: _.inc(1),
         winMatches: _.inc(0),
         totalScore: _.inc(loserPoints),
+        currentMonthPoints: newLoserMonthPoints,
+        currentMonthLosses: newLoserMonthLosses,
+        mintBeans: _.inc(loserBeans),
         updatedAt: db.serverDate()
       }
     });
@@ -154,9 +179,12 @@ exports.main = async (event, context) => {
           loserScore,
           winnerPoints,
           loserPoints,
+          winnerBeans,
+          loserBeans,
           winnerTotalScore: winnerInfo.totalScore || 0,
           loserTotalScore: loserInfo.totalScore || 0,
-          ladderPointsChange: ladderChange
+          winnerMintBeans: winnerInfo.mintBeans || 0,
+          loserMintBeans: loserInfo.mintBeans || 0
         }
       }
     };

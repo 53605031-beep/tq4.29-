@@ -1,7 +1,8 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "match-card": "/components/match-card/match-card"
+    "match-card": "/components/match-card/match-card",
+    "player-card-modal": "/components/player-card-modal/player-card-modal"
   },
   "navigationBarTitleText": "对战记录"
 }

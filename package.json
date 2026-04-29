@@ -1,0 +1,8 @@
+{
+  "name": "hobby-share-assistant",
+  "version": "1.0.0",
+  "description": "台球约球小程序",
+  "dependencies": {
+    "@babel/runtime": "^7.22.6"
+  }
+}

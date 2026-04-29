@@ -26,6 +26,22 @@ exports.main = async (event, context) => {
   }
 };
 
+async function resolveCloudUrls(cloud, urlList) {
+  const cloudUrls = urlList.filter(u => u && u.startsWith('cloud://'));
+  if (cloudUrls.length === 0) return {};
+  const uniqueUrls = [...new Set(cloudUrls)];
+  const tempRes = await cloud.getTempFileURL({ fileList: uniqueUrls });
+  const mapping = {};
+  (tempRes.fileList || []).forEach(item => {
+    if (item.status === 0 && item.tempFileURL) mapping[item.fileID] = item.tempFileURL;
+  });
+  return mapping;
+}
+
+function applyCloudMapping(obj, mapping) {
+  if (obj.avatar && mapping[obj.avatar]) obj.avatar = mapping[obj.avatar];
+}
+
 /**
  * 获取当前用户进行中的球局
  */
@@ -85,6 +101,14 @@ async function getOngoingMatch(openId) {
     console.error('获取当前用户信息失败:', e);
   }
 
+  const cloudUrls = [
+    myInfo.avatar,
+    ...playersInfo.map(p => p.avatar)
+  ];
+  const mapping = await resolveCloudUrls(cloud, cloudUrls);
+  applyCloudMapping(myInfo, mapping);
+  playersInfo.forEach(p => applyCloudMapping(p, mapping));
+
   return {
     success: true,
     data: {
@@ -104,6 +128,10 @@ async function getOngoingMatch(openId) {
  * 获取用户发起的招募中的球局
  */
 async function getHostedRecruitingMatch(openId) {
+  // 计算过期阈值（当前时间 + 30分钟缓冲）
+  const expireThreshold = new Date(new Date().getTime() + 30 * 60 * 1000);
+  const expireThresholdStr = `${expireThreshold.getFullYear()}-${String(expireThreshold.getMonth() + 1).padStart(2, '0')}-${String(expireThreshold.getDate()).padStart(2, '0')}T${String(expireThreshold.getHours()).padStart(2, '0')}:${String(expireThreshold.getMinutes()).padStart(2, '0')}:00`;
+
   const matchRes = await db.collection('matches')
     .where({
       hostId: openId,
@@ -118,8 +146,25 @@ async function getHostedRecruitingMatch(openId) {
   }
 
   const match = matchRes.data[0];
+
+  // 如果是招募中且已过期，返回 null（前端不显示蓝色主卡片）
+  if (match.status === 'recruiting' && match.matchTime <= expireThresholdStr) {
+    return { success: true, data: null };
+  }
+
   const players = match.players || [];
-  
+  const playersForReturn = players.map(p => ({
+    id: p.userId,
+    name: p.nickName || '玩家',
+    avatar: p.avatarUrl || '',
+    isHost: p.userId === match.hostId
+  }));
+
+  // 解析云存储头像 URL
+  const cloudUrls = [playersForReturn.map(p => p.avatar)];
+  const mapping = await resolveCloudUrls(cloud, cloudUrls.flat());
+  playersForReturn.forEach(p => applyCloudMapping(p, mapping));
+
   return {
     success: true,
     data: {
@@ -140,12 +185,7 @@ async function getHostedRecruitingMatch(openId) {
       payType: match.payType || 'aa',
       status: match.status,
       host: { name: '我', avatar: '' },
-      players: players.map(p => ({
-        id: p.userId,
-        name: p.nickName || '玩家',
-        avatar: p.avatarUrl || '',
-        isHost: p.userId === match.hostId
-      })),
+      players: playersForReturn,
       isJoined: true,
       isHost: true
     }

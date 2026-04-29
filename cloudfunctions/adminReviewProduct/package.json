@@ -1,0 +1,9 @@
+{
+  "name": "adminReviewProduct",
+  "version": "1.0.0",
+  "description": "管理员审核商品云函数（通过/驳回/获取待审核列表）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

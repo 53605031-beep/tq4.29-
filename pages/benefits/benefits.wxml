@@ -1,65 +1,154 @@
 <view class="page">
-  <view class="main-scroll">
+  <scroll-view
+    class="main-scroll"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+  >
     <view class="main-inner">
-      <!-- 消息通知横幅 -->
-      <notification-bar />
 
-      <view class="venue-block">
-        <text class="venue-label">当前选择球房</text>
-        <view class="venue-card" bindtap="onVenueTap">
-          <image
-            class="venue-pin"
-            src="/images/icons/icon-location.svg"
-            mode="aspectFit"
-          />
-          <text class="venue-name">{{venueName}}</text>
-          <image
-            class="venue-chevron"
-            src="/images/icons/icon-expand-more.svg"
-            mode="aspectFit"
-          />
-        </view>
-      </view>
-
-      <view class="balance-card">
-        <view class="balance-grid">
-          <view class="balance-col balance-col-left">
-            <text class="balance-label">总积分资产</text>
-            <view class="balance-value-row">
-              <text class="balance-num">{{totalPoints}}</text>
-              <text class="balance-unit">积分</text>
-            </view>
+      <!-- 球房选择 + 薄荷豆资产合并卡片 -->
+      <view class="venue-balance-card">
+        <view class="venue-header" bindtap="onVenueTap">
+          <view class="venue-icon-wrap">
+            <image
+              class="venue-icon"
+              src="/images/icons/icon-location.svg"
+              mode="aspectFit"
+            />
           </view>
-          <view class="balance-col">
-            <text class="balance-label">当前球房可用</text>
-            <view class="balance-value-row">
-              <text class="balance-num">{{venuePoints}}</text>
-              <text class="balance-unit">积分</text>
+          <view class="venue-info">
+            <text class="venue-label">当前球房</text>
+            <view class="venue-name-row">
+              <text class="venue-name">{{venueName || '点击选择球房'}}</text>
+              <image
+                class="venue-chevron"
+                src="/images/icons/icon-expand-more.svg"
+                mode="aspectFit"
+              />
             </view>
           </view>
         </view>
+
+        <view class="balance-section">
+          <view class="balance-divider"></view>
+          <view class="balance-row">
+            <view class="balance-item">
+              <text class="balance-label">薄荷豆余额</text>
+              <view class="balance-value-row">
+                <text class="balance-num">{{venuePoints}}</text>
+                <text class="balance-unit">豆</text>
+              </view>
+              <text class="balance-hint">仅在当前球房可用</text>
+            </view>
+            <view class="balance-item balance-item-total">
+              <text class="balance-label">累计获得</text>
+              <view class="balance-value-row">
+                <text class="balance-num balance-num-total">{{totalEarned}}</text>
+              </view>
+              <text class="balance-hint balance-hint-total">历史总计</text>
+            </view>
+          </view>
+        </view>
       </view>
 
-      <view class="category-wrap">
-        <view
-          wx:for="{{categories}}"
-          wx:key="id"
-          class="category-pill {{activeCategory === index ? 'category-pill-on' : ''}}"
-          data-index="{{index}}"
-          bindtap="onCategoryTap"
+      <!-- 限量相框专区 -->
+      <view class="frames-section" wx:if="{{frameList.length > 0}}">
+        <view class="frames-header">
+          <view class="frames-title-wrap">
+            <image
+              class="frames-icon"
+              src="/images/icons/icon-auto-awesome.svg"
+              mode="aspectFit"
+            />
+            <text class="frames-title">限量相框专区</text>
+            <view class="frames-badge">
+              <text class="frames-badge-text">LIMITED</text>
+            </view>
+          </view>
+          <view class="frames-more">
+            <text class="frames-more-text">查看全部</text>
+          </view>
+        </view>
+
+        <text class="frames-tip">兑换后在全局球房头像框可见</text>
+
+        <scroll-view
+          class="frames-scroll"
+          scroll-x
+          enhanced
+          show-scrollbar="{{false}}"
         >
-          <text class="category-text">{{item.label}}</text>
-        </view>
+          <view class="frames-list">
+            <block wx:for="{{frameList}}" wx:for-item="frame" wx:key="id">
+              <view
+                class="frame-card {{frame.stock === 0 ? 'frame-card-disabled' : ''}} {{frame.uniqueOwned ? 'frame-card-owned' : ''}}"
+                bindtap="onFrameTap"
+                data-id="{{frame.id}}"
+                hover-class="frame-card-press"
+              >
+                <view class="frame-img-wrap">
+                  <image
+                    class="frame-img"
+                    src="{{frame.image}}"
+                    mode="aspectFill"
+                  />
+                  <view class="frame-stock-badge" wx:if="{{frame.stock > 0 && frame.stock <= 10}}">
+                    <text class="frame-stock-text">仅剩{{frame.stock}}</text>
+                  </view>
+                  <view class="frame-sold-out" wx:if="{{frame.stock === 0}}">
+                    <text class="frame-sold-text">已兑完</text>
+                  </view>
+                  <view class="frame-unique" wx:if="{{frame.uniqueOwned}}">
+                    <text class="frame-unique-text">已拥有</text>
+                  </view>
+                </view>
+                <view class="frame-info">
+                  <text class="frame-name">{{frame.name}}</text>
+                  <view class="frame-price-row">
+                    <text class="frame-price-num">{{frame.price}}</text>
+                    <text class="frame-price-unit">豆</text>
+                    <view class="frame-price-tag {{venuePoints >= frame.price ? '' : 'frame-price-tag-disabled'}}">
+                      <text class="frame-price-tag-text">{{venuePoints >= frame.price ? '可兑换' : '豆不足'}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
       </view>
 
+      <!-- 分类筛选 -->
+      <view class="category-wrap">
+        <block wx:for="{{categories}}" wx:key="id">
+          <view
+            class="category-pill {{activeCategory === index ? 'category-pill-on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onCategoryTap"
+          >
+            <text class="category-text">{{item.label}}</text>
+            <view class="category-count" wx:if="{{item.count > 0}}">
+              <text class="category-count-text">{{item.count}}</text>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 商品列表 -->
       <view class="product-section">
         <block wx:for="{{layoutRows}}" wx:key="id">
+
+          <!-- 双列网格商品 -->
           <view wx:if="{{item.type === 'pair'}}" class="grid-row">
             <view
               wx:for="{{item.items}}"
               wx:for-item="prod"
               wx:key="id"
-              class="product-card"
+              class="product-card {{prod.canExchange ? '' : 'product-card-disabled'}}"
+              hover-class="product-card-press"
+              bindtap="onProductTap"
+              data-id="{{prod.id}}"
             >
               <view class="product-img-wrap">
                 <image
@@ -67,7 +156,12 @@
                   src="{{prod.image}}"
                   mode="aspectFill"
                 />
-                <view wx:if="{{prod.hot}}" class="product-hot">HOT</view>
+                <view class="product-status-badge">
+                  <text class="product-status-text">{{prod.canExchange ? '可兑换' : '豆不足'}}</text>
+                </view>
+                <view class="product-hot" wx:if="{{prod.hot}}">
+                  <text class="product-hot-text">HOT</text>
+                </view>
               </view>
               <view class="product-body">
                 <text class="product-title">{{prod.title}}</text>
@@ -75,16 +169,14 @@
                 <view class="product-foot">
                   <view class="product-points">
                     <text class="product-points-num">{{prod.points}}</text>
-                    <text class="product-points-unit">积分</text>
+                    <text class="product-points-unit">豆</text>
                   </view>
                   <view
-                    class="product-arrow-btn"
-                    data-id="{{prod.id}}"
-                    bindtap="onProductGo"
+                    class="product-arrow-btn {{prod.canExchange ? '' : 'product-arrow-btn-disabled'}}"
                   >
                     <image
                       class="product-arrow-icon"
-                      src="/images/icons/icon-arrow-forward-primary.svg"
+                      src="/images/icons/icon-arrow-forward.svg"
                       mode="aspectFit"
                     />
                   </view>
@@ -93,13 +185,17 @@
             </view>
           </view>
 
-          <view wx:else class="product-featured">
+          <!-- 限定款全宽横排 -->
+          <view wx:else class="product-featured {{item.item.canExchange ? '' : 'product-featured-disabled'}}">
             <view class="featured-img-col">
               <image
                 class="featured-img"
                 src="{{item.item.image}}"
                 mode="aspectFill"
               />
+              <view class="featured-tag-overlay" wx:if="{{item.item.limited}}">
+                <text class="featured-tag-text">LIMITED</text>
+              </view>
             </view>
             <view class="featured-content">
               <text class="featured-tag">{{item.item.tag}}</text>
@@ -108,14 +204,14 @@
               <view class="featured-foot">
                 <view class="featured-points">
                   <text class="featured-points-num">{{item.item.points}}</text>
-                  <text class="featured-points-unit">积分</text>
+                  <text class="featured-points-unit">豆</text>
                 </view>
                 <view
-                  class="featured-btn"
+                  class="featured-btn {{item.item.canExchange ? '' : 'featured-btn-disabled'}}"
                   data-id="{{item.item.id}}"
                   bindtap="onFeaturedExchange"
                 >
-                  <text class="featured-btn-text">立即兑换</text>
+                  <text class="featured-btn-text">{{item.item.canExchange ? '立即兑换' : '豆不足'}}</text>
                 </view>
               </view>
             </view>
@@ -124,5 +220,5 @@
       </view>
     </view>
     <view class="scroll-bottom-spacer"></view>
-  </view>
+  </scroll-view>
 </view>

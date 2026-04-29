@@ -13,10 +13,11 @@ Component({
     isHost: false,
     isPlaying: false,
     isFull: false,
-    tagType: "tertiary",  // 标签类型
-    tagText: "招募中",      // 标签文字
-    payTypeTag: "",   // 付费方式标签
-    formatTag: ""     // 赛制标签
+    isExpired: false,
+    tagType: "tertiary",
+    tagText: "招募中",
+    payTypeTag: "",
+    formatTag: ""
   },
   observers: {
     item(val) {
@@ -52,15 +53,21 @@ Component({
       const isPlaying = val.status === 'waiting' || val.status === 'playing' || val.status === 'ongoing';
       const isRecruiting = val.status === 'recruiting';
       const isFull = val.isFull || false;
+      const isExpired = val.isExpired || false;
 
-      const capacityLine = isFull 
-        ? '已满员'
-        : (total !== "" ? `${val.needText || ""} / ${total}` : val.needText || "");
+      const capacityLine = isExpired
+        ? '已过期'
+        : (isFull 
+          ? '已满员'
+          : (total !== "" ? `${val.needText || ""} / ${total}` : val.needText || ""));
 
-      // 处理标签（优先级：已加入 > 进行中 > 已满员 > 招募中）
+      // 处理标签（优先级：已过期 > 已加入 > 进行中 > 已满员 > 我发起 > 招募中）
       let tagType = "tertiary";
       let tagText = "招募中";
-      if (isJoined) {
+      if (isExpired) {
+        tagType = "default";
+        tagText = "已过期";
+      } else if (isJoined) {
         tagType = "green";
         tagText = "已加入";
       } else if (isPlaying) {
@@ -91,6 +98,7 @@ Component({
         isHost,
         isPlaying,
         isFull,
+        isExpired,
         tagType,
         tagText,
         payTypeTag,
@@ -116,13 +124,17 @@ Component({
       const id = this.data.item?.id;
 
       if (id) {
-        // 统一触发导航事件
         this.triggerEvent("navtap", {
           address: this.data.item.address || '',
           location: this.data.item.location || null,
           matchId: id
         });
       }
+    },
+    onHostAvatarError() {
+      this.setData({
+        'item.host.avatar': '/images/avatar-placeholder-1.svg'
+      });
     }
   }
 });

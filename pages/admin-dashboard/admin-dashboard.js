@@ -5,18 +5,27 @@ Page({
   data: {
     statusBarHeight: 20,
     currentTab: 0,
+    currentSubTab: 0,
     updateTag: "最后更新: --:--",
     merchantApps: [],
     venueApps: [],
     userLaunches: [],
     isLoading: true,
     isMetricsLoading: true,
+
+    pendingProducts: [],
+    isLoadingProducts: false,
+
+    virtualProducts: [],
+    isLoadingVirtual: false,
+
     metrics: {
       totalUsers: 0,
       totalVenues: 0,
       pendingReviews: 0,
       pendingMerchantApps: 0,
       pendingVenueApps: 0,
+      pendingProducts: 0,
       todayMatches: 0,
       todayPoints: 0,
       todayLaunches: 0,
@@ -30,6 +39,15 @@ Page({
     this.loadMetrics();
     this.loadAll();
     this.loadUserLaunches();
+    this.loadPendingProducts();
+    this.loadVirtualProducts();
+  },
+
+  onShow() {
+    this.loadMetrics();
+    this.loadAll();
+    this.loadPendingProducts();
+    this.loadVirtualProducts();
   },
 
   async loadMetrics() {
@@ -116,6 +134,63 @@ Page({
     });
   },
 
+  async loadPendingProducts() {
+    this.setData({ isLoadingProducts: true });
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "adminReviewProduct",
+        data: { action: "getPendingList" }
+      });
+      wx.hideLoading();
+      if (res.result && res.result.success) {
+        const products = (res.result.data || []).map(p => {
+          const d = p.createdAt ? new Date(p.createdAt) : new Date();
+          return {
+            productId: p.productId,
+            name: p.name,
+            category: p.category,
+            venueName: p.venueName || '未知球房',
+            mintBeanPrice: p.mintBeanPrice || p.price || 0,
+            stock: p.stock || 0,
+            photoUrls: p.photoUrls || [],
+            date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+            time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+          };
+        });
+        this.setData({
+          pendingProducts: products,
+          isLoadingProducts: false
+        });
+      } else {
+        this.setData({ pendingProducts: [], isLoadingProducts: false });
+      }
+    } catch (e) {
+      console.error('loadPendingProducts error:', e);
+      this.setData({ pendingProducts: [], isLoadingProducts: false });
+    }
+  },
+
+  async loadVirtualProducts() {
+    this.setData({ isLoadingVirtual: true });
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "manageVirtualProduct",
+        data: { action: "list" }
+      });
+      if (res.result && res.result.success) {
+        this.setData({
+          virtualProducts: res.result.data || [],
+          isLoadingVirtual: false
+        });
+      } else {
+        this.setData({ virtualProducts: [], isLoadingVirtual: false });
+      }
+    } catch (e) {
+      console.error('loadVirtualProducts error:', e);
+      this.setData({ virtualProducts: [], isLoadingVirtual: false });
+    }
+  },
+
   extractRegion(address) {
     if (!address) return '未知';
     const regions = ['朝阳区', '海淀区', '东城区', '西城区', '丰台区', '石景山区', '通州区', '大兴区'];
@@ -127,13 +202,17 @@ Page({
 
   onSwitchTab(e) {
     const { index } = e.currentTarget.dataset;
-    this.setData({ currentTab: index });
+    this.setData({ currentTab: Number(index) });
+  },
+
+  onSwitchSubTab(e) {
+    const { index } = e.currentTarget.dataset;
+    this.setData({ currentSubTab: Number(index) });
   },
 
   async onApprove(e) {
-    const { key } = e.currentTarget.dataset;
-    const tab = this.data.currentTab;
-    const list = tab === 0 ? this.data.merchantApps : this.data.venueApps;
+    const { key, type } = e.currentTarget.dataset;
+    const list = type === 'merchant' ? this.data.merchantApps : this.data.venueApps;
     const app = list.find(a => a.key === key);
     if (!app) return;
 
@@ -145,7 +224,6 @@ Page({
     if (!res.confirm) return;
 
     wx.showLoading({ title: '处理中...', mask: true });
-    const type = tab === 0 ? 'merchant' : 'venue';
     const result = await approveVenue(key, true, type);
     wx.hideLoading();
 
@@ -159,9 +237,8 @@ Page({
   },
 
   async onReject(e) {
-    const { key } = e.currentTarget.dataset;
-    const tab = this.data.currentTab;
-    const list = tab === 0 ? this.data.merchantApps : this.data.venueApps;
+    const { key, type } = e.currentTarget.dataset;
+    const list = type === 'merchant' ? this.data.merchantApps : this.data.venueApps;
     const app = list.find(a => a.key === key);
     if (!app) return;
 
@@ -177,7 +254,6 @@ Page({
     if (res.confirm) {
       const reason = res.content?.trim() || '';
       wx.showLoading({ title: '处理中...', mask: true });
-      const type = tab === 0 ? 'merchant' : 'venue';
       const result = await approveVenue(key, false, type, reason);
       wx.hideLoading();
 
@@ -191,13 +267,110 @@ Page({
     }
   },
 
+  async onApproveProduct(e) {
+    const { id } = e.currentTarget.dataset;
+    const product = this.data.pendingProducts.find(p => p.productId === id);
+    if (!product) return;
+
+    const res = await new Promise(resolve => wx.showModal({
+      title: '审核确认',
+      content: `确定要通过"${product.name}"的上架申请吗？`,
+      confirmText: '通过',
+      confirmColor: '#07c160',
+      success: resolve
+    }));
+    if (!res.confirm) return;
+
+    wx.showLoading({ title: '处理中...', mask: true });
+    try {
+      const cloudRes = await wx.cloud.callFunction({
+        name: "adminReviewProduct",
+        data: {
+          action: "approve",
+          productId: id
+        }
+      });
+      wx.hideLoading();
+      if (cloudRes.result && cloudRes.result.success) {
+        wx.showToast({ title: '审核通过', icon: 'success' });
+        this.loadPendingProducts();
+      } else {
+        wx.showToast({ title: cloudRes.result?.error || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.hideLoading();
+      console.error('onApproveProduct error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+    }
+  },
+
+  async onRejectProduct(e) {
+    const { id } = e.currentTarget.dataset;
+    const product = this.data.pendingProducts.find(p => p.productId === id);
+    if (!product) return;
+
+    const res = await new Promise(resolve => wx.showModal({
+      title: '驳回商品',
+      content: `确定要驳回"${product.name}"的上架申请吗？\n\n如有驳回原因，请填写：`,
+      confirmText: '确定驳回',
+      confirmColor: '#e54d42',
+      editable: true,
+      placeholderText: '请输入驳回原因（选填）',
+      success: resolve
+    }));
+    if (res.confirm) {
+      const reason = res.content?.trim() || '';
+      wx.showLoading({ title: '处理中...', mask: true });
+      try {
+        const cloudRes = await wx.cloud.callFunction({
+          name: "adminReviewProduct",
+          data: {
+            action: "reject",
+            productId: id,
+            reason: reason
+          }
+        });
+        wx.hideLoading();
+        if (cloudRes.result && cloudRes.result.success) {
+          wx.showToast({ title: '已驳回', icon: 'success' });
+          this.loadPendingProducts();
+        } else {
+          wx.showToast({ title: cloudRes.result?.error || '操作失败', icon: 'none' });
+        }
+      } catch (err) {
+        wx.hideLoading();
+        console.error('onRejectProduct error:', err);
+        wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+      }
+    }
+  },
+
+  onViewProductDetail(e) {
+    const { id } = e.currentTarget.dataset;
+    wx.showToast({ title: "商品详情功能开发中", icon: "none" });
+  },
+
+  onProductSearchTap() {
+    wx.showToast({ title: "搜索功能开发中", icon: "none" });
+  },
+
+  onProductFilterTap() {
+    wx.showToast({ title: "筛选功能开发中", icon: "none" });
+  },
+
+  onAddVirtualProduct() {
+    wx.navigateTo({
+      url: "/pages/virtual-product-add/virtual-product-add"
+    });
+  },
+
   onMenuTap() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/profile/profile" }) });
   },
 
   onViewDetail(e) {
     const { key } = e.currentTarget.dataset;
-    const tab = this.data.currentTab;
+    const tab = this.data.currentSubTab;
     const type = tab === 0 ? 'merchant' : 'venue';
     wx.navigateTo({
       url: `/pages/application-detail/application-detail?id=${key}&type=${type}`

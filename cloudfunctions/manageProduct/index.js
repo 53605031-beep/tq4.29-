@@ -56,24 +56,36 @@ async function handleAdd(OPENID, event) {
     return { success: false, error: '请填写正确的库存' };
   }
 
-  // 验证商家身份：球房属于当前用户
   const venueRes = await db.collection('venues').doc(venueId).get();
   if (!venueRes.data) {
     return { success: false, error: '球房不存在' };
   }
-  if (venueRes.data.applicantId !== OPENID) {
+
+  // 验证商家身份：通过用户信息中的 merchantVenueId
+  const userRes = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+  if (userRes.data.length === 0 || !userRes.data[0].merchantVenueId) {
+    return { success: false, error: '无权操作，请先完成商家入驻' };
+  }
+  if (userRes.data[0].merchantVenueId !== venueId) {
     return { success: false, error: '无权操作此球房的商品' };
   }
 
+  const productId = `product_${Date.now()}`;
+
   const result = await db.collection('products').add({
     data: {
+      productId: productId,
       venueId,
       name: name.trim(),
       category: (category || '').trim(),
+      mintBeanPrice: Number(price),
       price: Number(price),
       stock: Number(stock),
       description: (description || '').trim(),
       photoUrls: photoUrls || [],
+      status: 'pending',
+      reviewStatus: 'pending',
+      reviewNote: '',
       inStock: true,
       deleted: false,
       createdAt: db.serverDate(),
@@ -83,7 +95,7 @@ async function handleAdd(OPENID, event) {
 
   return {
     success: true,
-    data: { productId: result._id }
+    data: { productId: productId }
   };
 }
 
@@ -101,9 +113,12 @@ async function handleUpdate(OPENID, event) {
   }
   const product = productRes.data;
 
-  // 验证商家身份
-  const venueRes = await db.collection('venues').doc(product.venueId).get();
-  if (!venueRes.data || venueRes.data.applicantId !== OPENID) {
+  // 验证商家身份：通过用户信息中的 merchantVenueId
+  const userRes = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+  if (userRes.data.length === 0 || !userRes.data[0].merchantVenueId) {
+    return { success: false, error: '无权操作' };
+  }
+  if (userRes.data[0].merchantVenueId !== product.venueId) {
     return { success: false, error: '无权操作此商品' };
   }
 
@@ -153,9 +168,12 @@ async function handleList(OPENID, event) {
     return { success: false, error: '缺少球房ID' };
   }
 
-  // 验证商家身份
-  const venueRes = await db.collection('venues').doc(venueId).get();
-  if (!venueRes.data || venueRes.data.applicantId !== OPENID) {
+  // 验证商家身份：通过用户信息中的 merchantVenueId
+  const userRes = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+  if (userRes.data.length === 0 || !userRes.data[0].merchantVenueId) {
+    return { success: false, error: '无权查看' };
+  }
+  if (userRes.data[0].merchantVenueId !== venueId) {
     return { success: false, error: '无权查看此球房的商品' };
   }
 
@@ -213,8 +231,12 @@ async function handleGet(OPENID, event) {
   }
   const product = productRes.data;
 
-  const venueRes = await db.collection('venues').doc(product.venueId).get();
-  if (!venueRes.data || venueRes.data.applicantId !== OPENID) {
+  // 验证商家身份：通过用户信息中的 merchantVenueId
+  const userRes = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+  if (userRes.data.length === 0 || !userRes.data[0].merchantVenueId) {
+    return { success: false, error: '无权查看' };
+  }
+  if (userRes.data[0].merchantVenueId !== product.venueId) {
     return { success: false, error: '无权查看此商品' };
   }
 

@@ -26,7 +26,8 @@
     "pages/new-tu/new-tu",
     "pages/product-add/product-add",
     "pages/product-edit/product-edit",
-    "pages/notification-list/notification-list"
+    "pages/notification-list/notification-list",
+    "pages/virtual-product-add/virtual-product-add"
   ],
   "window": {
     "navigationBarTextStyle": "black",
@@ -55,5 +56,6 @@
     ]
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
 }

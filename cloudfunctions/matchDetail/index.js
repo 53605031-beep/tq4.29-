@@ -12,9 +12,8 @@ exports.main = async (event, context) => {
   }
 
   try {
-    // 获取球局信息
     const matchRes = await db.collection('matches').doc(matchId).get();
-    
+
     if (!matchRes.data) {
       return { success: false, error: '球局不存在' };
     }
@@ -22,17 +21,29 @@ exports.main = async (event, context) => {
     const match = matchRes.data;
     const players = match.players || [];
 
-    // 获取所有玩家详情
     const playersDetail = await Promise.all(players.map(async (p) => {
       try {
         const userRes = await db.collection('users').where({ userId: p.userId }).get();
         if (userRes.data.length > 0) {
+          const u = userRes.data[0];
+          const winCount = u.winMatches || 0;
+          const loseCount = (u.totalMatches || 0) - winCount;
+          const totalMatches = u.totalMatches || 0;
+          const winRate = totalMatches > 0 ? ((winCount / totalMatches) * 100).toFixed(1) + '%' : '0%';
+          
           return {
             id: p.userId,
-            name: userRes.data[0].nickName || '神秘玩家',
-            avatar: userRes.data[0].avatarUrl || '',
+            name: u.nickName || '神秘玩家',
+            avatar: u.avatarUrl || '',
             isHost: p.userId === match.hostId,
-            confirmed: p.confirmed || false
+            confirmed: p.confirmed || false,
+            totalScore: u.totalScore || 0,
+            winCount,
+            loseCount,
+            totalMatches,
+            winRate,
+            currentMonthPoints: u.currentMonthPoints || 0,
+            historicalMaxPoints: u.historicalMaxPoints || 0
           };
         }
       } catch (e) {}
@@ -45,7 +56,6 @@ exports.main = async (event, context) => {
       };
     }));
 
-    // 获取场馆信息
     let venueInfo = { name: match.venueName, address: match.venueAddress };
     if (match.venueId) {
       try {
@@ -61,11 +71,9 @@ exports.main = async (event, context) => {
       } catch (e) {}
     }
 
-    // 格式化时间
     const matchDate = new Date(match.matchTime);
     const startTime = `${matchDate.getHours().toString().padStart(2, '0')}:${matchDate.getMinutes().toString().padStart(2, '0')} 开始`;
 
-    // 计算支付方式描述
     const payModeMap = {
       'aa': 'AA制',
       'loser_pays': '负方付费',
@@ -73,8 +81,32 @@ exports.main = async (event, context) => {
     };
     const payModeText = payModeMap[match.payType] || 'AA制';
 
-    // 计算比赛类型文字
     const formatText = `抢${match.gameFormat || 5}局`;
+
+    const avatarCloudIds = [];
+    playersDetail.forEach(p => {
+      if (p.avatar && p.avatar.startsWith('cloud:')) avatarCloudIds.push(p.avatar);
+    });
+
+    if (avatarCloudIds.length > 0) {
+      try {
+        const uniqueIds = [...new Set(avatarCloudIds)];
+        const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds });
+        if (urlRes && urlRes.fileList) {
+          const cloudIdToUrl = {};
+          urlRes.fileList.forEach(item => {
+            cloudIdToUrl[item.fileID] = item.tempFileURL || item.download_url || item.fileID;
+          });
+          playersDetail.forEach(p => {
+            if (p.avatar && cloudIdToUrl[p.avatar]) {
+              p.avatar = cloudIdToUrl[p.avatar];
+            }
+          });
+        }
+      } catch (urlErr) {
+        console.error('[matchDetail] 批量转换头像URL失败:', urlErr);
+      }
+    }
 
     return {
       success: true,
@@ -85,6 +117,7 @@ exports.main = async (event, context) => {
         mapImage: venueInfo.mapImage || '/images/map-placeholder.svg',
         location: match.venueLocation || match.location || null,
         matchTime: match.matchTime,
+        matchStartTime: match.matchTime ? new Date(match.matchTime).getTime() : Date.now(),
         startTime: startTime,
         gameType: match.sportType || '台球',
         sportType: match.sportType || '台球',

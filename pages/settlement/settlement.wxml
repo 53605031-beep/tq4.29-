@@ -1,7 +1,7 @@
 <!-- 积分赛结算页面 -->
 <view class="page">
   <!-- 顶部导航栏 -->
-  <view class="nav-bar">
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px;">
     <view class="nav-left" bindtap="onBack">
       <image class="icon-back" src="/images/icons/icon-arrow-back.svg" mode="aspectFit"/>
     </view>
@@ -32,7 +32,7 @@
       <!-- 玩家A（胜者） -->
       <view class="player-wrap">
         <view class="avatar-wrap {{playerA.isWinner ? 'winner' : ''}}">
-          <view class="avatar-ring {{playerA.isWinner ? 'winner' : ''}}">
+          <view class="avatar-ring {{playerA.isWinner ? 'winner' : ''}} avatar-frame-{{playerA.frameType}}" bindtap="onPlayerTap" data-player="A">
             <image class="avatar-img" src="{{playerA.avatar}}" mode="aspectFill"/>
           </view>
           <view class="avatar-badge {{playerA.isWinner ? 'badge-winner' : 'badge-normal'}}">
@@ -51,7 +51,7 @@
       <!-- 玩家B（负者） -->
       <view class="player-wrap">
         <view class="avatar-wrap {{playerB.isWinner ? 'winner' : ''}}">
-          <view class="avatar-ring {{playerB.isWinner ? 'winner' : 'muted'}}">
+          <view class="avatar-ring {{playerB.isWinner ? 'winner' : 'muted'}} avatar-frame-{{playerB.frameType}}" bindtap="onPlayerTap" data-player="B">
             <image class="avatar-img" src="{{playerB.avatar}}" mode="aspectFill"/>
           </view>
           <view class="avatar-badge badge-normal">
@@ -105,9 +105,18 @@
         <text class="stat-label">本局时长</text>
         <text class="stat-value">{{duration}}</text>
       </view>
-      <view class="stat-card">
-        <text class="stat-label">积分变动</text>
-        <text class="stat-value stat-blue">{{scoreChange}} <text class="stat-unit">积分</text></text>
+      <view class="score-change-card">
+        <view class="score-change-row">
+          <view class="score-change-item">
+            <text class="score-change-name {{playerA.isWinner ? 'winner' : ''}}">{{playerA.name}}</text>
+            <text class="score-change-value stat-blue">{{playerAPointsChange}}</text>
+          </view>
+          <view class="score-change-sep">积分变动</view>
+          <view class="score-change-item">
+            <text class="score-change-name {{playerB.isWinner ? 'winner' : ''}}">{{playerB.name}}</text>
+            <text class="score-change-value stat-blue">{{playerBPointsChange}}</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -123,4 +132,11 @@
   <!-- 底部导航 -->
   <import src="/custom-tab-bar/index.wxml" />
   <template is="tab-bar" data="{{tabBar}}" />
+
+  <!-- 球员信息弹窗组件 -->
+  <player-card-modal
+    show="{{showPlayerModal}}"
+    player="{{selectedPlayer}}"
+    bind:close="onClosePlayerModal"
+  />
 </view>

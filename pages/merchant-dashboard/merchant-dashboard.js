@@ -34,6 +34,8 @@ Page({
 
     searchKeyword: "",
 
+    isAddressExpanded: false,
+
     userAvatar:
       "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png"
   },
@@ -190,6 +192,22 @@ Page({
 
   onBack() {
     wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/profile/profile" }) });
+  },
+
+  onToggleTitle() {
+    const { hallName } = this.data;
+    if (hallName && hallName.length > 12) {
+      wx.showModal({
+        title: "球房名称",
+        content: hallName,
+        showCancel: false,
+        confirmText: "知道了"
+      });
+    }
+  },
+
+  onToggleAddress() {
+    this.setData({ isAddressExpanded: !this.data.isAddressExpanded });
   },
 
   onPullDownRefresh() {

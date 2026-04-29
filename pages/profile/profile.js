@@ -1,5 +1,5 @@
 const { getNavLayout } = require("../../utils/system.js");
-const { getMyInfo, updateUserInfo } = require("../../apis/user.js");
+const { getMyInfo, updateUserInfo, dailyCheckIn } = require("../../apis/user.js");
 const { getUnreadCount } = require("../../apis/notification.js");
 
 Page({
@@ -7,14 +7,19 @@ Page({
     statusBarHeight: 20,
     headerNavHeight: 44,
     userName: "加载中...",
-    userLevel: "LV.0",
-    pointsDisplay: "0",
-    beanCount: 0,
+    currentLevel: 1,
+    historicalMaxPoints: 0,
+    historicalMaxMonth: "",
+    currentMonthPoints: 0,
+    maxPoints: 70,
+    maxLevel: 30,
+    mintBeans: 0,
     progressPercent: 0,
-    progressLabel: "0 / 1000",
     userAvatar: "",
     unreadCount: 0,
     showEditModal: false,
+    showCheckInModal: false,
+    lastCheckInDate: "",
     editAvatar: "",
     editNickname: "",
     menuRows: [
@@ -50,14 +55,19 @@ Page({
       const cached = wx.getStorageSync('userInfo') || {};
       
       if (cached.userId) {
+        const currentMonthPoints = cached.currentMonthPoints || 0;
+        const maxPoints = cached.maxPoints || 70;
         this.setData({
           userName: cached.nickName || ('球友' + (cached.userId ? cached.userId.slice(-4) : Math.floor(1000 + Math.random() * 9000))),
-          userLevel: 'LV.' + (cached.ladderLevel || 0),
-          pointsDisplay: cached.totalScore !== undefined ? cached.totalScore.toLocaleString() : '0',
-          beanCount: cached.beanCount || 0,
+          currentLevel: cached.currentLevel || 1,
+          historicalMaxPoints: cached.historicalMaxPoints || 0,
+          historicalMaxMonth: cached.historicalMaxMonth || '',
+          currentMonthPoints: currentMonthPoints,
+          maxPoints: maxPoints,
+          maxLevel: cached.maxLevel || 30,
+          mintBeans: cached.mintBeans || 0,
           userAvatar: cached.avatarUrl || '',
-          progressPercent: this.calcProgress(cached.ladderPoints || 0),
-          progressLabel: (cached.ladderPoints || 0) + ' / 1000'
+          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
         });
       }
 
@@ -65,23 +75,24 @@ Page({
       if (res.success && res.data) {
         const data = res.data;
         wx.setStorageSync('userInfo', { ...cached, ...data });
+        const currentMonthPoints = data.currentMonthPoints || 0;
+        const maxPoints = data.maxPoints || 70;
         this.setData({
           userName: data.nickName || cached.nickName || this.data.userName,
-          userLevel: 'LV.' + (data.ladderLevel || 0),
-          pointsDisplay: data.totalScore !== undefined ? data.totalScore.toLocaleString() : '0',
-          beanCount: data.beanCount || 0,
+          currentLevel: data.currentLevel || 1,
+          historicalMaxPoints: data.historicalMaxPoints || 0,
+          historicalMaxMonth: data.historicalMaxMonth || '',
+          currentMonthPoints: currentMonthPoints,
+          maxPoints: maxPoints,
+          maxLevel: data.maxLevel || 30,
+          mintBeans: data.mintBeans || 0,
           userAvatar: data.avatarUrl || cached.avatarUrl || '',
-          progressPercent: this.calcProgress(data.ladderPoints || 0),
-          progressLabel: (data.ladderPoints || 0) + ' / 1000'
+          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
         });
       }
     } catch (e) {
       console.error('获取用户信息失败:', e);
     }
-  },
-
-  calcProgress(points) {
-    return Math.min(100, Math.floor((points % 1000) / 10));
   },
 
   async loadUnreadCount() {
@@ -124,7 +135,53 @@ Page({
   },
 
   onGoSign() {
-    wx.showToast({ title: "去签到", icon: "none" });
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const lastCheckIn = this.data.lastCheckInDate || '';
+    
+    if (lastCheckIn === todayStr) {
+      wx.showToast({ title: '今日已签到', icon: 'none' });
+      return;
+    }
+    
+    this.setData({ showCheckInModal: true });
+  },
+
+  onCloseCheckInModal() {
+    this.setData({ showCheckInModal: false });
+  },
+
+  async onConfirmCheckIn() {
+    wx.showLoading({ title: '签到中...', mask: true });
+    try {
+      const res = await dailyCheckIn();
+      wx.hideLoading();
+      
+      if (res.success && res.data) {
+        const newMintBeans = res.data.mintBeans || 0;
+        const lastCheckIn = res.data.lastCheckInDate || '';
+        
+        this.setData({
+          mintBeans: newMintBeans,
+          lastCheckInDate: lastCheckIn,
+          showCheckInModal: false
+        });
+        
+        // 更新缓存
+        const cached = wx.getStorageSync('userInfo') || {};
+        cached.mintBeans = newMintBeans;
+        cached.lastCheckInDate = lastCheckIn;
+        wx.setStorageSync('userInfo', cached);
+        
+        wx.showToast({ title: '签到成功 +1薄荷豆', icon: 'success' });
+      } else {
+        wx.showToast({ title: res.error || '签到失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('签到异常:', e);
+      wx.showToast({ title: '签到失败', icon: 'none' });
+    }
   },
 
   onOpenEditModal() {
@@ -167,6 +224,7 @@ Page({
 
   async onSaveEdit() {
     const { editAvatar, editNickname, userAvatar, userName } = this.data;
+    console.log('[profile onSaveEdit] editAvatar:', editAvatar, 'editNickname:', editNickname);
     if (!editAvatar && !editNickname.trim()) {
       wx.showToast({ title: '没有任何修改', icon: 'none' });
       return;
@@ -178,14 +236,18 @@ Page({
       let finalAvatarUrl = userAvatar;
 
       if (editAvatar && editAvatar !== userAvatar) {
+        console.log('[profile] 开始上传头像...');
         const { uploadImageToCloud } = require('../../utils/system.js');
         const uploadResult = await uploadImageToCloud(editAvatar, 'avatars/');
+        console.log('[profile] 上传结果:', JSON.stringify(uploadResult));
         if (uploadResult.success) {
           updateData.avatarUrl = uploadResult.fileID;
           finalAvatarUrl = uploadResult.fileID;
+          console.log('[profile] 保存头像URL:', updateData.avatarUrl);
         } else {
           wx.hideLoading();
-          wx.showToast({ title: '头像上传失败', icon: 'none' });
+          console.error('[profile] 上传失败:', uploadResult.error);
+          wx.showToast({ title: '头像上传失败: ' + uploadResult.error, icon: 'none' });
           return;
         }
       }
@@ -200,7 +262,9 @@ Page({
         return;
       }
 
+      console.log('[profile] 调用 updateUserInfo:', JSON.stringify(updateData));
       const result = await updateUserInfo(updateData);
+      console.log('[profile] updateUserInfo 结果:', JSON.stringify(result));
       wx.hideLoading();
 
       if (result.success && result.data) {
@@ -215,12 +279,13 @@ Page({
         wx.setStorageSync('userInfo', { ...cached, ...result.data });
         wx.showToast({ title: '保存成功', icon: 'success' });
       } else {
-        wx.showToast({ title: '保存失败', icon: 'none' });
+        console.error('[profile] 保存失败:', result.error);
+        wx.showToast({ title: '保存失败: ' + (result.error || '未知错误'), icon: 'none' });
       }
     } catch (e) {
       wx.hideLoading();
-      console.error('保存个人信息失败:', e);
-      wx.showToast({ title: '保存失败', icon: 'none' });
+      console.error('[profile] 保存个人信息异常:', e);
+      wx.showToast({ title: '保存失败: ' + (e.message || e.errMsg || '未知错误'), icon: 'none' });
     }
   },
 
@@ -242,11 +307,17 @@ Page({
     }
 
     if (id === "merchant") {
-      const cached = wx.getStorageSync('userInfo');
-      if (cached && cached.isMerchant) {
-        wx.navigateTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
-      } else {
-        this.refreshMerchantStatus();
+      wx.showLoading({ title: "加载中...", mask: true });
+      try {
+        const res = await getMyInfo();
+        wx.hideLoading();
+        if (res.success && res.data && res.data.isMerchant && res.data.merchantVenueId) {
+          wx.navigateTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
+        } else {
+          wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+        }
+      } catch (e) {
+        wx.hideLoading();
         wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
       }
       return;
@@ -289,7 +360,7 @@ Page({
       wx.hideLoading();
 
       if (result.success && result.data) {
-        this.setData({ userAvatar: result.data.avatarUrl || avatarUrl });
+        this.setData({ userAvatar: result.data.avatarUrl || uploadResult.fileID });
         const cached = wx.getStorageSync('userInfo') || {};
         wx.setStorageSync('userInfo', { ...cached, ...result.data });
         wx.showToast({ title: '头像已更新', icon: 'success' });

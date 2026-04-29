@@ -189,6 +189,12 @@
   flex-direction: column;
   align-items: center;
   width: 33.33%;
+  transition: all 0.2s ease;
+}
+
+.podium-item:active {
+  transform: scale(0.95);
+  opacity: 0.9;
 }
 
 .podium-item-1 {
@@ -241,6 +247,189 @@
 .podium-avatar-img {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+}
+
+.podium-rank-label {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: rgba(44, 47, 48, 0.5);
+  display: block;
+  margin-top: 6rpx;
+  margin-bottom: 8rpx;
+}
+
+.podium-rank-label-1 {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #2b66c4;
+}
+
+/* ========== 领奖台头像相框样式 ========== */
+.podium-avatar-frame-bronze {
+  border-color: #cd7f32 !important;
+  box-shadow: 0 0 12rpx rgba(205, 127, 50, 0.3);
+}
+
+.podium-avatar-frame-silver {
+  border-color: #c0c0c0 !important;
+  box-shadow: 0 0 12rpx rgba(192, 192, 192, 0.3);
+}
+
+.podium-avatar-frame-gold {
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 16rpx rgba(255, 215, 0, 0.4);
+}
+
+.podium-avatar-frame-platinum {
+  border: none !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 16rpx rgba(102, 126, 234, 0.4);
+}
+
+.podium-avatar-frame-platinum .podium-avatar-img {
+  border: 3rpx solid #ffffff;
+}
+
+.podium-avatar-frame-diamond {
+  border: none !important;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 20rpx rgba(168, 85, 247, 0.5);
+}
+
+.podium-avatar-frame-diamond .podium-avatar-img {
+  border: 3rpx solid #ffffff;
+}
+
+.podium-avatar-frame-master {
+  border: none !important;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 24rpx rgba(255, 215, 0, 0.6), 0 0 40rpx rgba(255, 170, 0, 0.3);
+  animation: masterGlow 2s ease-in-out infinite;
+}
+
+.podium-avatar-frame-master .podium-avatar-img {
+  border: 3rpx solid #ffffff;
+}
+
+@keyframes masterGlow {
+  0%, 100% {
+    box-shadow: 0 0 24rpx rgba(255, 215, 0, 0.6), 0 0 40rpx rgba(255, 170, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 32rpx rgba(255, 215, 0, 0.8), 0 0 56rpx rgba(255, 170, 0, 0.5);
+  }
+}
+
+/* 排名列表相框样式 */
+.rank-avatar-frame-bronze {
+  border: 3rpx solid #cd7f32;
+  box-shadow: 0 0 8rpx rgba(205, 127, 50, 0.2);
+}
+
+.rank-avatar-frame-silver {
+  border: 3rpx solid #c0c0c0;
+  box-shadow: 0 0 8rpx rgba(192, 192, 192, 0.2);
+}
+
+.rank-avatar-frame-gold {
+  border: 3rpx solid #ffd700;
+  box-shadow: 0 0 12rpx rgba(255, 215, 0, 0.3);
+}
+
+.rank-avatar-frame-platinum {
+  border: 3rpx solid #667eea;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.rank-avatar-frame-platinum .rank-avatar {
+  border: 2rpx solid #ffffff;
+}
+
+.rank-avatar-frame-diamond {
+  border: 3rpx solid #a855f7;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 16rpx rgba(168, 85, 247, 0.4);
+}
+
+.rank-avatar-frame-diamond .rank-avatar {
+  border: 2rpx solid #ffffff;
+}
+
+.rank-avatar-frame-master {
+  border: 3rpx solid #ffd700;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.5);
+  animation: masterGlowList 2s ease-in-out infinite;
+}
+
+.rank-avatar-frame-master .rank-avatar {
+  border: 2rpx solid #ffffff;
+}
+
+@keyframes masterGlowList {
+  0%, 100% {
+    box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 28rpx rgba(255, 215, 0, 0.7);
+  }
+}
+
+/* 我的排名相框样式 */
+.my-rank-avatar-frame-bronze {
+  border: 3rpx solid rgba(205, 127, 50, 0.8);
+  box-shadow: 0 0 8rpx rgba(205, 127, 50, 0.2);
+}
+
+.my-rank-avatar-frame-silver {
+  border: 3rpx solid rgba(192, 192, 192, 0.8);
+  box-shadow: 0 0 8rpx rgba(192, 192, 192, 0.2);
+}
+
+.my-rank-avatar-frame-gold {
+  border: 3rpx solid rgba(255, 215, 0, 0.9);
+  box-shadow: 0 0 12rpx rgba(255, 215, 0, 0.3);
+}
+
+.my-rank-avatar-frame-platinum {
+  border: 3rpx solid #667eea;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.my-rank-avatar-frame-platinum .my-rank-avatar {
+  border: 2rpx solid #ffffff;
+}
+
+.my-rank-avatar-frame-diamond {
+  border: 3rpx solid #a855f7;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 16rpx rgba(168, 85, 247, 0.4);
+}
+
+.my-rank-avatar-frame-diamond .my-rank-avatar {
+  border: 2rpx solid #ffffff;
+}
+
+.my-rank-avatar-frame-master {
+  border: 3rpx solid #ffd700;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%);
+  padding: 3rpx;
+  box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.5);
+}
+
+.my-rank-avatar-frame-master .my-rank-avatar {
+  border: 2rpx solid #ffffff;
 }
 
 .podium-badge {
@@ -307,6 +496,53 @@
   font-size: 22rpx;
   font-weight: 700;
   color: #135da0;
+}
+
+.podium-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: 16rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16rpx;
+  backdrop-filter: blur(8rpx);
+  -webkit-backdrop-filter: blur(8rpx);
+}
+
+.podium-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.podium-stat-label {
+  font-size: 18rpx;
+  font-weight: 600;
+  color: rgba(44, 47, 48, 0.5);
+  text-transform: uppercase;
+}
+
+.podium-stat-value {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2c2f30;
+}
+
+.podium-stat-win {
+  color: #186428;
+}
+
+.podium-stat-lose {
+  color: #b31b25;
+}
+
+.podium-stat-divider {
+  width: 2rpx;
+  height: 40rpx;
+  background-color: rgba(44, 47, 48, 0.15);
 }
 
 /* 领奖台底座 */
@@ -484,6 +720,50 @@
   color: #b31b25;
 }
 
+/* 排名趋势箭头 */
+.rank-trend {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 8rpx 12rpx;
+  border-radius: 12rpx;
+  font-weight: 700;
+  min-width: 60rpx;
+  justify-content: center;
+}
+
+.rank-trend-up {
+  background-color: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.rank-trend-down {
+  background-color: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.rank-trend-same {
+  background-color: rgba(153, 153, 153, 0.1);
+  color: #999;
+}
+
+.rank-trend-new {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #ff9800;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.rank-trend-arrow {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.rank-trend-value {
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
 /* 底部留白 */
 .bottom-spacer {
   height: 220rpx;
@@ -507,11 +787,20 @@
   border-radius: 24rpx;
   padding: 24rpx;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
   border: 2rpx solid rgba(255, 255, 255, 0.1);
   pointer-events: auto;
+}
+
+.my-rank-left {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  flex: 1;
+  min-width: 0;
 }
 
 .my-rank-num {
@@ -525,7 +814,6 @@
   width: 2rpx;
   height: 56rpx;
   background-color: rgba(255, 255, 255, 0.2);
-  margin: 0 24rpx;
   flex-shrink: 0;
 }
 
@@ -534,6 +822,7 @@
   align-items: center;
   gap: 16rpx;
   flex: 1;
+  min-width: 0;
 }
 
 .my-rank-avatar-wrap {
@@ -554,36 +843,585 @@
   display: flex;
   flex-direction: column;
   gap: 4rpx;
+  min-width: 0;
 }
 
 .my-rank-user-name {
   font-size: 28rpx;
   font-weight: 700;
   color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.my-rank-user-rank {
-  font-size: 20rpx;
+.my-rank-user-level {
+  font-size: 22rpx;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.my-rank-score-wrap {
+.my-rank-user-historical {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.my-rank-progress-wrap {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4rpx;
-  flex-shrink: 0;
+  gap: 8rpx;
+  max-width: 200rpx;
 }
 
-.my-rank-score {
-  font-size: 32rpx;
+.my-rank-progress-track {
+  width: 100%;
+  height: 12rpx;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.my-rank-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #135da0 0%, #75aef7 100%);
+  transition: width 0.3s ease;
+}
+
+.my-rank-progress-label {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ========== 天梯说明弹窗 ========== */
+.rule-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.rule-modal {
+  width: 620rpx;
+  max-height: 75vh;
+  background-color: #ffffff;
+  border-radius: 32rpx;
+  padding: 40rpx 32rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24rpx 80rpx rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+.rule-modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.rule-modal-icon {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.rule-modal-title {
+  font-size: 36rpx;
   font-weight: 900;
+  color: #2b66c4;
+  letter-spacing: 1rpx;
+}
+
+.rule-modal-scroll {
+  flex: 1;
+  max-height: 50vh;
+  margin-bottom: 24rpx;
+}
+
+.rule-section {
+  margin-bottom: 24rpx;
+}
+
+.rule-section-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #2c2f30;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 16rpx;
+  background-color: #f7f8fa;
+  border-radius: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.rule-item-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #2c2f30;
+}
+
+.rule-item-value {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #2b66c4;
+}
+
+.rule-item-highlight-center {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  border: 2rpx solid #ff9800;
+  padding: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: highlightPulse 2s ease-in-out infinite;
+}
+
+.rule-item-value-highlight-center {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #ff6f00;
+  text-shadow: 0 2rpx 8rpx rgba(255, 111, 0, 0.3);
+  text-align: center;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 0 4rpx 16rpx rgba(255, 152, 0, 0.2);
+  }
+  50% {
+    box-shadow: 0 4rpx 24rpx rgba(255, 152, 0, 0.4);
+  }
+}
+
+.rule-tip {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: rgba(44, 47, 48, 0.7);
+  display: block;
+  line-height: 1.6;
+  margin-bottom: 6rpx;
+}
+
+.rule-modal-btn {
+  width: 100%;
+  padding: 20rpx 0;
+  background: linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%);
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12rpx;
+}
+
+.rule-modal-btn:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+.rule-modal-btn-text {
+  font-size: 30rpx;
+  font-weight: 800;
   color: #ffffff;
 }
 
-.my-rank-winrate {
-  font-size: 20rpx;
+.rule-modal-footer {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: rgba(44, 47, 48, 0.5);
+  text-align: center;
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ========== 加载状态 ========== */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 6rpx solid rgba(43, 102, 196, 0.2);
+  border-top-color: #2b66c4;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: rgba(44, 47, 48, 0.6);
+}
+
+/* ========== 空状态 ========== */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.empty-icon {
+  width: 160rpx;
+  height: 160rpx;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
+  color: #2c2f30;
+  margin-bottom: 8rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: rgba(44, 47, 48, 0.5);
+  margin-bottom: 32rpx;
+}
+
+.empty-btn {
+  padding: 16rpx 48rpx;
+  background: linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%);
+  border-radius: 9999rpx;
+}
+
+.empty-btn:active {
+  opacity: 0.9;
+}
+
+.empty-btn-text {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ========== 我的排名可点击 ========== */
+.my-rank-card:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* ========== 领奖台降级样式 ========== */
+.podium-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.podium-placeholder-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: rgba(44, 47, 48, 0.4);
+}
+
+/* ========== 对手信息弹窗 ========== */
+.opponent-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.opponent-modal {
+  width: 640rpx;
+  max-height: 80vh;
+  background-color: #ffffff;
+  border-radius: 40rpx;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 32rpx 96rpx rgba(0, 0, 0, 0.25);
+  animation: slideUp 0.3s ease;
+  overflow: hidden;
+}
+
+.opponent-modal-header {
+  position: relative;
+  padding: 40rpx 32rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%);
+}
+
+.opponent-modal-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 1rpx;
+}
+
+.opponent-modal-close {
+  position: absolute;
+  top: 32rpx;
+  right: 32rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+}
+
+.opponent-modal-close:active {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(0.9);
+}
+
+.opponent-close-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.opponent-modal-body {
+  padding: 40rpx 32rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 球员信息 */
+.opponent-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 40rpx;
+}
+
+.opponent-avatar-wrap {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  border: 6rpx solid #ffffff;
+  overflow: hidden;
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.12);
+}
+
+.opponent-avatar-frame-bronze {
+  border-color: #cd7f32;
+  box-shadow: 0 0 20rpx rgba(205, 127, 50, 0.4);
+}
+
+.opponent-avatar-frame-silver {
+  border-color: #c0c0c0;
+  box-shadow: 0 0 20rpx rgba(192, 192, 192, 0.4);
+}
+
+.opponent-avatar-frame-gold {
+  border-color: #ffd700;
+  box-shadow: 0 0 24rpx rgba(255, 215, 0, 0.5);
+}
+
+.opponent-avatar-frame-platinum {
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 6rpx;
+  box-shadow: 0 0 24rpx rgba(102, 126, 234, 0.5);
+}
+
+.opponent-avatar-frame-platinum .opponent-avatar {
+  border: 4rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+.opponent-avatar-frame-diamond {
+  border: none;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%);
+  padding: 6rpx;
+  box-shadow: 0 0 28rpx rgba(168, 85, 247, 0.6);
+}
+
+.opponent-avatar-frame-diamond .opponent-avatar {
+  border: 4rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+.opponent-avatar-frame-master {
+  border: none;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%);
+  padding: 6rpx;
+  box-shadow: 0 0 32rpx rgba(255, 215, 0, 0.7), 0 0 48rpx rgba(255, 170, 0, 0.4);
+  animation: masterGlow 2s ease-in-out infinite;
+}
+
+.opponent-avatar-frame-master .opponent-avatar {
+  border: 4rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+.opponent-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.opponent-name {
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #2c2f30;
+}
+
+.opponent-level-badge {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 8rpx 24rpx;
+  background: linear-gradient(135deg, #2b66c4 0%, #6ba3f0 100%);
+  border-radius: 9999rpx;
+  box-shadow: 0 8rpx 16rpx rgba(43, 102, 196, 0.3);
+}
+
+.opponent-rank-name {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: rgba(44, 47, 48, 0.6);
+}
+
+/* 数据面板 3x2 网格 */
+.opponent-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24rpx;
+  width: 100%;
+  margin-bottom: 40rpx;
+}
+
+.opponent-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 24rpx 16rpx;
+  background-color: #f7f8fa;
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+}
+
+.opponent-stat-card:active {
+  background-color: #eff1f2;
+  transform: scale(0.95);
+}
+
+.opponent-stat-value {
+  font-size: 36rpx;
+  font-weight: 900;
+  color: #2c2f30;
+}
+
+.opponent-stat-win {
+  color: #186428;
+}
+
+.opponent-stat-lose {
+  color: #b31b25;
+}
+
+.opponent-stat-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(44, 47, 48, 0.6);
+}
+
+/* 进度条 */
+.opponent-progress-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e6ecf7 100%);
+  border-radius: 20rpx;
+  border: 2rpx solid rgba(43, 102, 196, 0.1);
+}
+
+.opponent-progress-label {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #2b66c4;
+}
+
+.opponent-progress-track {
+  width: 100%;
+  height: 20rpx;
+  background-color: rgba(43, 102, 196, 0.15);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.opponent-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #2b66c4 0%, #6ba3f0 100%);
+  transition: width 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba(43, 102, 196, 0.3);
+}
+
+.opponent-progress-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(43, 102, 196, 0.8);
+  text-align: center;
 }

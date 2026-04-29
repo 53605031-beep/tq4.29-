@@ -1,0 +1,9 @@
+{
+  "name": "manageVirtualProduct",
+  "version": "1.0.0",
+  "description": "虚拟商品管理云函数（发布/编辑/删除相框等虚拟商品）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

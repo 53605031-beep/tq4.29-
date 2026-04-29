@@ -1,0 +1,9 @@
+{
+  "name": "getBenefitsData",
+  "version": "1.0.0",
+  "description": "获取福利站数据（薄荷豆余额+商品列表+相框列表）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

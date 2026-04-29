@@ -70,8 +70,8 @@
             <view class="card-back-face">
               <view class="card-back-inner">
                 <text class="card-number">{{card.position}}</text>
-                <text class="card-hint">点击抽取</text>
-                <text class="card-coin" wx:if="{{card.status === 'available'}}">🪙</text>
+                <text class="card-hint" wx:if="{{card.status === 'available'}}">点击抽取</text>
+                <image class="card-coin" wx:if="{{card.status === 'available'}}" src="/images/coin-gold.svg" mode="aspectFit" />
               </view>
             </view>
           </view>

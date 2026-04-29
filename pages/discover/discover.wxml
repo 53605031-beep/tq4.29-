@@ -36,24 +36,27 @@
       <!-- 核心入口宫格卡片 2×2 -->
       <view class="entry-grid">
         <!-- 每日线下小游戏 -->
-        <view class="cream-card" bindtap="onDailyGame" hover-class="card-press">
+        <view class="cream-card game-entry-card" bindtap="onDailyGame" hover-class="card-press">
           <view class="card-icon icon-game">
             <image src="/images/icons/icon-gamepad.svg" mode="aspectFit" />
           </view>
           <view class="card-content">
             <view class="card-title">击打楚秉杰</view>
-            <view class="card-desc">🔥 今日36张卡，2张中大奖</view>
+            <view class="card-desc">每天0点刷新，先到先得</view>
+          </view>
+          <view class="red-badge" wx:if="{{showLotteryBadge}}">
+            <text class="badge-text">!</text>
           </view>
         </view>
 
-        <!-- 5分点训练营 -->
+        <!-- 5分点日记 -->
         <view class="cream-card" bindtap="onTrainingCamp" hover-class="card-press">
           <view class="card-icon icon-training">
             <image src="/images/icons/icon-school.svg" mode="aspectFit" />
           </view>
           <view class="card-content">
-            <view class="card-title">5分点训练营</view>
-            <view class="card-desc">专业技巧速成</view>
+            <view class="card-title">5分点日记</view>
+            <view class="card-desc">记录训练心得，逐步提高水平</view>
           </view>
         </view>
 

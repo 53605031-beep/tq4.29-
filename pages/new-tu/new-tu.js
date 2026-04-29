@@ -82,6 +82,18 @@ Page({
       this.winAudio = wx.createInnerAudioContext();
       this.winAudio.src = '/sounds/win-celebrate.wav';
       this.winAudio.autoplay = false;
+
+      // 增加错误监听
+      if (this.flipAudio) {
+        this.flipAudio.onError((err) => {
+          console.warn('翻转音效加载失败', err);
+        });
+      }
+      if (this.winAudio) {
+        this.winAudio.onError((err) => {
+          console.warn('胜利音效加载失败', err);
+        });
+      }
     } catch (e) {
       console.warn('初始化音频失败', e);
     }
@@ -89,9 +101,8 @@ Page({
 
   playFlipSound() {
     try {
-      if (this.flipAudio) {
-        this.flipAudio.stop();
-        this.flipAudio.seek(0);
+      if (this.flipAudio && this.flipAudio.play) {
+        this.flipAudio.seek && this.flipAudio.seek(0);
         this.flipAudio.play();
       }
     } catch (e) {
@@ -101,9 +112,8 @@ Page({
 
   playWinSound() {
     try {
-      if (this.winAudio) {
-        this.winAudio.stop();
-        this.winAudio.seek(0);
+      if (this.winAudio && this.winAudio.play) {
+        this.winAudio.seek && this.winAudio.seek(0);
         this.winAudio.play();
       }
     } catch (e) {
@@ -482,7 +492,7 @@ Page({
         celebrationType = 'cbj';
         celebrationData = {
           desc: '恭喜击打了楚秉杰！',
-          subDesc: '今天手气王就是你！',
+          subDesc: '今天手气王就是你！（当日有效）',
           photo: '/images/cbj-photo.png'
         };
       } else if (isZhengYubo) {
@@ -500,15 +510,29 @@ Page({
         celebrationData
       });
     } else if (prizeType === 'mid') {
-      this.playWinSound();
-      this.setData({
-        showCelebration: true,
-        celebrationType: 'mid',
-        celebrationData: {
-          desc: `恭喜获得：${prizeLabel}`,
-          subDesc: '好运连连！'
-        }
-      });
+      const isZhengYubo = result.content === '郑宇伯';
+      if (isZhengYubo) {
+        this.playWinSound();
+        this.setData({
+          showCelebration: true,
+          celebrationType: 'zyb',
+          celebrationData: {
+            desc: '恭喜你击打了郑宇伯！',
+            subDesc: '今天手气王就是你！',
+            photo: '/images/zyb-photo.png'
+          }
+        });
+      } else {
+        this.playWinSound();
+        this.setData({
+          showCelebration: true,
+          celebrationType: 'mid',
+          celebrationData: {
+            desc: `恭喜获得：${prizeLabel}`,
+            subDesc: '好运连连！'
+          }
+        });
+      }
     } else {
       wx.showModal({
         title: '恭喜',

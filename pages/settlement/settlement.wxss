@@ -4,14 +4,11 @@
 .page {
   min-height: 100vh;
   background-color: #f5f6f7;
-  padding-bottom: 240rpx;
+  padding-bottom: 160rpx;
 }
 
 /* 顶部导航栏 */
 .nav-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -67,17 +64,17 @@
 /* 主内容区 */
 .main-content {
   padding: 0 40rpx;
-  padding-top: 32rpx;
+  padding-top: 24rpx;
   display: flex;
   flex-direction: column;
-  gap: 48rpx;
+  gap: 24rpx;
 }
 
 /* 对局信息卡片 - tactile-card效果 */
 .info-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 48rpx;
+  padding: 32rpx;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -162,7 +159,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16rpx;
+  gap: 8rpx;
 }
 
 .player-wrap {
@@ -170,7 +167,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24rpx;
+  gap: 6rpx;
 }
 
 /* 头像区域 */
@@ -179,12 +176,12 @@
 }
 
 .avatar-ring {
-  width: 160rpx;
-  height: 160rpx;
-  padding: 6rpx;
+  width: 56rpx;
+  height: 56rpx;
+  padding: 3rpx;
   border-radius: 50%;
   background-color: #e0e3e4;
-  border: 4rpx solid transparent;
+  border: 3rpx solid transparent;
 }
 
 .avatar-ring.winner {
@@ -202,18 +199,79 @@
   border-radius: 50%;
 }
 
+.avatar-frame-bronze {
+  border-color: #cd7f32 !important;
+  box-shadow: 0 0 16rpx rgba(205, 127, 50, 0.3);
+}
+
+.avatar-frame-silver {
+  border-color: #c0c0c0 !important;
+  box-shadow: 0 0 16rpx rgba(192, 192, 192, 0.3);
+}
+
+.avatar-frame-gold {
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.4);
+}
+
+.avatar-frame-platinum {
+  border: none !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 20rpx rgba(102, 126, 234, 0.4);
+}
+
+.avatar-frame-platinum .avatar-img {
+  border: 3rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+.avatar-frame-diamond {
+  border: none !important;
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #3b82f6 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 24rpx rgba(168, 85, 247, 0.5);
+}
+
+.avatar-frame-diamond .avatar-img {
+  border: 3rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+.avatar-frame-master {
+  border: none !important;
+  background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #ff8c00 100%) !important;
+  padding: 4rpx !important;
+  box-shadow: 0 0 28rpx rgba(255, 215, 0, 0.6), 0 0 48rpx rgba(255, 170, 0, 0.3);
+  animation: masterGlow 2s ease-in-out infinite;
+}
+
+.avatar-frame-master .avatar-img {
+  border: 3rpx solid #ffffff;
+  border-radius: 50%;
+}
+
+@keyframes masterGlow {
+  0%, 100% {
+    box-shadow: 0 0 28rpx rgba(255, 215, 0, 0.6), 0 0 48rpx rgba(255, 170, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40rpx rgba(255, 215, 0, 0.8), 0 0 64rpx rgba(255, 170, 0, 0.5);
+  }
+}
+
 /* 头像徽章 */
 .avatar-badge {
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 48rpx;
-  height: 48rpx;
+  width: 18rpx;
+  height: 18rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4rpx solid #ffffff;
+  border: 2rpx solid #ffffff;
   background-color: #595c5d;
 }
 
@@ -228,7 +286,7 @@
 
 /* 玩家名称 */
 .player-name {
-  font-size: 28rpx;
+  font-size: 22rpx;
   font-weight: 700;
   color: #2c2f30;
 }
@@ -240,17 +298,17 @@
 /* 胜负按钮 - win-btn-active */
 .result-btn {
   width: 100%;
-  max-width: 200rpx;
-  height: 64rpx;
-  border-radius: 32rpx;
+  max-width: 100rpx;
+  height: 36rpx;
+  border-radius: 18rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28rpx;
+  font-size: 20rpx;
   font-weight: 700;
   background-color: #e6e8ea;
   color: #595c5d;
-  border: 4rpx solid transparent;
+  border: 3rpx solid transparent;
   transition: all 0.2s;
 }
 
@@ -268,7 +326,7 @@
 
 /* VS文字 */
 .vs-text {
-  font-size: 48rpx;
+  font-size: 24rpx;
   font-weight: 900;
   font-style: italic;
   color: #dadddf;
@@ -280,7 +338,7 @@
 .score-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 64rpx 32rpx;
+  padding: 32rpx 24rpx;
   box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
               0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
 }
@@ -289,7 +347,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 96rpx;
+  gap: 32rpx;
 }
 
 .score-player {
@@ -297,12 +355,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32rpx;
+  gap: 16rpx;
 }
 
 /* 分数大数字 */
 .score-number {
-  font-size: 100rpx;
+  font-size: 80rpx;
   font-weight: 900;
   color: #2c2f30;
   opacity: 0.6;
@@ -318,13 +376,13 @@
 .dots-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24rpx;
+  gap: 16rpx;
 }
 
 /* 圆点样式 - 还原tactile效果 */
 .dot {
-  width: 80rpx;
-  height: 80rpx;
+  width: 60rpx;
+  height: 60rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -388,7 +446,7 @@
 /* 分隔线 */
 .score-divider {
   width: 4rpx;
-  height: 320rpx;
+  height: 240rpx;
   background-color: rgba(171, 173, 174, 0.2);
   border-radius: 2rpx;
   flex-shrink: 0;
@@ -396,15 +454,15 @@
 
 /* 统计卡片区域 */
 .stats-section {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
 }
 
 .stat-card {
   background-color: #ffffff;
   border-radius: 16rpx;
-  padding: 40rpx;
+  padding: 28rpx 32rpx;
   box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
               0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
 }
@@ -435,21 +493,71 @@
   color: #595c5d;
 }
 
+/* 积分变动卡片 */
+.score-change-card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 20rpx 80rpx -20rpx rgba(43, 108, 176, 0.08),
+              0 8rpx 24rpx -8rpx rgba(43, 108, 176, 0.04);
+}
+
+.score-change-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.score-change-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.score-change-name {
+  font-size: 24rpx;
+  color: #595c5d;
+  margin-bottom: 8rpx;
+}
+
+.score-change-name.winner {
+  color: #2c2f30;
+  font-weight: 600;
+}
+
+.score-change-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #2b6cb0;
+}
+
+.score-change-sep {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #595c5d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  padding: 0 32rpx;
+}
+
 /* 底部确认按钮 */
 .bottom-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  padding: 0 48rpx 200rpx 48rpx;
-  padding-top: 32rpx;
+  padding: 24rpx 48rpx;
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
   background: linear-gradient(to top, #f5f6f7 60%, transparent);
   z-index: 50;
+  box-sizing: border-box;
 }
 
 /* 确认按钮 - primary-gradient + inner-glow */
 .confirm-btn {
-  width: 100%;
+  width: calc(100vw - 96rpx);
   height: 100rpx;
   background: linear-gradient(135deg, #2b6cb0 0%, #75aef7 100%);
   border-radius: 50rpx;
@@ -457,9 +565,7 @@
   align-items: center;
   justify-content: center;
   gap: 16rpx;
-  box-shadow: 0 20rpx 80rpx rgba(43, 108, 176, 0.3);
   transition: all 0.2s;
-  /* 内发光效果 */
   box-shadow: inset 0 4rpx 8rpx rgba(255, 255, 255, 0.3),
               0 20rpx 80rpx rgba(43, 108, 176, 0.3);
 }

@@ -97,13 +97,13 @@
         </view>
         <view class="player-list">
           <view class="player-item" wx:for="{{match.players}}" wx:key="id">
-            <view class="player-avatar-wrap {{item.isHost ? 'player-avatar-host' : ''}}">
+            <view class="player-avatar-wrap {{item.isHost ? 'player-avatar-host' : ''}} player-avatar-frame-{{item.frameType}}" bindtap="onPlayerTap" data-id="{{item.id}}">
               <image class="player-avatar" src="{{item.avatar}}" mode="aspectFill" />
-              <view class="player-host-badge" wx:if="{{item.isHost}}">
-                <image class="host-badge-icon" src="/images/icons/icon-shield.svg" mode="aspectFit" />
-              </view>
             </view>
-            <text class="player-name">{{item.name}}{{item.isHost ? ' (局长)' : ''}}</text>
+            <text class="player-name">{{item.name}}</text>
+            <text class="player-role" wx:if="{{item.isHost}}">发起人</text>
+            <text class="player-role player-role-joined" wx:elif="{{item.confirmed}}">已确认</text>
+            <text class="player-role player-role-pending" wx:else>待确认</text>
           </view>
         </view>
       </section>
@@ -138,4 +138,11 @@
       </block>
     </button>
   </nav>
+
+  <!-- 球员信息弹窗组件 -->
+  <player-card-modal
+    show="{{showPlayerModal}}"
+    player="{{selectedPlayer}}"
+    bind:close="onClosePlayerModal"
+  />
 </view>

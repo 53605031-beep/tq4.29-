@@ -11,13 +11,11 @@ function formatDate(date) {
 }
 
 exports.main = async (event, context) => {
-  // 获取昨天的日期
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   const yesterdayStr = formatDate(yesterday);
 
   try {
-    // 获取昨日击打记录（仅楚秉杰和郑宇伯）
     const winnersRes = await db.collection('draw-records')
       .where({
         date: yesterdayStr,
@@ -50,6 +48,31 @@ exports.main = async (event, context) => {
         prizeLabel: w.content === '楚秉杰' ? '击打楚秉杰' : '击打郑宇伯'
       };
     }));
+
+    const avatarCloudIds = [];
+    winners.forEach(w => {
+      if (w.userAvatar && w.userAvatar.startsWith('cloud:')) avatarCloudIds.push(w.userAvatar);
+    });
+
+    if (avatarCloudIds.length > 0) {
+      try {
+        const uniqueIds = [...new Set(avatarCloudIds)];
+        const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds });
+        if (urlRes && urlRes.fileList) {
+          const cloudIdToUrl = {};
+          urlRes.fileList.forEach(item => {
+            cloudIdToUrl[item.fileID] = item.tempFileURL || item.download_url || item.fileID;
+          });
+          winners.forEach(w => {
+            if (w.userAvatar && cloudIdToUrl[w.userAvatar]) {
+              w.userAvatar = cloudIdToUrl[w.userAvatar];
+            }
+          });
+        }
+      } catch (urlErr) {
+        console.error('[lotteryYesterdayWinners] 批量转换头像URL失败:', urlErr);
+      }
+    }
 
     return {
       success: true,

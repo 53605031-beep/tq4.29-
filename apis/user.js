@@ -339,12 +339,108 @@ async function getUserLaunches() {
   }
 }
 
+/**
+ * 搜索用户
+ * @param {Object} options - { keyword, page, pageSize }
+ */
+async function searchUsers(options = {}) {
+  try {
+    const res = await callCloudFunction('userSearch', options);
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '搜索失败' };
+  } catch (e) {
+    console.error('searchUsers error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 发送好友请求
+ * @param {string} targetUserId - 目标用户ID
+ */
+async function sendFriendRequest(targetUserId) {
+  try {
+    const res = await callCloudFunction('friendRequest', {
+      action: 'send',
+      targetUserId
+    });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      if (res.result.success) {
+        return { success: true, data: res.result.data };
+      }
+      return { success: false, error: res.result.error || '发送失败' };
+    }
+    return { success: false, error: res.errMsg || '发送好友请求失败' };
+  } catch (e) {
+    console.error('sendFriendRequest error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 检查好友状态
+ * @param {string} targetUserId - 目标用户ID
+ */
+async function checkFriendStatus(targetUserId) {
+  try {
+    const res = await callCloudFunction('friendRequest', {
+      action: 'check',
+      targetUserId
+    });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '查询好友状态失败' };
+  } catch (e) {
+    console.error('checkFriendStatus error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 获取推荐球友列表
+ */
+async function getRecommendedPlayers() {
+  try {
+    const res = await callCloudFunction('friendRequest', {
+      action: 'getRecommended'
+    });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '获取推荐失败' };
+  } catch (e) {
+    console.error('getRecommendedPlayers error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 每日签到（+1薄荷豆）
+ */
+async function dailyCheckIn() {
+  try {
+    const res = await callCloudFunction('dailyCheckIn', {});
+
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return { success: true, data: res.result.data };
+    }
+    return { success: false, error: res.errMsg || '签到失败' };
+  } catch (e) {
+    console.error('dailyCheckIn error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
 module.exports = {
   login,
   getMyInfo,
   updateUserInfo,
   updateMyInfo,
   getOtherInfo,
+  dailyCheckIn,
   getVenueList,
   submitMerchantApplication,
   getMerchantApplications,
@@ -353,5 +449,9 @@ module.exports = {
   getAdminMetrics,
   recordAppLaunch,
   getUserLaunches,
-  handleLoginExpiration
+  handleLoginExpiration,
+  searchUsers,
+  sendFriendRequest,
+  checkFriendStatus,
+  getRecommendedPlayers
 };

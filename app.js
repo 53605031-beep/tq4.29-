@@ -8,6 +8,7 @@ App({
       wx.cloud.init({
         env: 'cloud1-8g68z6qh2f1ad65e',
         traceUser: true,
+        timeout: 10000 // 增加到 10 秒
       });
     }
 

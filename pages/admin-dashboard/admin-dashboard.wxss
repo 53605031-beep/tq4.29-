@@ -996,7 +996,257 @@
 }
 
 .scroll-footer-spacer {
-  height: 180rpx;
+  height: 120rpx;
+}
+
+/* ========== Tab 导航栏 ========== */
+.tab-nav-bar {
+  margin: 0 -32rpx 32rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #e8e9ea;
+}
+
+.tab-nav-scroll {
+  display: flex;
+  flex-direction: row;
+  padding: 0 24rpx;
+  overflow-x: auto;
+}
+
+.tab-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-nav-item {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  padding: 24rpx 32rpx;
+  position: relative;
+  cursor: pointer;
+}
+
+.tab-nav-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 4rpx;
+  background: #2b66c4;
+  border-radius: 2rpx;
+  transition: width 0.2s ease;
+}
+
+.tab-nav-active::after {
+  width: 60%;
+}
+
+.tab-nav-icon {
+  font-size: 32rpx;
+}
+
+.tab-nav-text {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #595c5d;
+  white-space: nowrap;
+}
+
+.tab-nav-active .tab-nav-text {
+  color: #2b66c4;
+  font-weight: 700;
+}
+
+.tab-nav-badge {
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 16rpx;
+  background: #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-nav-badge-text {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1;
+}
+
+/* ========== 虚拟商品卡片网格 ========== */
+.virtual-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+  padding-bottom: 16rpx;
+}
+
+.virtual-card {
+  width: calc(50% - 12rpx);
+  background: #ffffff;
+  border-radius: 32rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+}
+
+.virtual-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 320rpx;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.virtual-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.virtual-status-badge {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 12rpx;
+  background: rgba(16, 185, 129, 0.9);
+  backdrop-filter: blur(4rpx);
+}
+
+.virtual-status-text {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.virtual-body {
+  padding: 24rpx;
+}
+
+.virtual-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c2f30;
+  margin-bottom: 16rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.virtual-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.virtual-price {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.virtual-price-num {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #2b66c4;
+}
+
+.virtual-price-unit {
+  font-size: 18rpx;
+  font-weight: 500;
+  color: #595c5d;
+}
+
+.virtual-stock {
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+  background: #f3f4f6;
+}
+
+.virtual-stock-text {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #595c5d;
+}
+
+/* ========== 发布虚拟商品按钮 ========== */
+.btn-add-virtual {
+  padding: 16rpx 32rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #1a57b8 0%, #2b66c4 100%);
+  box-shadow: 0 8rpx 20rpx rgba(43, 102, 196, 0.3);
+}
+
+.btn-add-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ========== 商品审核表格样式 ========== */
+.th th-venue {
+  width: 280rpx;
+  flex-shrink: 0;
+}
+
+.th th-price {
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.th th-stock {
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.td th-venue {
+  width: 280rpx;
+  flex-shrink: 0;
+}
+
+.td th-price {
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.td th-stock {
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.venue-name-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2c2f30;
+  white-space: nowrap;
+}
+
+.price-pill {
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  background: #e8f0fe;
+}
+
+.price-pill-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #2b66c4;
+}
+
+.stock-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #595c5d;
 }
 
 .bottom-nav {

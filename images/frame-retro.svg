@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b"/>
+      <stop offset="100%" style="stop-color:#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#g1)"/>
+  <path d="M60 60 L140 60 L140 140 L60 140Z" fill="none" stroke="#FFF" stroke-width="6" opacity="0.6"/>
+  <path d="M80 80 L120 80 L120 120 L80 120Z" fill="none" stroke="#FFF" stroke-width="4" opacity="0.4"/>
+  <circle cx="100" cy="100" r="15" fill="#FFF" opacity="0.8"/>
+  <text x="100" y="185" text-anchor="middle" fill="#FFF" font-size="14" font-weight="bold">复古</text>
+</svg>

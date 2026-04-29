@@ -60,11 +60,15 @@ exports.main = async (event, context) => {
       throw addErr;
     }
 
+    // 先清理当天可能存在的残留卡片数据（防止并发初始化导致重复）
+    console.log(`清理 ${today} 的卡片数据...`);
+    await db.collection('card-status').where({ date: today }).remove();
+
     // 创建今日配置 - 36张卡片：1大奖+1中奖+6碎片+28积分卡
     const cardContents = [];
     
     // 大奖：楚秉杰 - 免1小时台费券
-    cardContents.push({ content: '楚秉杰', prizeType: 'grand', prizeLabel: '免1小时台费券', isWinner: true });
+    cardContents.push({ content: '楚秉杰', prizeType: 'grand', prizeLabel: '免1小时台费券（当日有效）', isWinner: true });
     
     // 中奖：郑宇伯 - 9.9元/小时券
     cardContents.push({ content: '郑宇伯', prizeType: 'mid', prizeLabel: '9.9元/小时券', isWinner: true });

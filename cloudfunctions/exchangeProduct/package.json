@@ -1,0 +1,9 @@
+{
+  "name": "exchangeProduct",
+  "version": "1.0.0",
+  "description": "薄荷豆兑换云函数（支持商品和相框兑换）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -24,7 +24,8 @@ async function fetchNearbyGames(options = {}) {
   try {
     const res = await callCloudFunction('matchList', {
       ...options,
-      statuses: options.statuses || ['recruiting', 'playing'] // 默认查招募中+进行中
+      statuses: options.statuses || ['recruiting', 'playing'], // 默认查招募中+进行中
+      includeJoined: options.includeJoined !== undefined ? options.includeJoined : false // 默认返回所有公开球局
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
@@ -339,6 +340,24 @@ async function sendMessage(matchId, content) {
   }
 }
 
+/**
+ * 获取积分预览（考虑前5场双倍）
+ * @param {string} winnerId - 胜者ID
+ * @param {string} loserId - 负者ID
+ */
+async function getPointsPreview(winnerId, loserId) {
+  try {
+    const res = await callCloudFunction('getPointsPreview', { winnerId, loserId });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      return res.result;
+    }
+    return { success: false, error: res.errMsg || '获取积分预览失败' };
+  } catch (e) {
+    console.error('getPointsPreview error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
 module.exports = {
   fetchNearbyGames,
   fetchMyJoinedMatches,
@@ -352,5 +371,6 @@ module.exports = {
   confirmArrival,
   submitResult,
   getChatHistory,
-  sendMessage
+  sendMessage,
+  getPointsPreview
 };

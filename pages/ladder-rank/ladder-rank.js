@@ -1,52 +1,79 @@
 const { getNavLayout } = require("../../utils/system.js");
 
+const { getLadderRanking } = require("../../apis/ladder.js");
+const { getOtherInfo } = require("../../apis/user.js");
+
+const DEFAULT_AVATAR = "/images/profile-avatar-placeholder.svg";
+
+const MAX_LEVEL = 30;
+const MAX_POINTS = 70;
+
+function calcLevel(points) {
+  if (points <= 0) return 1;
+  if (points >= MAX_POINTS) return MAX_LEVEL;
+  if (points >= 66) return 29;
+  if (points >= 62) return 28;
+  if (points >= 58) return 27;
+  if (points >= 54) return 26;
+  if (points >= 50) return 25;
+  if (points >= 46) return 24;
+  if (points >= 42) return 23;
+  if (points >= 38) return 22;
+  if (points >= 34) return 21;
+  if (points >= 32) return 20;
+  if (points >= 30) return 19;
+  if (points >= 28) return 18;
+  if (points >= 26) return 17;
+  if (points >= 24) return 16;
+  if (points >= 22) return 15;
+  if (points >= 20) return 14;
+  if (points >= 18) return 13;
+  if (points >= 16) return 12;
+  if (points >= 14) return 11;
+  if (points >= 13) return 10;
+  if (points >= 12) return 9;
+  if (points >= 11) return 8;
+  if (points >= 10) return 7;
+  if (points >= 9) return 6;
+  if (points >= 8) return 5;
+  if (points >= 7) return 4;
+  if (points >= 6) return 3;
+  if (points >= 5) return 2;
+  return 1;
+}
+
 Page({
   data: {
     statusBarHeight: 20,
+    showRuleModal: true,
     currentTab: 0,
     tabs: ["球房霸榜", "胜率榜", "参赛榜"],
-    podium: [
-      {
-        rank: 2,
-        name: "林书豪",
-        score: "2,850",
-        avatar: "/images/avatar-placeholder-1.svg",
-        bgHeight: 96
-      },
-      {
-        rank: 1,
-        name: "王小明",
-        score: "3,120",
-        avatar: "/images/avatar-placeholder-2.svg",
-        bgHeight: 144
-      },
-      {
-        rank: 3,
-        name: "赵丽华",
-        score: "2,680",
-        avatar: "/images/avatar-placeholder-1.svg",
-        bgHeight: 80
-      }
-    ],
-    list: [
-      { rank: 4, name: "陈大力", score: "2,450", winRate: "78.5%", winCount: 28, loseCount: 8, rankName: "大师 III", rankType: "tertiary", avatar: "/images/avatar-placeholder-2.svg" },
-      { rank: 5, name: "张美美", score: "2,320", winRate: "74.2%", winCount: 22, loseCount: 9, rankName: "大师 II", rankType: "secondary", avatar: "/images/avatar-placeholder-1.svg" },
-      { rank: 6, name: "李思远", score: "2,180", winRate: "69.8%", winCount: 18, loseCount: 10, rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-2.svg" },
-      { rank: 7, name: "周杰", score: "2,050", winRate: "65.5%", winCount: 15, loseCount: 11, rankName: "精英 I", rankType: "default", avatar: "/images/avatar-placeholder-1.svg" }
-    ],
-    myRank: {
-      rank: 128,
-      name: "阿伟",
-      score: "1,240",
-      winRate: "52.3%",
-      rankName: "黄金 I 段位",
-      avatar: "/images/avatar-placeholder-2.svg"
-    }
+    isLoading: false,
+    isRefreshing: false,
+    podium: [],
+    list: [],
+    myRank: null,
+    hasData: false,
+    showOpponentModal: false,
+    selectedOpponent: null
   },
 
   onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+    this.fetchLadderData();
+  },
+
+  onShow() {
+    this.fetchLadderData();
+  },
+
+  onPullDownRefresh() {
+    this.setData({ isRefreshing: true });
+    this.fetchLadderData(() => {
+      this.setData({ isRefreshing: false });
+      wx.stopPullDownRefresh();
+    });
   },
 
   onBack() {
@@ -55,7 +82,9 @@ Page({
 
   onSwitchTab(e) {
     const { index } = e.currentTarget.dataset;
+    if (index === this.data.currentTab) return;
     this.setData({ currentTab: index });
+    this.fetchLadderData();
   },
 
   onSearch() {
@@ -63,6 +92,216 @@ Page({
   },
 
   onHelp() {
-    wx.showToast({ title: "天梯说明", icon: "none" });
+    this.setData({ showRuleModal: true });
+  },
+
+  onCloseRuleModal() {
+    this.setData({ showRuleModal: false });
+  },
+
+  stopPropagation() {},
+
+  onAvatarError(e) {
+    const index = e.currentTarget.dataset.index;
+    if (index !== undefined) {
+      const key = `list[${index}].avatar`;
+      this.setData({ [key]: DEFAULT_AVATAR });
+    }
+  },
+
+  onMyRankTap() {
+    wx.navigateTo({ url: "/pages/match-record/match-record" });
+  },
+
+  onRankItemTap(e) {
+    const { index } = e.currentTarget.dataset;
+    const item = this.data.list[index];
+    if (!item) return;
+    this.showOpponentInfo(item);
+  },
+
+  onPodiumItemTap(e) {
+    const { index } = e.currentTarget.dataset;
+    const item = this.data.podium[index];
+    if (!item) return;
+    this.showOpponentInfo(item);
+  },
+
+  showOpponentInfo(opponent) {
+    this.setData({
+      showOpponentModal: true,
+      selectedOpponent: opponent
+    });
+  },
+
+  onCloseOpponentModal() {
+    this.setData({
+      showOpponentModal: false,
+      selectedOpponent: null
+    });
+  },
+
+  onOpponentAvatarError(e) {
+    this.setData({ 'selectedOpponent.avatar': DEFAULT_AVATAR });
+  },
+
+  async fetchLadderData(callback) {
+    this.setData({ isLoading: true });
+
+    const tabType = this.data.currentTab === 0 ? "score" : this.data.currentTab === 1 ? "winRate" : "matchCount";
+
+    try {
+      const res = await getLadderRanking(tabType);
+
+      if (!res || !res.success) {
+        throw new Error(res?.error || "获取天梯排名失败");
+      }
+
+      const { podium, list, myRank } = this.processData(res.data, tabType);
+
+      this.setData({
+        isLoading: false,
+        podium,
+        list,
+        myRank,
+        hasData: podium.length > 0 || list.length > 0
+      });
+
+      if (callback) callback();
+    } catch (error) {
+      console.error("[LadderRank] 获取数据失败:", error);
+      this.setData({
+        isLoading: false,
+        hasData: false
+      });
+      wx.showToast({ title: "加载失败，请重试", icon: "none" });
+      if (callback) callback();
+    }
+  },
+
+  processData(data, tabType) {
+    const allUsers = data?.users || [];
+    const currentUser = data?.currentUser || null;
+
+    console.log('[LadderRank] 原始数据:', JSON.stringify(allUsers.slice(0, 3), null, 2));
+
+    const podium = allUsers.slice(0, 3).map((item, index) => ({
+      rank: index + 1,
+      name: item.nickName || "未知用户",
+      score: this.formatNumber(item.totalScore || 0),
+      avatar: item.avatarUrl || DEFAULT_AVATAR,
+      winCount: item.winCount || 0,
+      loseCount: item.loseCount || 0,
+      totalMatches: (item.winCount || 0) + (item.loseCount || 0),
+      winRate: item.winRate || "0%",
+      currentMonthPoints: item.totalScore || 0,
+      historicalMaxPoints: item.historicalMaxPoints || item.totalScore || 0,
+      currentLevel: calcLevel(item.totalScore || 0),
+      maxPoints: MAX_POINTS,
+      progressPercent: Math.min(100, Math.floor(((item.totalScore || 0) / MAX_POINTS) * 100)),
+      rankName: this.getRankName(item.totalScore || 0),
+      rankType: this.getRankType(item.totalScore || 0),
+      frameType: this.getFrameType(item.totalScore || 0),
+      userId: item.userId || ""
+    }));
+
+    console.log('[LadderRank] 领奖台数据:', JSON.stringify(podium.map(p => ({ name: p.name, avatar: p.avatar })), null, 2));
+
+    const list = allUsers.slice(3, 20).map((item, index) => ({
+      rank: index + 4,
+      name: item.nickName || "未知用户",
+      score: this.formatNumber(item.totalScore || 0),
+      avatar: item.avatarUrl || DEFAULT_AVATAR,
+      winCount: item.winCount || 0,
+      loseCount: item.loseCount || 0,
+      totalMatches: (item.winCount || 0) + (item.loseCount || 0),
+      winRate: item.winRate || "0%",
+      currentMonthPoints: item.totalScore || 0,
+      historicalMaxPoints: item.historicalMaxPoints || item.totalScore || 0,
+      currentLevel: calcLevel(item.totalScore || 0),
+      maxPoints: MAX_POINTS,
+      progressPercent: Math.min(100, Math.floor(((item.totalScore || 0) / MAX_POINTS) * 100)),
+      rankName: this.getRankName(item.totalScore || 0),
+      rankType: this.getRankType(item.totalScore || 0),
+      frameType: this.getFrameType(item.totalScore || 0),
+      userId: item.userId || "",
+      rankTrend: item.rankTrend || null
+    }));
+
+    const myRank = currentUser ? {
+      rank: currentUser.rank || 0,
+      name: currentUser.nickName || "未知用户",
+      score: this.formatNumber(currentUser.currentMonthPoints || 0),
+      avatar: currentUser.avatarUrl || DEFAULT_AVATAR,
+      winRate: currentUser.winRate || "0%",
+      rankName: this.getRankName(currentUser.currentMonthPoints || 0),
+      frameType: this.getFrameType(currentUser.currentMonthPoints || 0),
+      currentLevel: currentUser.currentLevel || 1,
+      currentMonthPoints: currentUser.currentMonthPoints || 0,
+      historicalMaxPoints: currentUser.historicalMaxPoints || 0,
+      historicalMaxMonth: currentUser.historicalMaxMonth || '',
+      maxPoints: MAX_POINTS,
+      progressPercent: Math.min(100, Math.floor(((currentUser.currentMonthPoints || 0) / MAX_POINTS) * 100))
+    } : {
+      rank: 0,
+      name: "暂未参与",
+      score: "0",
+      avatar: DEFAULT_AVATAR,
+      winRate: "0%",
+      rankName: "青铜",
+      frameType: "bronze",
+      currentLevel: 1,
+      currentMonthPoints: 0,
+      historicalMaxPoints: 0,
+      historicalMaxMonth: '',
+      maxPoints: MAX_POINTS,
+      progressPercent: 0
+    };
+
+    return { podium, list, myRank };
+  },
+
+  async resolveAllAvatarUrls(podium, list, myRank) {
+    const allAvatars = [
+      ...podium.map(p => p.avatar),
+      ...list.map(l => l.avatar),
+      myRank ? myRank.avatar : ''
+    ];
+
+    console.log('[LadderRank] 开始转换头像URL:', JSON.stringify(allAvatars.slice(0, 5)));
+    const resolved = await resolveAvatarUrls(allAvatars);
+    console.log('[LadderRank] 转换后头像URL:', JSON.stringify(resolved.slice(0, 5)));
+    let idx = 0;
+    podium.forEach(p => { p.avatar = resolved[idx++]; });
+    list.forEach(l => { l.avatar = resolved[idx++]; });
+    if (myRank && resolved[idx]) { myRank.avatar = resolved[idx]; }
+  },
+
+  formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  },
+
+  getFrameType(score) {
+    if (score >= 2500) return "master";
+    if (score >= 2000) return "diamond";
+    if (score >= 1500) return "platinum";
+    if (score >= 1000) return "gold";
+    if (score >= 500) return "silver";
+    return "bronze";
+  },
+
+  getRankName(score) {
+    if (score >= 2500) return "大师";
+    if (score >= 2000) return "钻石";
+    if (score >= 1500) return "铂金";
+    if (score >= 1000) return "黄金";
+    if (score >= 500) return "白银";
+    return "青铜";
+  },
+
+  getRankType(score) {
+    if (score >= 2500) return "tertiary";
+    if (score >= 2000) return "secondary";
+    return "default";
   }
 });

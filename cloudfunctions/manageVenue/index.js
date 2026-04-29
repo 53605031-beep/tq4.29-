@@ -29,31 +29,48 @@ exports.main = async (event, context) => {
 
 // 获取商家自己的球房
 async function handleGetMyVenue(OPENID) {
-  const res = await db.collection('venues')
-    .where({ applicantId: OPENID, approved: true })
+  const userRes = await db.collection('users')
+    .where({ userId: OPENID })
     .limit(1)
     .get();
 
-  if (res.data.length === 0) {
-    return { success: false, error: '未找到已审核通过的球房' };
+  if (userRes.data.length === 0) {
+    return { success: false, error: '用户不存在，请重新登录' };
   }
 
-  const venue = res.data[0];
-  return {
-    success: true,
-    data: {
-      id: venue._id,
-      name: venue.name,
-      address: venue.address,
-      phone: venue.phone,
-      openTime: venue.openTime || '09:00',
-      closeTime: venue.closeTime || '23:00',
-      sportType: venue.sportType || '台球',
-      photoUrls: venue.photoUrls || [],
-      tags: venue.tags || [],
-      status: venue.status
+  const user = userRes.data[0];
+  
+  if (!user.merchantVenueId) {
+    return { success: false, error: '商家信息未完善，请重新申请入驻' };
+  }
+
+  try {
+    const venueRes = await db.collection('venues').doc(user.merchantVenueId).get();
+    
+    if (!venueRes.data) {
+      return { success: false, error: '球房信息不存在，请联系客服' };
     }
-  };
+
+    const venue = venueRes.data;
+    return {
+      success: true,
+      data: {
+        id: venue._id,
+        name: venue.name,
+        address: venue.address,
+        phone: venue.phone,
+        openTime: venue.openTime || '09:00',
+        closeTime: venue.closeTime || '23:00',
+        sportType: venue.sportType || '台球',
+        photoUrls: venue.photoUrls || [],
+        tags: venue.tags || [],
+        status: venue.status
+      }
+    };
+  } catch (e) {
+    console.error('Venue query failed:', e);
+    return { success: false, error: '球房信息查询失败，请检查商家入驻状态' };
+  }
 }
 
 // 修改球房信息

@@ -6,7 +6,6 @@ const db = cloud.database();
 exports.main = async (event, context) => {
   const limit = event.limit || 50;
 
-  // 获取用户排行榜
   const usersRes = await db.collection('users')
     .where({
       totalDraws: db.command.gt(0)
@@ -24,6 +23,31 @@ exports.main = async (event, context) => {
     totalDraws: u.totalDraws,
     totalWins: u.totalWins
   }));
+
+  const avatarCloudIds = [];
+  ranking.forEach(r => {
+    if (r.userAvatar && r.userAvatar.startsWith('cloud:')) avatarCloudIds.push(r.userAvatar);
+  });
+
+  if (avatarCloudIds.length > 0) {
+    try {
+      const uniqueIds = [...new Set(avatarCloudIds)];
+      const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds });
+      if (urlRes && urlRes.fileList) {
+        const cloudIdToUrl = {};
+        urlRes.fileList.forEach(item => {
+          cloudIdToUrl[item.fileID] = item.tempFileURL || item.download_url || item.fileID;
+        });
+        ranking.forEach(r => {
+          if (r.userAvatar && cloudIdToUrl[r.userAvatar]) {
+            r.userAvatar = cloudIdToUrl[r.userAvatar];
+          }
+        });
+      }
+    } catch (urlErr) {
+      console.error('[lotteryRanking] 批量转换头像URL失败:', urlErr);
+    }
+  }
 
   return {
     success: true,

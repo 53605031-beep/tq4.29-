@@ -1,54 +1,59 @@
 const { getNavLayout } = require("../../utils/system.js");
-
-const OPPONENT_AVATARS = [
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuCRl0y8FH0KPB-uzVHFHyw7Vi1Kq-71npdstC3R-d3fgAjxk1fGwr1VfdXumucSPRHvLH4w6IQHvS24xs3RalIzlHG-5NOv4hiDAVNx3NTkHrJ8-l61zu2b46aUGuaodIcATvMhZCWMbMeuBTvPj9YsiZKr0n5ddU0bGXi0M4pBF72uJmc3K68tx9RFQwpIFAxDbukxsJLUXR001YAAUTN7sNZDflOTjpSJWXQhlrAMdHC6qAhs4eR4xMdeMj9BINwHlh9eV0LWhZfG",
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuCYpNG_CR7w5NbkkvltCQxrZdzDsAkE2i-rWXFWoIpcFcVtZoAd35-gS2vqN4d76pU181FAZIgZRgiwm2DQs2PRlOg1lReihIMeBIfS1Sd1ebmfIDSFTZxmbTGNmOH4y8rsmNOYkvsbDwvbD7j8GL_uyEHAlqRewUvWYu1_jDi8pTfcFztDLnGLTw-MCGPDIPzfNtZyU2ikQ4c6q31ZX3lQgaqpldSmAAs-lREfXBKitbXOCaBZNP7cMV_6PYO6wS98Moe9Y2L_sYsv",
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDWjCRkW6MP0KfIeGq3OF6f8TtSe7wsH8OPd_LhQ0ZwjVz7XD25xoS1y-wpxQLJLBL-nrKx7R7pmaDfmc-Az7tPnp_Kw0BXe93BgtW8oQOX2_2gERufP0ufHWvKvB9W-aepgFNUUR_TCHJvihIm8R9bxL5v4EFz_U9xBAnEkSwTfne6RJf2yBkYGgyNyGRWVyX4SmhSkdAIBWSr3f2FnWlMN33E52MMcTnxExibtbqr0xn7xhLWNJTUms7YHuc-iJcL4bzEqKoU0_U6"
-];
+const { getMatchRecord } = require("../../apis/matchRecord.js");
 
 Page({
   data: {
     statusBarHeight: 20,
+    isLoading: true,
     stats: {
-      totalMatches: "128",
-      winRate: "68.5",
-      wins: "88",
-      losses: "40"
+      totalMatches: "0",
+      winRate: "0",
+      wins: "0",
+      losses: "0"
     },
-    matchList: [
-      {
-        id: "m1",
-        opponentName: "林更新 (L.G.X)",
-        opponentAvatar: OPPONENT_AVATARS[0],
-        venueName: "星爵台球俱乐部",
-        result: "win",
-        points: "420",
-        matchTime: "2026-04-03 14:30"
-      },
-      {
-        id: "m2",
-        opponentName: "陈陈 (Chen.C)",
-        opponentAvatar: OPPONENT_AVATARS[1],
-        venueName: "皇冠桌球汇",
-        result: "lose",
-        points: "500",
-        matchTime: "2026-04-01 19:15"
-      },
-      {
-        id: "m3",
-        opponentName: "王力 (Hammer.W)",
-        opponentAvatar: OPPONENT_AVATARS[2],
-        venueName: "星爵台球俱乐部",
-        result: "win",
-        points: "280",
-        matchTime: "2026-03-28 21:00"
-      }
-    ]
+    matchList: [],
+    hasData: false,
+    showPlayerModal: false,
+    selectedPlayer: null
   },
 
   onLoad() {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+    this.fetchMatchRecord();
+  },
+
+  onShow() {
+    this.fetchMatchRecord();
+  },
+
+  async fetchMatchRecord() {
+    this.setData({ isLoading: true });
+    try {
+      console.log('[match-record] 开始获取对战记录...');
+      const res = await getMatchRecord();
+      console.log('[match-record] 云函数返回:', JSON.stringify(res));
+      
+      if (res.success && res.data) {
+        console.log('[match-record] 统计数据:', res.data.stats);
+        console.log('[match-record] 比赛列表数量:', (res.data.matchList || []).length);
+        console.log('[match-record] 比赛列表详情:', JSON.stringify(res.data.matchList));
+        
+        this.setData({
+          isLoading: false,
+          stats: res.data.stats || this.data.stats,
+          matchList: this.addFrameType(res.data.matchList || []),
+          hasData: (res.data.matchList || []).length > 0
+        });
+      } else {
+        console.error('[match-record] 获取失败:', res.error);
+        this.setData({ isLoading: false, hasData: false });
+      }
+    } catch (e) {
+      console.error('[matchRecord] 获取数据失败:', e);
+      this.setData({ isLoading: false, hasData: false });
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    }
   },
 
   onBack() {
@@ -60,11 +65,100 @@ Page({
   },
 
   onFilter() {
-    wx.showToast({ title: "筛选", icon: "none" });
+    wx.showToast({ title: "筛选功能开发中", icon: "none" });
   },
 
   onMatchDetail(e) {
-    const { id } = e.currentTarget.dataset;
-    wx.showToast({ title: "查看对局详情", icon: "none" });
+    const { id, matchid } = e.currentTarget.dataset;
+    const matchId = matchid || id;
+    if (matchId) {
+      wx.navigateTo({ url: `/pages/match-detail/match-detail?matchId=${matchId}` });
+    }
+  },
+
+  onAvatarError(e) {
+    const index = e.currentTarget.dataset.index;
+    if (index !== undefined) {
+      const key = `matchList[${index}].opponentAvatar`;
+      this.setData({ [key]: "/images/profile-avatar-placeholder.svg" });
+    }
+  },
+
+  onAvatarTap(e) {
+    const index = e.currentTarget.dataset.index;
+    const item = this.data.matchList[index];
+    if (!item) return;
+    const MAX_POINTS = 70;
+    const progressPercent = Math.min(100, Math.floor(((item.opponentCurrentMonthPoints || 0) / MAX_POINTS) * 100));
+    const opponentLevel = this.calculateLevel(item.opponentCurrentMonthPoints || 0);
+    this.setData({
+      showPlayerModal: true,
+      selectedPlayer: {
+        name: item.opponentName,
+        avatar: item.opponentAvatar,
+        frameType: item.frameType,
+        level: opponentLevel,
+        rankName: this.getRankName(item.opponentTotalScore || 0),
+        winCount: item.opponentWinCount || 0,
+        loseCount: item.opponentLoseCount || 0,
+        totalMatches: item.opponentTotalMatches || 0,
+        winRate: item.opponentWinRate || '0%',
+        currentMonthPoints: item.opponentCurrentMonthPoints || 0,
+        historicalMaxPoints: item.opponentHistoricalMaxPoints || 0,
+        maxPoints: MAX_POINTS,
+        progressPercent
+      }
+    });
+  },
+
+  onClosePlayerModal() {
+    this.setData({
+      showPlayerModal: false,
+      selectedPlayer: null
+    });
+  },
+
+  calculateLevel(score) {
+    if (score < 1) return 1;
+    if (score <= 5) return Math.floor(score * 4) + 1;
+    if (score <= 10) return Math.floor((score - 5) * 2) + 21;
+    if (score <= 20) return Math.floor(score - 5) + 26;
+    if (score <= 30) return Math.floor((score - 20) * 1.5) + 36;
+    if (score <= 50) return Math.floor((score - 30) * 2) + 51;
+    if (score <= 80) return Math.floor((score - 50) * 1) + 91;
+    if (score <= 150) return Math.floor((score - 80) * 0.4) + 121;
+    if (score <= 300) return Math.floor((score - 150) * 0.17) + 149;
+    if (score <= 800) return Math.floor((score - 300) * 0.04) + 174;
+    if (score <= 1500) return Math.floor((score - 800) * 0.02) + 194;
+    if (score <= 2500) return Math.floor((score - 1500) * 0.01) + 208;
+    return 218;
+  },
+
+  getRankName(score) {
+    if (score >= 2500) return "大师";
+    if (score >= 2000) return "钻石";
+    if (score >= 1500) return "铂金";
+    if (score >= 1000) return "黄金";
+    if (score >= 500) return "白银";
+    return "青铜";
+  },
+
+  addFrameType(matchList) {
+    return matchList.map(item => {
+      const score = item.opponentTotalScore || 0;
+      return {
+        ...item,
+        frameType: this.getFrameType(score)
+      };
+    });
+  },
+
+  getFrameType(score) {
+    if (score >= 2500) return "master";
+    if (score >= 2000) return "diamond";
+    if (score >= 1500) return "platinum";
+    if (score >= 1000) return "gold";
+    if (score >= 500) return "silver";
+    return "bronze";
   }
 });

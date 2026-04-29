@@ -1,0 +1,115 @@
+<view class="page">
+  <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="main-inner">
+      <view class="form-card">
+        <view class="form-title">发布虚拟商品</view>
+        <text class="form-hint">虚拟商品（如相框、头像装饰等）发布后将在福利社页面的"限量相框专区"展示，所有球房用户均可兑换，兑换后全局可见。</text>
+
+        <view class="form-group">
+          <text class="form-label">商品名称</text>
+          <input
+            class="form-input"
+            placeholder="请输入商品名称（如：冠军荣耀框）"
+            value="{{form.name}}"
+            bindinput="onInput"
+            data-field="name"
+            maxlength="30"
+          />
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">商品类型</text>
+          <picker
+            mode="selector"
+            range="{{typeOptions}}"
+            value="{{typeIndex}}"
+            bindchange="onTypeChange"
+          >
+            <view class="form-picker">
+              <text class="{{form.type ? 'form-picker-value' : 'form-picker-placeholder'}}">
+                {{form.type || '请选择商品类型'}}
+              </text>
+              <image class="form-picker-arrow" src="/images/icons/icon-expand-more.svg" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">商品图片</text>
+          <view class="photo-grid">
+            <block wx:for="{{photoPaths}}" wx:key="index">
+              <view class="photo-item">
+                <image class="photo-preview" src="{{item}}" mode="aspectFill" />
+                <view class="photo-remove" bindtap="onRemovePhoto" data-index="{{index}}">
+                  <image class="photo-remove-icon" src="/images/icons/icon-close-white.svg" mode="aspectFit" />
+                </view>
+              </view>
+            </block>
+            <view
+              class="photo-add"
+              bindtap="onChoosePhotos"
+              wx:if="{{photoPaths.length < maxPhotos}}"
+            >
+              <image class="photo-add-icon" src="/images/icons/icon-photo-add.svg" mode="aspectFit" />
+              <text class="photo-add-text">添加图片</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">薄荷豆价格</text>
+          <input
+            class="form-input form-input-num"
+            type="digit"
+            placeholder="请输入所需薄荷豆数量"
+            value="{{form.price}}"
+            bindinput="onInput"
+            data-field="price"
+          />
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">库存数量</text>
+          <input
+            class="form-input form-input-num"
+            type="number"
+            placeholder="请输入库存数量"
+            value="{{form.stock}}"
+            bindinput="onInput"
+            data-field="stock"
+          />
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">商品描述</text>
+          <textarea
+            class="form-textarea"
+            placeholder="请输入商品描述（选填）"
+            value="{{form.description}}"
+            bindinput="onInput"
+            data-field="description"
+            maxlength="200"
+          />
+        </view>
+
+        <view class="form-actions">
+          <button
+            class="form-btn form-btn-cancel"
+            bindtap="onBack"
+            disabled="{{isSubmitting}}"
+          >
+            <text class="form-btn-text">取消</text>
+          </button>
+          <button
+            class="form-btn form-btn-submit"
+            bindtap="onSubmit"
+            disabled="{{isSubmitting}}"
+            loading="{{isSubmitting}}"
+          >
+            <text class="form-btn-text">{{isSubmitting ? '提交中...' : '发布商品'}}</text>
+          </button>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -60,9 +60,11 @@
   font-weight: 800;
   color: #135da0;
   letter-spacing: -1rpx;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .top-meta {
@@ -83,6 +85,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: all 0.3s ease;
+  flex: 1;
+  min-width: 0;
+}
+
+.text-expanded {
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.5;
+  overflow: visible;
+}
+
+.expand-hint {
+  font-size: 20rpx;
+  color: #135da0;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-left: 4rpx;
 }
 
 .top-bar-right {

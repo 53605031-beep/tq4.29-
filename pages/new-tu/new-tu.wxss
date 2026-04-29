@@ -312,8 +312,9 @@
   position: absolute;
   top: 6rpx;
   right: 6rpx;
-  font-size: 20rpx;
-  line-height: 1;
+  width: 24rpx;
+  height: 24rpx;
+  opacity: 0.8;
 }
 
 .card-number {

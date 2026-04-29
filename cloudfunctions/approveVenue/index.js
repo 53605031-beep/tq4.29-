@@ -78,28 +78,54 @@ exports.main = async (event, context) => {
 
       let venueId = '';
       if (approved) {
-        const venueRes = await db.collection('venues').add({
-          data: {
-            name: app.hallName,
-            address: app.address,
-            phone: app.phone,
-            openTime: '09:00',
-            closeTime: '23:00',
-            sportType: '台球',
-            location: app.location || null,
-            photoUrls: app.photoUrls || [],
-            tags: [],
-            status: 'active',
-            approved: true,
-            approvedAt: db.serverDate(),
-            approvedBy: OPENID,
-            applicantId: app.applicantId,
-            merchantApplicationId: applicationId,
-            createdAt: db.serverDate(),
-            updatedAt: db.serverDate()
-          }
-        });
-        venueId = venueRes._id;
+        // 先查是否已有同名同地址的 venue
+        const existingVenue = await db.collection('venues')
+          .where({ name: app.hallName, address: app.address })
+          .limit(1)
+          .get();
+
+        if (existingVenue.data.length > 0) {
+          // 关联已有 venue，补充商家信息
+          venueId = existingVenue.data[0]._id;
+          await db.collection('venues').doc(venueId).update({
+            data: {
+              phone: app.phone,
+              source: 'merchant',
+              merchantApplicationId: applicationId,
+              location: app.location || existingVenue.data[0].location || null,
+              photoUrls: app.photoUrls || existingVenue.data[0].photoUrls || [],
+              approved: true,
+              approvedAt: db.serverDate(),
+              approvedBy: OPENID,
+              updatedAt: db.serverDate()
+            }
+          });
+        } else {
+          // 创建新 venue
+          const venueRes = await db.collection('venues').add({
+            data: {
+              name: app.hallName,
+              address: app.address,
+              phone: app.phone,
+              openTime: '09:00',
+              closeTime: '23:00',
+              sportType: '台球',
+              location: app.location || null,
+              photoUrls: app.photoUrls || [],
+              tags: [],
+              status: 'active',
+              source: 'merchant',
+              approved: true,
+              approvedAt: db.serverDate(),
+              approvedBy: OPENID,
+              applicantId: app.applicantId,
+              merchantApplicationId: applicationId,
+              createdAt: db.serverDate(),
+              updatedAt: db.serverDate()
+            }
+          });
+          venueId = venueRes._id;
+        }
 
         // 将用户设为商家身份
         await db.collection('users').where({ userId: app.applicantId }).update({
@@ -107,6 +133,7 @@ exports.main = async (event, context) => {
             isMerchant: true,
             merchantVenueId: venueId,
             merchantApplicationId: applicationId,
+            myVenueIds: db.command.push(venueId),
             updatedAt: db.serverDate()
           }
         });
@@ -157,28 +184,63 @@ exports.main = async (event, context) => {
 
       let venueId = '';
       if (approved) {
-        const venueRes = await db.collection('venues').add({
+        // 先查是否已有同名同地址的 venue
+        const existingVenue = await db.collection('venues')
+          .where({ name: app.name, address: app.address })
+          .limit(1)
+          .get();
+
+        if (existingVenue.data.length > 0) {
+          // 关联已有 venue
+          venueId = existingVenue.data[0]._id;
+          await db.collection('venues').doc(venueId).update({
+            data: {
+              phone: app.phone,
+              venueApplicationId: applicationId,
+              openTime: app.openTime || existingVenue.data[0].openTime || '09:00',
+              closeTime: app.closeTime || existingVenue.data[0].closeTime || '23:00',
+              sportType: app.sportType || existingVenue.data[0].sportType || '台球',
+              location: app.location || existingVenue.data[0].location || null,
+              approved: true,
+              approvedAt: db.serverDate(),
+              approvedBy: OPENID,
+              updatedAt: db.serverDate()
+            }
+          });
+        } else {
+          // 创建新 venue
+          const venueRes = await db.collection('venues').add({
+            data: {
+              name: app.name,
+              address: app.address,
+              phone: app.phone,
+              openTime: app.openTime || '09:00',
+              closeTime: app.closeTime || '23:00',
+              sportType: app.sportType || '台球',
+              location: app.location || null,
+              photoUrls: [],
+              tags: [],
+              status: 'active',
+              source: 'venue_add',
+              approved: true,
+              approvedAt: db.serverDate(),
+              approvedBy: OPENID,
+              applicantId: app.applicantId,
+              venueApplicationId: applicationId,
+              createdAt: db.serverDate(),
+              updatedAt: db.serverDate()
+            }
+          });
+          venueId = venueRes._id;
+        }
+
+        // 更新用户 myVenueIds
+        await db.collection('users').where({ userId: app.applicantId }).update({
           data: {
-            name: app.name,
-            address: app.address,
-            phone: app.phone,
-            openTime: app.openTime || '09:00',
-            closeTime: app.closeTime || '23:00',
-            sportType: app.sportType || '台球',
-            location: app.location || null,
-            photoUrls: [],
-            tags: [],
-            status: 'active',
-            approved: true,
-            approvedAt: db.serverDate(),
-            approvedBy: OPENID,
-            applicantId: app.applicantId,
-            venueApplicationId: applicationId,
-            createdAt: db.serverDate(),
+            myVenueIds: db.command.push(venueId),
             updatedAt: db.serverDate()
           }
         });
-        venueId = venueRes._id;
       }
 
       return {

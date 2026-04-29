@@ -86,7 +86,11 @@ async function addProduct(venueId, data) {
       ...data
     });
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const result = res.result;
+      if (result && result.success === false) {
+        return { success: false, error: result.error || '新增失败' };
+      }
+      return { success: true, data: result.data };
     }
     return { success: false, error: res.result.error || '新增失败' };
   } catch (e) {

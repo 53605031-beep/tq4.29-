@@ -3,6 +3,43 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 
+const MAX_LEVEL = 30;
+const MAX_POINTS = 70;
+
+function calcLevel(points) {
+  if (points <= 0) return 1;
+  if (points >= MAX_POINTS) return MAX_LEVEL;
+  if (points >= 66) return 29;
+  if (points >= 62) return 28;
+  if (points >= 58) return 27;
+  if (points >= 54) return 26;
+  if (points >= 50) return 25;
+  if (points >= 46) return 24;
+  if (points >= 42) return 23;
+  if (points >= 38) return 22;
+  if (points >= 34) return 21;
+  if (points >= 32) return 20;
+  if (points >= 30) return 19;
+  if (points >= 28) return 18;
+  if (points >= 26) return 17;
+  if (points >= 24) return 16;
+  if (points >= 22) return 15;
+  if (points >= 20) return 14;
+  if (points >= 18) return 13;
+  if (points >= 16) return 12;
+  if (points >= 14) return 11;
+  if (points >= 13) return 10;
+  if (points >= 12) return 9;
+  if (points >= 11) return 8;
+  if (points >= 10) return 7;
+  if (points >= 9) return 6;
+  if (points >= 8) return 5;
+  if (points >= 7) return 4;
+  if (points >= 6) return 3;
+  if (points >= 5) return 2;
+  return 1;
+}
+
 /**
  * 获取当前用户信息
  */
@@ -13,7 +50,51 @@ async function getUserInfo(openId) {
     return null;
   }
   
-  const user = userRes.data[0];
+  let user = userRes.data[0];
+  
+  // 检查是否需要月度积分重置
+  if (user.needsReset) {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    const currentMonthPoints = user.currentMonthPoints || 0;
+    const historicalMaxPoints = user.historicalMaxPoints || 0;
+    const historicalMaxMonth = user.historicalMaxMonth || '';
+    
+    let newHistoricalMaxPoints = historicalMaxPoints;
+    let newHistoricalMaxMonth = historicalMaxMonth;
+    
+    if (currentMonthPoints > historicalMaxPoints) {
+      newHistoricalMaxPoints = currentMonthPoints;
+      newHistoricalMaxMonth = currentMonth;
+    }
+    
+    await db.collection('users').where({ userId: openId }).update({
+      data: {
+        currentMonthPoints: 0,
+        currentMonthWins: 0,
+        currentMonthLosses: 0,
+        currentMonthMultipliedGames: 0,
+        needsReset: false,
+        historicalMaxPoints: newHistoricalMaxPoints,
+        historicalMaxMonth: newHistoricalMaxMonth,
+        lastResetMonth: currentMonth,
+        updatedAt: db.serverDate()
+      }
+    });
+    
+    user = {
+      ...user,
+      currentMonthPoints: 0,
+      currentMonthWins: 0,
+      currentMonthLosses: 0,
+      currentMonthMultipliedGames: 0,
+      needsReset: false,
+      historicalMaxPoints: newHistoricalMaxPoints,
+      historicalMaxMonth: newHistoricalMaxMonth,
+      lastResetMonth: currentMonth
+    };
+  }
   
   // 如果昵称字段为空，自动生成随机昵称并更新数据库
   let finalNickName = user.nickName;
@@ -23,6 +104,9 @@ async function getUserInfo(openId) {
       .where({ userId: openId })
       .update({ data: { nickName: finalNickName, updatedAt: db.serverDate() } });
   }
+  
+  const currentMonthPoints = user.currentMonthPoints || 0;
+  const currentLevel = calcLevel(currentMonthPoints);
   
   return {
     userId: user.userId,
@@ -36,7 +120,16 @@ async function getUserInfo(openId) {
     ladderLevel: user.ladderLevel || 0,
     ladderPoints: user.ladderPoints || 0,
     isMerchant: user.isMerchant || false,
-    createdAt: user.createdAt
+    merchantVenueId: user.merchantVenueId || '',
+    createdAt: user.createdAt,
+    // 等级系统字段
+    currentLevel: currentLevel,
+    currentMonthPoints: currentMonthPoints,
+    historicalMaxPoints: user.historicalMaxPoints || 0,
+    historicalMaxMonth: user.historicalMaxMonth || '',
+    mintBeans: user.mintBeans || 0,
+    maxLevel: MAX_LEVEL,
+    maxPoints: MAX_POINTS
   };
 }
 

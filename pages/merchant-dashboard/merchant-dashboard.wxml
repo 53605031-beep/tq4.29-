@@ -8,10 +8,11 @@
         <image class="icon-img" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
       </view>
       <view class="top-title-wrap">
-        <text class="top-title">{{hallName}}</text>
+        <text class="top-title" bindtap="onToggleTitle">{{hallName}}</text>
         <view class="top-meta">
           <image class="top-meta-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
-          <text class="top-meta-text">{{hallAddress}}</text>
+          <text class="top-meta-text {{isAddressExpanded ? 'text-expanded' : ''}}" bindtap="onToggleAddress">{{hallAddress}}</text>
+          <text class="expand-hint" wx:if="{{!isAddressExpanded && hallAddress.length > 15}}">展开</text>
         </view>
         <view class="top-meta">
           <image class="top-meta-icon" src="/images/icons/icon-schedule.svg" mode="aspectFit" />

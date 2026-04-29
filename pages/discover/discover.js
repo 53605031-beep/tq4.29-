@@ -1,8 +1,11 @@
 const { getNavLayout } = require("../../utils/system.js");
+const lotteryApi = require("../../apis/lottery.js");
+const app = getApp();
 
 Page({
   data: {
-    statusBarHeight: 20
+    statusBarHeight: 20,
+    showLotteryBadge: false
   },
 
   onLoad() {
@@ -16,6 +19,34 @@ Page({
     if (typeof this.getTabBar === "function" && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
+    this.checkLotteryStatus();
+  },
+
+  async checkLotteryStatus() {
+    try {
+      const result = await lotteryApi.fetchMyWins();
+      if (result.success && result.data) {
+        const canDraw = result.data.canDraw !== false;
+        const lastDrawTime = result.data.lastDrawTime;
+        
+        if (!lastDrawTime) {
+          this.setData({ showLotteryBadge: true });
+          return;
+        }
+        
+        const now = new Date().getTime();
+        const lastDraw = new Date(lastDrawTime).getTime();
+        const cooldownMs = 2 * 1000;
+        
+        if (now - lastDraw >= cooldownMs) {
+          this.setData({ showLotteryBadge: true });
+        } else {
+          this.setData({ showLotteryBadge: false });
+        }
+      }
+    } catch (err) {
+      console.error('检查抽奖状态失败', err);
+    }
   },
 
   onDailyLottery() {
@@ -25,8 +56,9 @@ Page({
   },
 
   onTrainingCamp() {
-    wx.navigateTo({
-      url: '/pages/training-camp/training-camp'
+    wx.showToast({
+      title: '敬请期待',
+      icon: 'none'
     });
   },
 
@@ -51,9 +83,16 @@ Page({
   },
 
   onBenefits() {
-    wx.navigateTo({
-      url: '/pages/benefits/benefits'
-    });
+    const venueId = app.globalData.currentVenueId || '';
+    if (venueId) {
+      wx.navigateTo({
+        url: `/pages/benefits/benefits?venueId=${venueId}`
+      });
+    } else {
+      wx.navigateTo({
+        url: '/pages/venue-select/venue-select?scene=benefits'
+      });
+    }
   },
 
   onUserTap() {

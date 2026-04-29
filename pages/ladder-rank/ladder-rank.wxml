@@ -1,5 +1,95 @@
 <view class="page">
-  <!-- 顶栏毛玻璃（含状态栏占位）- 与首页一致 -->
+  <!-- 天梯说明弹窗 -->
+  <view class="rule-modal-mask" wx:if="{{showRuleModal}}" bindtap="onCloseRuleModal">
+    <view class="rule-modal" catchtap="stopPropagation">
+      <view class="rule-modal-header">
+        <image class="rule-modal-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+        <text class="rule-modal-title">天梯赛规则说明</text>
+      </view>
+      <scroll-view class="rule-modal-scroll" scroll-y>
+        <view class="rule-section">
+          <text class="rule-section-title">📊 积分规则</text>
+          <view class="rule-item">
+            <text class="rule-item-label">胜利</text>
+            <text class="rule-item-value">+3 积分</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">失败</text>
+            <text class="rule-item-value">+1 积分</text>
+          </view>
+          <view class="rule-item rule-item-highlight-center">
+            <text class="rule-item-value-highlight-center">每月前5场积分翻两倍</text>
+          </view>
+        </view>
+        <view class="rule-section">
+          <text class="rule-section-title">🎖️ 等级系统</text>
+          <view class="rule-item">
+            <text class="rule-item-label">等级范围</text>
+            <text class="rule-item-value">LV.1 ~ LV.30</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">升级曲线</text>
+            <text class="rule-item-value">越来越慢，非线性递增</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">积分清零</text>
+            <text class="rule-item-value">每月底清零，等级保留</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">历史最高</text>
+            <text class="rule-item-value">记录最高月份积分</text>
+          </view>
+        </view>
+        <view class="rule-section">
+          <text class="rule-section-title">🪙 薄荷豆</text>
+          <view class="rule-item">
+            <text class="rule-item-label">胜利</text>
+            <text class="rule-item-value">+15 薄荷豆</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">失败</text>
+            <text class="rule-item-value">+5 薄荷豆</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">每日签到</text>
+            <text class="rule-item-value">+1 薄荷豆</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">薄荷豆</text>
+            <text class="rule-item-value">可在福利社换取福利</text>
+          </view>
+        </view>
+        <view class="rule-section">
+          <text class="rule-section-title">📋 排行榜类型</text>
+          <view class="rule-item">
+            <text class="rule-item-label">球房霸榜</text>
+            <text class="rule-item-value">按本月积分排名</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">胜率榜</text>
+            <text class="rule-item-value">按胜率排名（≥10场）</text>
+          </view>
+          <view class="rule-item">
+            <text class="rule-item-label">参赛榜</text>
+            <text class="rule-item-value">按参赛场次排名</text>
+          </view>
+        </view>
+        <view class="rule-section">
+          <text class="rule-section-title">💡 温馨提示</text>
+          <text class="rule-tip">• 本月积分每月底清零，下月重新计算</text>
+          <text class="rule-tip">• 历史最高积分永久保留，显示在个人中心</text>
+          <text class="rule-tip">• 胜率榜需至少完成10场比赛才会上榜</text>
+          <text class="rule-tip">• 每天0点刷新排行榜数据，实时同步</text>
+        </view>
+      </scroll-view>
+      <view class="rule-modal-btn" bindtap="onCloseRuleModal">
+        <text class="rule-modal-btn-text">立即进入</text>
+      </view>
+      <text class="rule-modal-footer">每天0点刷新，实时更新</text>
+    </view>
+  </view>
+
+  <!-- 天梯说明 -->
   <view class="page-top-frost">
     <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
     <view class="app-header">
@@ -36,86 +126,164 @@
     </view>
   </view>
 
-  <scroll-view class="main-scroll" scroll-y>
+  <scroll-view class="main-scroll" scroll-y refresher-enabled refresher-triggered="{{isRefreshing}}" bindrefresherrefresh="onPullDownRefresh">
     <view class="main-inner">
 
+      <!-- 加载状态 -->
+      <view class="loading-container" wx:if="{{isLoading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-container" wx:elif="{{!hasData}}">
+        <image class="empty-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+        <text class="empty-title">暂无排名数据</text>
+        <text class="empty-desc">完成第一场天梯赛后即可查看排名</text>
+        <view class="empty-btn" bindtap="onBack">
+          <text class="empty-btn-text">返回首页</text>
+        </view>
+      </view>
+
       <!-- 领奖台 -->
-      <view class="podium">
+      <view class="podium" wx:else>
         <!-- 亚军 -->
-        <view class="podium-item podium-item-2">
+        <view class="podium-item podium-item-2" wx:if="{{podium[1]}}" bindtap="onPodiumItemTap" data-index="1">
           <view class="podium-avatar-wrap">
-            <view class="podium-avatar">
-              <image class="podium-avatar-img" src="{{podium[0].avatar}}" mode="aspectFill" />
+            <view class="podium-avatar podium-avatar-frame-{{podium[1].frameType}}">
+              <image class="podium-avatar-img" src="{{podium[1].avatar}}" mode="aspectFill" binderror="onAvatarError" />
             </view>
             <view class="podium-badge podium-badge-2">亚军</view>
           </view>
           <view class="podium-info">
-            <text class="podium-name">{{podium[0].name}}</text>
+            <text class="podium-name">{{podium[1].name}}</text>
+            <text class="podium-rank-label">{{podium[1].rankName}}</text>
             <view class="podium-score">
               <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
-              <text class="podium-score-text">{{podium[0].score}}</text>
+              <text class="podium-score-text">{{podium[1].score}}</text>
+            </view>
+            <view class="podium-stats">
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜</text>
+                <text class="podium-stat-value podium-stat-win">{{podium[1].winCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">负</text>
+                <text class="podium-stat-value podium-stat-lose">{{podium[1].loseCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜率</text>
+                <text class="podium-stat-value">{{podium[1].winRate}}</text>
+              </view>
             </view>
           </view>
           <view class="podium-stand podium-stand-2">
             <text class="podium-stand-num">2</text>
           </view>
         </view>
+        <view class="podium-placeholder" wx:else>
+          <text class="podium-placeholder-text">暂无数据</text>
+        </view>
 
         <!-- 冠军 -->
-        <view class="podium-item podium-item-1">
+        <view class="podium-item podium-item-1" wx:if="{{podium[0]}}" bindtap="onPodiumItemTap" data-index="0">
           <view class="podium-avatar-wrap">
             <view class="podium-crown">
               <image class="crown-icon" src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
             </view>
-            <view class="podium-avatar podium-avatar-1">
-              <image class="podium-avatar-img" src="{{podium[1].avatar}}" mode="aspectFill" />
+            <view class="podium-avatar podium-avatar-1 podium-avatar-frame-{{podium[0].frameType}}">
+              <image class="podium-avatar-img" src="{{podium[0].avatar}}" mode="aspectFill" binderror="onAvatarError" />
             </view>
             <view class="podium-badge podium-badge-1">冠军</view>
           </view>
           <view class="podium-info">
-            <text class="podium-name podium-name-1">{{podium[1].name}}</text>
+            <text class="podium-name podium-name-1">{{podium[0].name}}</text>
+            <text class="podium-rank-label podium-rank-label-1">{{podium[0].rankName}}</text>
             <view class="podium-score">
               <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
-              <text class="podium-score-text">{{podium[1].score}}</text>
+              <text class="podium-score-text">{{podium[0].score}}</text>
+            </view>
+            <view class="podium-stats">
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜</text>
+                <text class="podium-stat-value podium-stat-win">{{podium[0].winCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">负</text>
+                <text class="podium-stat-value podium-stat-lose">{{podium[0].loseCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜率</text>
+                <text class="podium-stat-value">{{podium[0].winRate}}</text>
+              </view>
             </view>
           </view>
           <view class="podium-stand podium-stand-1">
             <text class="podium-stand-num podium-stand-num-1">1</text>
           </view>
         </view>
+        <view class="podium-placeholder" wx:else>
+          <text class="podium-placeholder-text">暂无数据</text>
+        </view>
 
         <!-- 季军 -->
-        <view class="podium-item podium-item-3">
+        <view class="podium-item podium-item-3" wx:if="{{podium[2]}}" bindtap="onPodiumItemTap" data-index="2">
           <view class="podium-avatar-wrap">
-            <view class="podium-avatar">
-              <image class="podium-avatar-img" src="{{podium[2].avatar}}" mode="aspectFill" />
+            <view class="podium-avatar podium-avatar-frame-{{podium[2].frameType}}">
+              <image class="podium-avatar-img" src="{{podium[2].avatar}}" mode="aspectFill" binderror="onAvatarError" />
             </view>
             <view class="podium-badge podium-badge-3">季军</view>
           </view>
           <view class="podium-info">
             <text class="podium-name">{{podium[2].name}}</text>
+            <text class="podium-rank-label">{{podium[2].rankName}}</text>
             <view class="podium-score">
               <image class="podium-star-icon" src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
               <text class="podium-score-text">{{podium[2].score}}</text>
+            </view>
+            <view class="podium-stats">
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜</text>
+                <text class="podium-stat-value podium-stat-win">{{podium[2].winCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">负</text>
+                <text class="podium-stat-value podium-stat-lose">{{podium[2].loseCount}}</text>
+              </view>
+              <view class="podium-stat-divider"></view>
+              <view class="podium-stat-item">
+                <text class="podium-stat-label">胜率</text>
+                <text class="podium-stat-value">{{podium[2].winRate}}</text>
+              </view>
             </view>
           </view>
           <view class="podium-stand podium-stand-3">
             <text class="podium-stand-num">3</text>
           </view>
         </view>
+        <view class="podium-placeholder" wx:else>
+          <text class="podium-placeholder-text">暂无数据</text>
+        </view>
       </view>
 
       <!-- 排名列表 -->
-      <view class="rank-list">
+      <view class="rank-list" wx:if="{{list.length > 0}}">
         <view
           wx:for="{{list}}"
           wx:key="rank"
           class="rank-item"
+          bindtap="onRankItemTap"
+          data-index="{{index}}"
         >
           <view class="rank-left">
             <text class="rank-num">{{item.rank}}</text>
-            <view class="rank-avatar-wrap">
-              <image class="rank-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <view class="rank-avatar-wrap rank-avatar-frame-{{item.frameType}}">
+              <image class="rank-avatar" src="{{item.avatar}}" mode="aspectFill" binderror="onAvatarError" />
             </view>
             <view class="rank-user-info">
               <text class="rank-user-name">{{item.name}}</text>
@@ -131,6 +299,12 @@
               <text class="rank-lose">{{item.loseCount}}负</text>
             </view>
             <text class="rank-score">{{item.score}}分</text>
+            <view class="rank-trend rank-trend-{{item.rankTrend.type}}" wx:if="{{item.rankTrend}}">
+              <text class="rank-trend-arrow" wx:if="{{item.rankTrend.type === 'up'}}">⬆</text>
+              <text class="rank-trend-arrow" wx:elif="{{item.rankTrend.type === 'down'}}">⬇</text>
+              <text class="rank-trend-text rank-trend-new" wx:elif="{{item.rankTrend.type === 'new'}}">NEW</text>
+              <text class="rank-trend-value" wx:if="{{item.rankTrend.value > 0}}">{{item.rankTrend.value}}</text>
+            </view>
           </view>
         </view>
       </view>
@@ -141,22 +315,88 @@
   </scroll-view>
 
   <!-- 我的排名栏 -->
-  <view class="my-rank-bar">
-    <view class="my-rank-card">
-      <text class="my-rank-num">128</text>
-      <view class="my-rank-divider"></view>
-      <view class="my-rank-user">
-        <view class="my-rank-avatar-wrap">
-          <image class="my-rank-avatar" src="{{myRank.avatar}}" mode="aspectFill" />
-        </view>
-        <view class="my-rank-user-info">
-          <text class="my-rank-user-name">我 ({{myRank.name}})</text>
-          <text class="my-rank-user-rank">{{myRank.rankName}}</text>
+  <view class="my-rank-bar" wx:if="{{myRank}}">
+    <view class="my-rank-card" bindtap="onMyRankTap">
+      <view class="my-rank-left">
+        <text class="my-rank-num">{{myRank.rank}}</text>
+        <view class="my-rank-divider"></view>
+        <view class="my-rank-user">
+          <view class="my-rank-avatar-wrap my-rank-avatar-frame-{{myRank.frameType}}">
+            <image class="my-rank-avatar" src="{{myRank.avatar}}" mode="aspectFill" binderror="onAvatarError" />
+          </view>
+          <view class="my-rank-user-info">
+            <text class="my-rank-user-name">我 ({{myRank.name}})</text>
+            <text class="my-rank-user-level">LV.{{myRank.currentLevel}} | 本月 {{myRank.currentMonthPoints}} 分</text>
+            <text class="my-rank-user-historical" wx:if="{{myRank.historicalMaxMonth}}">历史最高：{{myRank.historicalMaxMonth}} {{myRank.historicalMaxPoints}} 分</text>
+          </view>
         </view>
       </view>
-      <view class="my-rank-score-wrap">
-        <text class="my-rank-score">{{myRank.score}} 积分</text>
-        <text class="my-rank-winrate">胜率 {{myRank.winRate}}</text>
+      <view class="my-rank-progress-wrap">
+        <view class="my-rank-progress-track">
+          <view class="my-rank-progress-fill" style="width: {{myRank.progressPercent}}%;"></view>
+        </view>
+        <text class="my-rank-progress-label">{{myRank.currentMonthPoints}}/{{myRank.maxPoints}} ({{myRank.progressPercent}}%)</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 对手信息弹窗 -->
+  <view class="opponent-modal-mask" wx:if="{{showOpponentModal}}" bindtap="onCloseOpponentModal">
+    <view class="opponent-modal" catchtap="stopPropagation">
+      <view class="opponent-modal-header">
+        <text class="opponent-modal-title">球员信息</text>
+        <view class="opponent-modal-close" catchtap="onCloseOpponentModal">
+          <image class="opponent-close-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+        </view>
+      </view>
+      
+      <view class="opponent-modal-body" wx:if="{{selectedOpponent}}">
+        <!-- 头像和昵称 -->
+        <view class="opponent-profile">
+          <view class="opponent-avatar-wrap opponent-avatar-frame-{{selectedOpponent.frameType}}">
+            <image class="opponent-avatar" src="{{selectedOpponent.avatar}}" mode="aspectFill" binderror="onOpponentAvatarError" />
+          </view>
+          <text class="opponent-name">{{selectedOpponent.name}}</text>
+          <view class="opponent-level-badge">LV.{{selectedOpponent.level}}</view>
+          <text class="opponent-rank-name">{{selectedOpponent.rankName}}</text>
+        </view>
+        
+        <!-- 数据面板 3x2 网格 -->
+        <view class="opponent-stats-grid">
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value opponent-stat-win">{{selectedOpponent.winCount}}</text>
+            <text class="opponent-stat-label">胜场</text>
+          </view>
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value opponent-stat-lose">{{selectedOpponent.loseCount}}</text>
+            <text class="opponent-stat-label">负场</text>
+          </view>
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value">{{selectedOpponent.totalMatches}}</text>
+            <text class="opponent-stat-label">总场次</text>
+          </view>
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value">{{selectedOpponent.winRate}}</text>
+            <text class="opponent-stat-label">胜率</text>
+          </view>
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value">{{selectedOpponent.currentMonthPoints}}</text>
+            <text class="opponent-stat-label">本月积分</text>
+          </view>
+          <view class="opponent-stat-card">
+            <text class="opponent-stat-value">{{selectedOpponent.historicalMaxPoints}}</text>
+            <text class="opponent-stat-label">历史最高</text>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="opponent-progress-section">
+          <text class="opponent-progress-label">升级进度</text>
+          <view class="opponent-progress-track">
+            <view class="opponent-progress-fill" style="width: {{selectedOpponent.progressPercent}}%;"></view>
+          </view>
+          <text class="opponent-progress-text">{{selectedOpponent.currentMonthPoints}} / {{selectedOpponent.maxPoints}} ({{selectedOpponent.progressPercent}}%)</text>
+        </view>
       </view>
     </view>
   </view>
