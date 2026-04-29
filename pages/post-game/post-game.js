@@ -104,6 +104,10 @@ Page({
     });
   },
 
+  onShow() {
+    this.checkCanSubmit();
+  },
+
   onSwitchVenue() {
     const { venue } = this.data;
     let url = "/pages/venue-select/venue-select";

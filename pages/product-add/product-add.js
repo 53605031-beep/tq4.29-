@@ -11,6 +11,7 @@ Page({
       name: "",
       category: "",
       price: "",
+      mintBeanPrice: "",
       stock: "",
       description: ""
     },
@@ -81,7 +82,7 @@ Page({
 
     try {
       const { form, photoPaths, venueId } = this.data;
-      const { name, category, price, stock, description } = form;
+      const { name, category, price, mintBeanPrice, stock, description } = form;
 
       if (!venueId) {
         wx.showToast({ title: "球房信息加载失败，请返回重试", icon: "none" });
@@ -93,6 +94,10 @@ Page({
       }
       if (!price.trim() || isNaN(Number(price)) || Number(price) <= 0) {
         wx.showToast({ title: "请填写正确的价格", icon: "none" });
+        return;
+      }
+      if (!mintBeanPrice.trim() || isNaN(Number(mintBeanPrice)) || Number(mintBeanPrice) <= 0) {
+        wx.showToast({ title: "请填写正确的薄荷豆价格", icon: "none" });
         return;
       }
       if (!stock.trim() || isNaN(Number(stock)) || Number(stock) < 0) {
@@ -142,6 +147,7 @@ Page({
         name: name.trim(),
         category: category.trim(),
         price: Number(price),
+        mintBeanPrice: Number(mintBeanPrice),
         stock: Number(stock),
         description: description.trim(),
         photoUrls

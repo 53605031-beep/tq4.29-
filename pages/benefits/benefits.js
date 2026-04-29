@@ -5,6 +5,8 @@ Page({
     venueId: "",
     venueName: "",
     venuePoints: 0,
+    globalBeans: 0,
+    totalAvailable: 0,
     totalEarned: 0,
 
     frameList: [],
@@ -93,6 +95,8 @@ Page({
       this.setData({
         venueName: data.venueName || this.data.venueName,
         venuePoints: data.venueBeans,
+        globalBeans: data.globalBeans,
+        totalAvailable: data.totalAvailable,
         totalEarned: data.totalEarned,
         frameList: data.frameList || [],
         layoutRows: layoutRows,
@@ -130,8 +134,8 @@ Page({
       wx.showToast({ title: "该相框已兑完", icon: "none" });
       return;
     }
-    if (this.data.venuePoints < frame.price) {
-      wx.showToast({ title: "当前球房薄荷豆不足", icon: "none" });
+    if (this.data.totalAvailable < frame.price) {
+      wx.showToast({ title: "薄荷豆不足", icon: "none" });
       return;
     }
     this.confirmExchange("frame", frame);
@@ -145,7 +149,7 @@ Page({
     const product = allProducts.find(p => p.id === id);
     if (!product) return;
     if (!product.canExchange) {
-      wx.showToast({ title: "当前球房薄荷豆不足", icon: "none" });
+      wx.showToast({ title: "薄荷豆不足", icon: "none" });
       return;
     }
     this.confirmExchange("product", product);
@@ -156,7 +160,7 @@ Page({
     const featured = this.data.layoutRows.find(row => row.type === "featured");
     if (!featured || featured.item.id !== id) return;
     if (!featured.item.canExchange) {
-      wx.showToast({ title: "当前球房薄荷豆不足", icon: "none" });
+      wx.showToast({ title: "薄荷豆不足", icon: "none" });
       return;
     }
     this.confirmExchange("featured", featured.item);
@@ -195,9 +199,12 @@ Page({
         throw new Error("云函数返回为空");
       }
       if (res.result.success) {
+        const data = res.result.data;
         this.setData({
-          venuePoints: res.result.data.newVenueBeans,
-          totalEarned: res.result.data.totalEarned
+          venuePoints: data.newVenueBeans,
+          globalBeans: data.newGlobalBeans,
+          totalAvailable: data.newTotalBeans,
+          totalEarned: data.totalEarned
         });
 
         // 更新本地商品状态

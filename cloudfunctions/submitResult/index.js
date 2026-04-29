@@ -129,34 +129,46 @@ exports.main = async (event, context) => {
       }
     });
 
+    const venueId = match.venueId || '';
+
     // 更新胜者用户统计
     const newWinnerMonthPoints = (winnerData.currentMonthPoints || 0) + winnerPoints;
     const newWinnerMonthWins = (winnerData.currentMonthWins || 0) + 1;
+    const winnerVenueBeans = (winnerData.mintBeansByVenue && winnerData.mintBeansByVenue[venueId]) || 0;
+    const winnerUpdateData = {
+      totalMatches: _.inc(1),
+      winMatches: _.inc(1),
+      totalScore: _.inc(winnerPoints),
+      currentMonthPoints: newWinnerMonthPoints,
+      currentMonthWins: newWinnerMonthWins,
+      updatedAt: db.serverDate()
+    };
+    if (venueId) {
+      winnerUpdateData['mintBeansByVenue.' + venueId] = (winnerVenueBeans + winnerBeans);
+    }
+
     await db.collection('users').where({ userId: winnerId }).update({
-      data: {
-        totalMatches: _.inc(1),
-        winMatches: _.inc(1),
-        totalScore: _.inc(winnerPoints),
-        currentMonthPoints: newWinnerMonthPoints,
-        currentMonthWins: newWinnerMonthWins,
-        mintBeans: _.inc(winnerBeans),
-        updatedAt: db.serverDate()
-      }
+      data: winnerUpdateData
     });
 
     // 更新败者用户统计
     const newLoserMonthPoints = (loserData.currentMonthPoints || 0) + loserPoints;
     const newLoserMonthLosses = (loserData.currentMonthLosses || 0) + 1;
+    const loserVenueBeans = (loserData.mintBeansByVenue && loserData.mintBeansByVenue[venueId]) || 0;
+    const loserUpdateData = {
+      totalMatches: _.inc(1),
+      winMatches: _.inc(0),
+      totalScore: _.inc(loserPoints),
+      currentMonthPoints: newLoserMonthPoints,
+      currentMonthLosses: newLoserMonthLosses,
+      updatedAt: db.serverDate()
+    };
+    if (venueId) {
+      loserUpdateData['mintBeansByVenue.' + venueId] = (loserVenueBeans + loserBeans);
+    }
+
     await db.collection('users').where({ userId: loserId }).update({
-      data: {
-        totalMatches: _.inc(1),
-        winMatches: _.inc(0),
-        totalScore: _.inc(loserPoints),
-        currentMonthPoints: newLoserMonthPoints,
-        currentMonthLosses: newLoserMonthLosses,
-        mintBeans: _.inc(loserBeans),
-        updatedAt: db.serverDate()
-      }
+      data: loserUpdateData
     });
 
     // 查询双方最新积分返回给前端
@@ -167,6 +179,9 @@ exports.main = async (event, context) => {
 
     const winnerInfo = winnerRes.data[0] || {};
     const loserInfo = loserRes.data[0] || {};
+
+    const winnerVenueBeansFinal = (winnerInfo.mintBeansByVenue && winnerInfo.mintBeansByVenue[venueId]) || 0;
+    const loserVenueBeansFinal = (loserInfo.mintBeansByVenue && loserInfo.mintBeansByVenue[venueId]) || 0;
 
     return {
       success: true,
@@ -183,8 +198,10 @@ exports.main = async (event, context) => {
           loserBeans,
           winnerTotalScore: winnerInfo.totalScore || 0,
           loserTotalScore: loserInfo.totalScore || 0,
-          winnerMintBeans: winnerInfo.mintBeans || 0,
-          loserMintBeans: loserInfo.mintBeans || 0
+          winnerMintBeans: winnerVenueBeansFinal,
+          loserMintBeans: loserVenueBeansFinal,
+          winnerGlobalBeans: winnerInfo.mintBeans || 0,
+          loserGlobalBeans: loserInfo.mintBeans || 0
         }
       }
     };

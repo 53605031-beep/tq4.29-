@@ -101,7 +101,7 @@ async function handleAdd(OPENID, event) {
 
 // 修改商品
 async function handleUpdate(OPENID, event) {
-  const { productId, name, category, price, stock, description, photoUrls, inStock } = event;
+  const { productId, name, category, price, mintBeanPrice, stock, description, photoUrls, inStock } = event;
 
   if (!productId) {
     return { success: false, error: '缺少商品ID' };
@@ -126,6 +126,7 @@ async function handleUpdate(OPENID, event) {
   if (name !== undefined) updateData.name = name.trim();
   if (category !== undefined) updateData.category = (category || '').trim();
   if (price !== undefined) updateData.price = Number(price);
+  if (mintBeanPrice !== undefined) updateData.mintBeanPrice = Number(mintBeanPrice);
   if (stock !== undefined) updateData.stock = Number(stock);
   if (description !== undefined) updateData.description = (description || '').trim();
   if (photoUrls !== undefined) updateData.photoUrls = photoUrls;
@@ -250,11 +251,14 @@ function formatProduct(p) {
     name: p.name,
     category: p.category || '',
     price: p.price,
+    mintBeanPrice: p.mintBeanPrice || p.price,
     stock: p.stock,
     description: p.description || '',
     photoUrls: p.photoUrls || [],
     inStock: p.inStock !== false,
     isOut: p.stock <= 0,
+    hot: p.hot || false,
+    limited: p.limited || false,
     createdAt: p.createdAt
   };
 }

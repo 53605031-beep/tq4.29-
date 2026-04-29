@@ -27,15 +27,16 @@ exports.main = async (event, context) => {
 
     const user = userRes.data[0];
 
-    // 获取用户在当前球房的薄荷豆余额
-    const mintBeans = user.mintBeans || {};
-    const venueBeans = mintBeans[venueId] || 0;
+    // 获取双余额
+    const venueBeans = (user.mintBeansByVenue && user.mintBeansByVenue[venueId]) || 0;
+    const globalBeans = user.mintBeans || 0;
+    const totalAvailable = venueBeans + globalBeans;
 
-    // 检查余额是否充足
-    if (venueBeans < itemPrice) {
+    // 检查总余额是否充足
+    if (totalAvailable < itemPrice) {
       return {
         success: false,
-        error: '当前球房薄荷豆不足'
+        error: '薄荷豆不足'
       };
     }
 
@@ -105,15 +106,27 @@ exports.main = async (event, context) => {
         };
       }
 
-      // 扣减薄荷豆
-      const newVenueBeans = venueBeans - itemPrice;
-      const newMintBeans = { ...mintBeans, [venueId]: newVenueBeans };
+      // 优先扣除球房专属薄荷豆，不够再扣全局薄荷豆
+      let venueBeansDeduct = Math.min(venueBeans, itemPrice);
+      let globalBeansDeduct = itemPrice - venueBeansDeduct;
+      
+      const newVenueBeans = venueBeans - venueBeansDeduct;
+      const newGlobalBeans = globalBeans - globalBeansDeduct;
+      const newTotal = newVenueBeans + newGlobalBeans;
 
-      // 更新用户数据
+      // 构建更新数据
       const userUpdateData = {
-        mintBeans: newMintBeans,
         updatedAt: db.serverDate()
       };
+
+      if (venueId) {
+        const mintBeansByVenue = user.mintBeansByVenue || {};
+        userUpdateData['mintBeansByVenue.' + venueId] = newVenueBeans;
+      }
+      
+      if (globalBeansDeduct > 0) {
+        userUpdateData.mintBeans = _.inc(-globalBeansDeduct);
+      }
 
       if (itemType === 'frame') {
         userUpdateData.ownedFrames = _.push(itemId);
@@ -144,13 +157,17 @@ exports.main = async (event, context) => {
 
       await transaction.commit();
 
-      // 计算累计获得的薄荷豆总数
-      const totalEarned = Object.values(mintBeans).reduce((sum, val) => sum + val, 0) + itemPrice;
+      // 计算累计获得的薄荷豆总数（球房专属 + 全局）
+      const venueBeansTotal = user.mintBeansByVenue ? Object.values(user.mintBeansByVenue).reduce((sum, val) => sum + val, 0) : 0;
+      const globalBeansTotal = user.mintBeans || 0;
+      const totalEarned = venueBeansTotal + globalBeansTotal + itemPrice;
 
       return {
         success: true,
         data: {
           newVenueBeans: newVenueBeans,
+          newGlobalBeans: newGlobalBeans,
+          newTotalBeans: newTotal,
           totalEarned: totalEarned,
           itemType: itemType,
           itemId: itemId

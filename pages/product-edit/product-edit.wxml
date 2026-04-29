@@ -67,12 +67,27 @@
         <input
           class="form-input"
           type="digit"
-          placeholder="请输入价格"
+          placeholder="请输入积分价格"
           placeholder-class="placeholder"
           data-field="price"
           bindinput="onInput"
           value="{{form.price}}"
         />
+      </view>
+
+      <!-- 薄荷豆价格 -->
+      <view class="form-section">
+        <text class="form-label">薄荷豆价格（豆）<text class="required">*</text></text>
+        <input
+          class="form-input"
+          type="number"
+          placeholder="请输入薄荷豆兑换价格"
+          placeholder-class="placeholder"
+          data-field="mintBeanPrice"
+          bindinput="onInput"
+          value="{{form.mintBeanPrice}}"
+        />
+        <text class="form-hint">用户可使用薄荷豆兑换此商品</text>
       </view>
 
       <!-- 库存 -->

@@ -7,47 +7,45 @@
   >
     <view class="main-inner">
 
-      <!-- 球房选择 + 薄荷豆资产合并卡片 -->
-      <view class="venue-balance-card">
-        <view class="venue-header" bindtap="onVenueTap">
-          <view class="venue-icon-wrap">
-            <image
-              class="venue-icon"
-              src="/images/icons/icon-location.svg"
-              mode="aspectFit"
-            />
+      <!-- 双余额卡片 -->
+      <view class="balance-card">
+        <!-- 球房专属薄荷豆 -->
+        <view class="balance-row-v2">
+          <view class="balance-icon-wrap-v2">
+            <image class="balance-icon-v2" src="/images/icons/icon-location.svg" mode="aspectFit" />
           </view>
-          <view class="venue-info">
-            <text class="venue-label">当前球房</text>
-            <view class="venue-name-row">
-              <text class="venue-name">{{venueName || '点击选择球房'}}</text>
-              <image
-                class="venue-chevron"
-                src="/images/icons/icon-expand-more.svg"
-                mode="aspectFit"
-              />
+          <view class="balance-info-v2">
+            <text class="balance-label-v2">球房专属薄荷豆</text>
+            <view class="balance-value-row-v2">
+              <text class="balance-num-v2">{{venuePoints}}</text>
+              <text class="balance-unit-v2">豆</text>
             </view>
+            <text class="balance-hint-v2">仅在当前球房可用</text>
           </view>
         </view>
 
-        <view class="balance-section">
-          <view class="balance-divider"></view>
-          <view class="balance-row">
-            <view class="balance-item">
-              <text class="balance-label">薄荷豆余额</text>
-              <view class="balance-value-row">
-                <text class="balance-num">{{venuePoints}}</text>
-                <text class="balance-unit">豆</text>
-              </view>
-              <text class="balance-hint">仅在当前球房可用</text>
+        <!-- 全局薄荷豆(签到) -->
+        <view class="balance-row-v2 balance-row-global">
+          <view class="balance-icon-wrap-v2 balance-icon-wrap-global">
+            <image class="balance-icon-v2 balance-icon-global" src="/images/icons/icon-event-available.svg" mode="aspectFit" />
+          </view>
+          <view class="balance-info-v2">
+            <text class="balance-label-v2 balance-label-global">全局薄荷豆(签到)</text>
+            <view class="balance-value-row-v2">
+              <text class="balance-num-v2 balance-num-global-v2">{{globalBeans}}</text>
+              <text class="balance-unit-v2 balance-unit-global">豆</text>
             </view>
-            <view class="balance-item balance-item-total">
-              <text class="balance-label">累计获得</text>
-              <view class="balance-value-row">
-                <text class="balance-num balance-num-total">{{totalEarned}}</text>
-              </view>
-              <text class="balance-hint balance-hint-total">历史总计</text>
-            </view>
+            <text class="balance-hint-v2 balance-hint-global">所有球房通用</text>
+          </view>
+        </view>
+
+        <!-- 可兑换总额 -->
+        <view class="balance-divider-v2"></view>
+        <view class="balance-total-row-v2">
+          <text class="total-label-v2">当前可兑换</text>
+          <view class="total-value-row-v2">
+            <text class="total-num-v2">{{totalAvailable}}</text>
+            <text class="total-unit-v2">豆</text>
           </view>
         </view>
       </view>
@@ -106,12 +104,12 @@
                 <view class="frame-info">
                   <text class="frame-name">{{frame.name}}</text>
                   <view class="frame-price-row">
-                    <text class="frame-price-num">{{frame.price}}</text>
-                    <text class="frame-price-unit">豆</text>
-                    <view class="frame-price-tag {{venuePoints >= frame.price ? '' : 'frame-price-tag-disabled'}}">
-                      <text class="frame-price-tag-text">{{venuePoints >= frame.price ? '可兑换' : '豆不足'}}</text>
-                    </view>
+                  <text class="frame-price-num">{{frame.price}}</text>
+                  <text class="frame-price-unit">豆</text>
+                  <view class="frame-price-tag {{totalAvailable >= frame.price ? '' : 'frame-price-tag-disabled'}}">
+                    <text class="frame-price-tag-text">{{totalAvailable >= frame.price ? '可兑换' : '豆不足'}}</text>
                   </view>
+                </view>
                 </view>
               </view>
             </block>

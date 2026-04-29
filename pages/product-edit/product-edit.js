@@ -11,6 +11,7 @@ Page({
       name: "",
       category: "",
       price: "",
+      mintBeanPrice: "",
       stock: "",
       description: "",
       inStock: true
@@ -49,6 +50,7 @@ Page({
           name: p.name,
           category: p.category || "",
           price: String(p.price),
+          mintBeanPrice: String(p.mintBeanPrice || p.price || ""),
           stock: String(p.stock),
           description: p.description || "",
           inStock: p.inStock
@@ -100,7 +102,7 @@ Page({
 
   async onSubmit() {
     const { form, photoPaths, productId } = this.data;
-    const { name, category, price, stock, description, inStock } = form;
+    const { name, category, price, mintBeanPrice, stock, description, inStock } = form;
 
     if (!name.trim()) {
       wx.showToast({ title: "请填写商品名称", icon: "none" });
@@ -108,6 +110,10 @@ Page({
     }
     if (!price.trim() || isNaN(Number(price)) || Number(price) <= 0) {
       wx.showToast({ title: "请填写正确的价格", icon: "none" });
+      return;
+    }
+    if (!mintBeanPrice.trim() || isNaN(Number(mintBeanPrice)) || Number(mintBeanPrice) <= 0) {
+      wx.showToast({ title: "请填写正确的薄荷豆价格", icon: "none" });
       return;
     }
     if (!stock.trim() || isNaN(Number(stock)) || Number(stock) < 0) {
@@ -149,6 +155,7 @@ Page({
       name: name.trim(),
       category: category.trim(),
       price: Number(price),
+      mintBeanPrice: Number(mintBeanPrice),
       stock: Number(stock),
       description: description.trim(),
       photoUrls,

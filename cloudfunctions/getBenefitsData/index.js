@@ -26,12 +26,14 @@ exports.main = async (event, context) => {
 
     const user = userRes.data[0];
 
-    // 获取当前球房的薄荷豆余额
-    const mintBeans = user.mintBeans || {};
-    const venueBeans = mintBeans[venueId] || 0;
+    // 获取双余额
+    const venueBeans = (user.mintBeansByVenue && user.mintBeansByVenue[venueId]) || 0;
+    const globalBeans = user.mintBeans || 0;
+    const totalAvailable = venueBeans + globalBeans;
 
-    // 计算累计获得的薄荷豆总数
-    const totalEarned = Object.values(mintBeans).reduce((sum, val) => sum + val, 0);
+    // 计算累计获得的薄荷豆总数（球房专属 + 全局）
+    const venueBeansTotal = user.mintBeansByVenue ? Object.values(user.mintBeansByVenue).reduce((sum, val) => sum + (val || 0), 0) : 0;
+    const totalEarned = venueBeansTotal + globalBeans;
 
     // 获取已拥有的相框列表
     const ownedFrames = user.ownedFrames || [];
@@ -48,7 +50,8 @@ exports.main = async (event, context) => {
       image: frame.image,
       price: frame.price,
       stock: frame.stock,
-      uniqueOwned: ownedFrames.includes(frame.frameId)
+      uniqueOwned: ownedFrames.includes(frame.frameId),
+      canExchange: totalAvailable >= frame.price
     }));
 
     // 查询该球房的商品列表（只读取审核通过的）
@@ -68,7 +71,7 @@ exports.main = async (event, context) => {
       title: product.title || product.name,
       desc: product.desc || product.description || '',
       points: product.mintBeanPrice || product.price,
-      canExchange: venueBeans >= (product.mintBeanPrice || product.price),
+      canExchange: totalAvailable >= (product.mintBeanPrice || product.price),
       limited: product.limited || false
     }));
 
@@ -102,6 +105,8 @@ exports.main = async (event, context) => {
         venueId: venueId,
         venueName: venueName,
         venueBeans: venueBeans,
+        globalBeans: globalBeans,
+        totalAvailable: totalAvailable,
         totalEarned: totalEarned,
         frameList: frameList,
         productList: productList
