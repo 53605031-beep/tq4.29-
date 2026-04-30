@@ -2,6 +2,10 @@ const app = getApp();
 
 Page({
   data: {
+    statusBarHeight: 20,
+    topBarHeight: 96,
+    userAvatar: "",
+
     venueId: "",
     venueName: "",
     venuePoints: 0,
@@ -24,6 +28,10 @@ Page({
   },
 
   onLoad(options) {
+    const { statusBarHeight, topBarHeight } = wx.getSystemInfoSync();
+    const navHeight = statusBarHeight + 96;
+    this.setData({ statusBarHeight, topBarHeight: navHeight });
+
     const venueId = options.venueId || app.globalData.currentVenueId || "";
     if (venueId) {
       this.setData({ venueId });
@@ -39,6 +47,9 @@ Page({
   onShow() {
     if (this.data.venueId) {
       this.loadData();
+    }
+    if (typeof this.getTabBar === "function" && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
     }
   },
 
@@ -66,7 +77,6 @@ Page({
       const data = result.data;
       const productList = data.productList || [];
 
-      // 组织商品布局数据
       const layoutRows = [];
       let rowIndex = 1;
 
@@ -87,11 +97,11 @@ Page({
         rowIndex++;
       }
 
-      // 更新分类计数
       const categories = this.data.categories;
       categories[0].count = productList.length;
       categories[3].count = data.frameList ? data.frameList.length : 0;
 
+      const cached = wx.getStorageSync('userInfo') || {};
       this.setData({
         venueName: data.venueName || this.data.venueName,
         venuePoints: data.venueBeans,
@@ -101,6 +111,7 @@ Page({
         frameList: data.frameList || [],
         layoutRows: layoutRows,
         categories: categories,
+        userAvatar: cached.avatarUrl || '',
         isLoading: false
       });
     }).catch(err => {
@@ -109,6 +120,10 @@ Page({
       wx.showToast({ title: "网络异常，请重试", icon: "none" });
       this.setData({ isLoading: false });
     });
+  },
+
+  onBack() {
+    wx.navigateBack();
   },
 
   onVenueTap() {
@@ -204,10 +219,9 @@ Page({
           venuePoints: data.newVenueBeans,
           globalBeans: data.newGlobalBeans,
           totalAvailable: data.newTotalBeans,
-          totalEarned: data.totalEarned
+          totalEarned: data.totalEarned || this.data.totalEarned
         });
 
-        // 更新本地商品状态
         if (itemType === "frame") {
           const frameList = this.data.frameList.map(f => {
             if (f.id === item.id) {

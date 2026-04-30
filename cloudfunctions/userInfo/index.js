@@ -108,6 +108,10 @@ async function getUserInfo(openId) {
   const currentMonthPoints = user.currentMonthPoints || 0;
   const currentLevel = calcLevel(currentMonthPoints);
   
+  const venueBeansTotal = user.mintBeansByVenue ? 
+    Object.values(user.mintBeansByVenue).reduce((sum, val) => sum + (val || 0), 0) : 0;
+  const globalBeans = user.mintBeans || 0;
+  
   return {
     userId: user.userId,
     nickName: finalNickName,
@@ -116,18 +120,19 @@ async function getUserInfo(openId) {
     totalMatches: user.totalMatches || 0,
     winMatches: user.winMatches || 0,
     totalScore: user.totalScore || 0,
-    beanCount: user.beanCount || 0,
+    beanCount: user.beanCount || user.mintBeans || 0,
     ladderLevel: user.ladderLevel || 0,
     ladderPoints: user.ladderPoints || 0,
     isMerchant: user.isMerchant || false,
     merchantVenueId: user.merchantVenueId || '',
     createdAt: user.createdAt,
-    // 等级系统字段
     currentLevel: currentLevel,
     currentMonthPoints: currentMonthPoints,
     historicalMaxPoints: user.historicalMaxPoints || 0,
     historicalMaxMonth: user.historicalMaxMonth || '',
-    mintBeans: user.mintBeans || 0,
+    mintBeans: globalBeans,
+    mintBeansByVenue: user.mintBeansByVenue || {},
+    totalMintBeans: globalBeans + venueBeansTotal,
     maxLevel: MAX_LEVEL,
     maxPoints: MAX_POINTS
   };

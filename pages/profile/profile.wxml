@@ -110,13 +110,16 @@
           </view>
 
           <!-- 薄荷豆 -->
-          <view class="asset-card asset-bean">
+          <view class="asset-card asset-bean" bindtap="onShowBeansDetail">
             <view class="asset-icon-wrap asset-icon-teal">
               <image class="asset-icon" src="/images/icons/icon-toll.svg" mode="aspectFit" />
             </view>
             <view class="asset-text">
               <text class="asset-label">薄荷豆</text>
-              <text class="asset-value asset-value-lg">{{mintBeans}}</text>
+              <view class="asset-value-row">
+                <text class="asset-value asset-value-lg">{{mintBeans}}</text>
+                <image class="detail-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
+              </view>
             </view>
           </view>
 
@@ -211,6 +214,47 @@
             <view class="modal-btn modal-btn-confirm" bindtap="onConfirmCheckIn">
               <text class="modal-btn-text-confirm">确认签到</text>
             </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 薄荷豆明细弹窗 -->
+      <view wx:if="{{showBeansDetailModal}}" class="modal-mask" bindtap="onCloseBeansDetailModal">
+        <view class="modal-content modal-content-beans" catchtap="stopPropagation">
+          <view class="modal-header">
+            <text class="modal-title">薄荷豆明细</text>
+            <view class="modal-close" catchtap="onCloseBeansDetailModal">
+              <image class="close-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+            </view>
+          </view>
+          <view class="modal-beans-body" catchtap="stopPropagation">
+            <view class="beans-total">
+              <text class="beans-total-label">总计</text>
+              <text class="beans-total-value">{{beansDetailTotal}}</text>
+            </view>
+            <scroll-view class="beans-list-scroll" scroll-y>
+              <view class="beans-list">
+                <view class="beans-item beans-item-global">
+                  <view class="beans-item-left">
+                    <image class="beans-item-icon" src="/images/icons/icon-event-available.svg" mode="aspectFit" />
+                    <text class="beans-item-name">全局签到豆</text>
+                  </view>
+                  <text class="beans-item-value">{{beansDetailGlobal}}</text>
+                </view>
+                <block wx:for="{{beansDetailVenues}}" wx:key="venueId">
+                  <view class="beans-item beans-item-venue">
+                    <view class="beans-item-left">
+                      <image class="beans-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+                      <text class="beans-item-name">{{item.venueName}}</text>
+                    </view>
+                    <text class="beans-item-value">{{item.beans}}</text>
+                  </view>
+                </block>
+                <view wx:if="{{beansDetailVenues.length === 0}}" class="beans-empty">
+                  <text class="beans-empty-text">暂无球房专属薄荷豆</text>
+                </view>
+              </view>
+            </scroll-view>
           </view>
         </view>
       </view>

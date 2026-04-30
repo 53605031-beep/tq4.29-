@@ -327,6 +327,20 @@
   color: #1e3a8a;
 }
 
+.asset-value-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.detail-icon {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
 /* 旧样式保留（向后兼容） */
 .auth-btn-wrap {
   margin-top: 24rpx;
@@ -929,4 +943,113 @@
   font-size: 26rpx;
   font-weight: 800;
   color: #135da0;
+}
+
+/* ===== 薄荷豆明细弹窗样式 ===== */
+.modal-content-beans {
+  max-height: 75vh;
+}
+
+.modal-beans-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.beans-total {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  padding: 28rpx 32rpx;
+  border-radius: 24rpx;
+}
+
+.beans-total-label {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #065f46;
+}
+
+.beans-total-value {
+  font-size: 48rpx;
+  font-weight: 900;
+  color: #047857;
+  line-height: 1;
+}
+
+.beans-list-scroll {
+  max-height: 400rpx;
+}
+
+.beans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.beans-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 20rpx;
+  border-bottom: 1rpx solid #f0f1f2;
+}
+
+.beans-item:last-child {
+  border-bottom: none;
+}
+
+.beans-item-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.beans-item-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
+.beans-item-global .beans-item-icon {
+  filter: brightness(0) saturate(100%) invert(53%) sepia(89%) saturate(2782%) hue-rotate(199deg) brightness(97%) contrast(96%);
+}
+
+.beans-item-venue .beans-item-icon {
+  filter: brightness(0) saturate(100%) invert(55%) sepia(38%) saturate(2000%) hue-rotate(120deg) brightness(95%) contrast(92%);
+}
+
+.beans-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.beans-item-value {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #047857;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.beans-empty {
+  padding: 40rpx 0;
+  text-align: center;
+}
+
+.beans-empty-text {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #abadae;
 }

@@ -135,7 +135,7 @@ exports.main = async (event, context) => {
           totalDraws: 1,
           totalWins: card.isWinner ? 1 : 0,
           totalScore: initialPoints,
-          beanCount: 0,
+          mintBeans: 0,
           lotteryFragments: initialFragments,
           vouchers: prizeType === 'grand' || prizeType === 'mid' ? [
             { type: prizeType, label: prizeLabel, obtainedAt: db.serverDate() }

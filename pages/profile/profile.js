@@ -19,6 +19,10 @@ Page({
     unreadCount: 0,
     showEditModal: false,
     showCheckInModal: false,
+    showBeansDetailModal: false,
+    beansDetailTotal: 0,
+    beansDetailGlobal: 0,
+    beansDetailVenues: [],
     lastCheckInDate: "",
     editAvatar: "",
     editNickname: "",
@@ -42,12 +46,13 @@ Page({
     });
   },
 
-  onShow() {
+  async onShow() {
     if (typeof this.getTabBar === "function" && this.getTabBar()) {
       this.getTabBar().setData({ selected: 2 });
     }
     this.loadUserInfo();
     this.loadUnreadCount();
+    this._justCheckedIn = false;
   },
 
   async loadUserInfo() {
@@ -65,7 +70,7 @@ Page({
           currentMonthPoints: currentMonthPoints,
           maxPoints: maxPoints,
           maxLevel: cached.maxLevel || 30,
-          mintBeans: cached.mintBeans || 0,
+          mintBeans: cached.totalMintBeans || cached.mintBeans || 0,
           userAvatar: cached.avatarUrl || '',
           progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
         });
@@ -85,7 +90,7 @@ Page({
           currentMonthPoints: currentMonthPoints,
           maxPoints: maxPoints,
           maxLevel: data.maxLevel || 30,
-          mintBeans: data.mintBeans || 0,
+          mintBeans: this._justCheckedIn ? this.data.mintBeans : (data.totalMintBeans || data.mintBeans || 0),
           userAvatar: data.avatarUrl || cached.avatarUrl || '',
           progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
         });
@@ -161,19 +166,24 @@ Page({
         const newMintBeans = res.data.mintBeans || 0;
         const lastCheckIn = res.data.lastCheckInDate || '';
         
-        this.setData({
-          mintBeans: newMintBeans,
-          lastCheckInDate: lastCheckIn,
-          showCheckInModal: false
-        });
-        
-        // 更新缓存
         const cached = wx.getStorageSync('userInfo') || {};
         cached.mintBeans = newMintBeans;
         cached.lastCheckInDate = lastCheckIn;
+        const venueBeansTotal = cached.mintBeansByVenue ? 
+          Object.values(cached.mintBeansByVenue).reduce((sum, val) => sum + (val || 0), 0) : 0;
+        cached.totalMintBeans = newMintBeans + venueBeansTotal;
         wx.setStorageSync('userInfo', cached);
         
+        // 直接更新页面上的薄荷豆显示值
+        this.setData({ mintBeans: cached.totalMintBeans });
+        this._justCheckedIn = true;
+        // 添加守卫标记，防止异步 loadUserInfo 响应覆盖签到后的薄荷豆数值
+        
         wx.showToast({ title: '签到成功 +1薄荷豆', icon: 'success' });
+        
+        setTimeout(() => {
+          this.setData({ showCheckInModal: false, showBeansDetailModal: false });
+        }, 500);
       } else {
         wx.showToast({ title: res.error || '签到失败', icon: 'none' });
       }
@@ -290,7 +300,7 @@ Page({
   },
 
   onCheckIn() {
-    wx.showToast({ title: "立即签到", icon: "none" });
+    this.onGoSign();
   },
 
   async onMenuTap(e) {
@@ -418,5 +428,34 @@ Page({
         }
       }
     });
+  },
+
+  async onShowBeansDetail() {
+    wx.showLoading({ title: "加载中..." });
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "getUserVenueBeans",
+        data: {}
+      });
+      wx.hideLoading();
+      if (res.result && res.result.success) {
+        this.setData({
+          showBeansDetailModal: true,
+          beansDetailTotal: res.result.data.totalBeans || 0,
+          beansDetailGlobal: res.result.data.globalBeans || 0,
+          beansDetailVenues: res.result.data.venueDetails || []
+        });
+      } else {
+        wx.showToast({ title: res.result?.error || "加载失败", icon: "none" });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error("加载薄荷豆明细失败:", e);
+      wx.showToast({ title: "网络异常", icon: "none" });
+    }
+  },
+
+  onCloseBeansDetailModal() {
+    this.setData({ showBeansDetailModal: false });
   }
 });
