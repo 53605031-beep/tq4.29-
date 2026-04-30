@@ -9,8 +9,6 @@ Page({
     statusBarHeight: 20,
     form: {
       name: "",
-      category: "",
-      price: "",
       mintBeanPrice: "",
       stock: "",
       description: ""
@@ -82,7 +80,7 @@ Page({
 
     try {
       const { form, photoPaths, venueId } = this.data;
-      const { name, category, price, mintBeanPrice, stock, description } = form;
+      const { name, mintBeanPrice, stock, description } = form;
 
       if (!venueId) {
         wx.showToast({ title: "球房信息加载失败，请返回重试", icon: "none" });
@@ -92,29 +90,35 @@ Page({
         wx.showToast({ title: "请填写商品名称", icon: "none" });
         return;
       }
-      if (!price.trim() || isNaN(Number(price)) || Number(price) <= 0) {
-        wx.showToast({ title: "请填写正确的价格", icon: "none" });
-        return;
-      }
       if (!mintBeanPrice.trim() || isNaN(Number(mintBeanPrice)) || Number(mintBeanPrice) <= 0) {
         wx.showToast({ title: "请填写正确的薄荷豆价格", icon: "none" });
+        return;
+      }
+      if (!Number.isInteger(Number(mintBeanPrice))) {
+        wx.showToast({ title: "薄荷豆价格必须为整数", icon: "none" });
         return;
       }
       if (!stock.trim() || isNaN(Number(stock)) || Number(stock) < 0) {
         wx.showToast({ title: "请填写正确的库存", icon: "none" });
         return;
       }
+      if (!Number.isInteger(Number(stock))) {
+        wx.showToast({ title: "库存必须为整数", icon: "none" });
+        return;
+      }
 
       this.setData({ isSubmitting: true });
 
-      let finalPhotoUrls = photoPaths;
+      let finalPhotoUrls = [];
       if (photoPaths.length > 0) {
         wx.showLoading({ title: "上传商品图片...", mask: true });
         try {
           const photoResult = await uploadImagesToCloud(photoPaths, 'products/');
-          if (photoResult.success && photoResult.fileIDs && photoResult.fileIDs.length > 0) {
+          if (photoResult.fileIDs && photoResult.fileIDs.length > 0) {
             finalPhotoUrls = photoResult.fileIDs;
-          } else if (photoResult.errors && photoResult.errors.length > 0) {
+          }
+          if (photoResult.errors && photoResult.errors.length > 0) {
+            wx.hideLoading();
             const confirmed = await new Promise(resolve => {
               wx.showModal({
                 title: "部分图片上传失败",
@@ -123,15 +127,22 @@ Page({
               });
             });
             if (!confirmed) {
+              this.setData({ isSubmitting: false });
               return;
             }
           }
+        } catch (uploadErr) {
+          wx.hideLoading();
+          console.error("图片上传异常", uploadErr);
+          wx.showToast({ title: "图片上传失败，请重试", icon: "none" });
+          this.setData({ isSubmitting: false });
+          return;
         } finally {
           wx.hideLoading();
         }
       }
 
-      await this.doAddProduct(venueId, name, category, price, stock, description, finalPhotoUrls);
+      await this.doAddProduct(venueId, name, mintBeanPrice, stock, description, finalPhotoUrls);
     } catch (err) {
       console.error("onSubmit 异常", err);
       wx.showToast({ title: "提交失败，请重试", icon: "none" });
@@ -139,15 +150,15 @@ Page({
     }
   },
 
-  async doAddProduct(venueId, name, category, price, stock, description, photoUrls) {
+  async doAddProduct(venueId, name, mintBeanPrice, stock, description, photoUrls) {
     wx.showLoading({ title: "提交中...", mask: true });
 
     try {
+      const priceNum = Number(mintBeanPrice);
       const res = await addProduct(venueId, {
         name: name.trim(),
-        category: category.trim(),
-        price: Number(price),
-        mintBeanPrice: Number(mintBeanPrice),
+        price: priceNum,
+        mintBeanPrice: priceNum,
         stock: Number(stock),
         description: description.trim(),
         photoUrls

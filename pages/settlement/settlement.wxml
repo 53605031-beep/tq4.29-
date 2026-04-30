@@ -139,4 +139,14 @@
     player="{{selectedPlayer}}"
     bind:close="onClosePlayerModal"
   />
+
+  <!-- 升级动画弹窗组件 -->
+  <level-up-dialog
+    show="{{showLevelUp}}"
+    oldLevel="{{levelUpData.oldLevel}}"
+    newLevel="{{levelUpData.newLevel}}"
+    oldPoints="{{levelUpData.oldPoints}}"
+    newPoints="{{levelUpData.newPoints}}"
+    bind:close="onLevelUpClose"
+  />
 </view>

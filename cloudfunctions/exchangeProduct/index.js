@@ -50,6 +50,14 @@ exports.main = async (event, context) => {
           stock: _.gt(0)
         })
         .get();
+    } else if (itemType === 'privilege') {
+      productRes = await transaction.collection('global-products')
+        .where({
+          _id: itemId,
+          status: 'approved',
+          stock: _.gt(0)
+        })
+        .get();
     } else {
       productRes = await transaction.collection('products')
         .where({
@@ -81,12 +89,26 @@ exports.main = async (event, context) => {
       }
     }
 
-    const updateRes = await transaction.collection(itemType === 'frame' ? 'benefits-frames' : 'products')
-      .where({
-        [itemType === 'frame' ? 'frameId' : 'productId']: itemId,
-        venueId: venueId,
-        stock: _.gt(0)
-      })
+    const updateRes = await transaction.collection(
+      itemType === 'frame' ? 'benefits-frames' : 
+      itemType === 'privilege' ? 'global-products' : 'products'
+    )
+      .where(
+        itemType === 'frame' ? {
+          frameId: itemId,
+          venueId: venueId,
+          stock: _.gt(0)
+        } : 
+        itemType === 'privilege' ? {
+          _id: itemId,
+          status: 'approved',
+          stock: _.gt(0)
+        } : {
+          productId: itemId,
+          venueId: venueId,
+          stock: _.gt(0)
+        }
+      )
       .update({
         data: {
           stock: _.inc(-1)
@@ -107,6 +129,9 @@ exports.main = async (event, context) => {
     const newVenueBeans = venueBeans - venueBeansDeduct;
     const newGlobalBeans = globalBeans - globalBeansDeduct;
     const newTotal = newVenueBeans + newGlobalBeans;
+    
+    const venueBeansTotal = user.mintBeansByVenue ? Object.values(user.mintBeansByVenue).reduce((sum, val) => sum + (val || 0), 0) : 0;
+    const totalEarned = venueBeansTotal + globalBeans - itemPrice;
 
     const userUpdateData = {
       updatedAt: db.serverDate()
@@ -154,6 +179,7 @@ exports.main = async (event, context) => {
         newVenueBeans: newVenueBeans,
         newGlobalBeans: newGlobalBeans,
         newTotalBeans: newTotal,
+        totalEarned: totalEarned,
         itemType: itemType,
         itemId: itemId
       }

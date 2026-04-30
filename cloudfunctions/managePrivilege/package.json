@@ -1,0 +1,9 @@
+{
+  "name": "managePrivilege",
+  "version": "1.0.0",
+  "description": "全局特权权益管理（管理员专用）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

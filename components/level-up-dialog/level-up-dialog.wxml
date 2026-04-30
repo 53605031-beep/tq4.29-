@@ -1,0 +1,35 @@
+<view class="level-up-overlay {{show ? 'active' : ''}}" catchtap="onMaskTap">
+  <view class="level-up-dialog {{levelRange}}" catchtap="stopPropagation">
+    <view class="particles">
+      <view class="particle {{item.class}}" wx:for="{{particles}}" wx:key="index">
+        {{item.icon}}
+      </view>
+    </view>
+    
+    <view class="level-badge {{levelRange}}">
+      <view class="badge-glow"></view>
+      <text class="badge-icon">⭐</text>
+    </view>
+    
+    <view class="level-title">升级成功!</view>
+    
+    <view class="level-numbers">
+      <text class="old-level">LV.{{oldLevel}}</text>
+      <text class="arrow">→</text>
+      <text class="new-level {{levelRange}} {{isMaxLevel ? 'max-level' : ''}}">LV.{{newLevel}}</text>
+    </view>
+    
+    <view class="points-info">
+      <text class="points-text">本月积分: {{oldPoints}} → {{newPoints}}</text>
+      <text class="points-add">{{pointsDiff}} 分,继续加油!</text>
+    </view>
+    
+    <view class="max-level-tip" wx:if="{{isMaxLevel}}">
+      <text class="tip-text">🏆 恭喜达到满级! 🏆</text>
+    </view>
+    
+    <view class="dialog-btn {{levelRange}}" bindtap="onConfirm">
+      <text class="btn-text">继续</text>
+    </view>
+  </view>
+</view>

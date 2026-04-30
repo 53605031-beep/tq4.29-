@@ -14,17 +14,20 @@ Page({
     totalEarned: 0,
 
     frameList: [],
+    productList: [],
+    privilegeList: [],
+
     layoutRows: [],
 
     activeCategory: 0,
     categories: [
       { id: "all", label: "全部商品", count: 0 },
-      { id: "gift", label: "周边礼品", count: 0 },
-      { id: "sale", label: "限时折扣", count: 0 },
-      { id: "frame", label: "限量相框", count: 0 }
+      { id: "gift", label: "实物礼品", count: 0 },
+      { id: "privilege", label: "特权权益", count: 0 }
     ],
 
-    isLoading: true
+    isLoading: true,
+    showBeansDetail: false
   },
 
   onLoad(options) {
@@ -53,16 +56,18 @@ Page({
     }
   },
 
-  loadData() {
+  async loadData() {
     if (!this.data.venueId) return;
 
     this.setData({ isLoading: true });
     wx.showLoading({ title: "加载中..." });
 
-    wx.cloud.callFunction({
-      name: "getBenefitsData",
-      data: { venueId: this.data.venueId }
-    }).then(res => {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "getBenefitsData",
+        data: { venueId: this.data.venueId }
+      });
+
       wx.hideLoading();
       if (!res.result) {
         throw new Error("云函数返回为空");
@@ -75,31 +80,15 @@ Page({
       }
 
       const data = result.data;
-      const productList = data.productList || [];
-
-      const layoutRows = [];
-      let rowIndex = 1;
-
-      for (let i = 0; i < productList.length; i += 2) {
-        if (i + 1 < productList.length) {
-          layoutRows.push({
-            id: `row${rowIndex}`,
-            type: "pair",
-            items: [productList[i], productList[i + 1]]
-          });
-        } else {
-          layoutRows.push({
-            id: `row${rowIndex}`,
-            type: "featured",
-            item: productList[i]
-          });
-        }
-        rowIndex++;
-      }
+      const products = data.productList || [];
+      const privileges = data.privilegeList || [];
 
       const categories = this.data.categories;
-      categories[0].count = productList.length;
-      categories[3].count = data.frameList ? data.frameList.length : 0;
+      categories[1].count = products.length;
+      categories[2].count = privileges.length;
+      categories[0].count = products.length + privileges.length;
+
+      const layoutRows = this._buildLayoutRows(products, privileges);
 
       const cached = wx.getStorageSync('userInfo') || {};
       this.setData({
@@ -109,17 +98,54 @@ Page({
         totalAvailable: data.totalAvailable,
         totalEarned: data.totalEarned,
         frameList: data.frameList || [],
+        productList: products,
+        privilegeList: privileges,
         layoutRows: layoutRows,
         categories: categories,
         userAvatar: cached.avatarUrl || '',
         isLoading: false
       });
-    }).catch(err => {
+    } catch (err) {
       wx.hideLoading();
       console.error("加载福利站数据失败:", err);
       wx.showToast({ title: "网络异常，请重试", icon: "none" });
       this.setData({ isLoading: false });
+    }
+  },
+
+  _buildLayoutRows(products, privileges) {
+    const rows = [];
+    let rowIndex = 1;
+
+    if (products.length > 0) {
+      for (let i = 0; i < products.length; i += 2) {
+        if (i + 1 < products.length) {
+          rows.push({
+            id: `row${rowIndex}`,
+            type: "pair",
+            items: [products[i], products[i + 1]]
+          });
+        } else {
+          rows.push({
+            id: `row${rowIndex}`,
+            type: "featured",
+            item: products[i]
+          });
+        }
+        rowIndex++;
+      }
+    }
+
+    privileges.forEach(item => {
+      rows.push({
+        id: `priv${rowIndex}`,
+        type: "privilege",
+        item: item
+      });
+      rowIndex++;
     });
+
+    return rows;
   },
 
   onBack() {
@@ -132,9 +158,32 @@ Page({
     });
   },
 
+  onShowBeansDetail() {
+    this.selectComponent('#beansModal').loadDetail();
+    this.setData({ showBeansDetail: true });
+  },
+
+  onCloseBeansDetail() {
+    this.setData({ showBeansDetail: false });
+  },
+
   onCategoryTap(e) {
     const { index } = e.currentTarget.dataset;
-    this.setData({ activeCategory: Number(index) });
+    const activeCategory = Number(index);
+    const products = this.data.productList;
+    const privileges = this.data.privilegeList;
+    
+    let filteredProducts = products;
+    let filteredPrivileges = privileges;
+    
+    if (activeCategory === 1) {
+      filteredPrivileges = [];
+    } else if (activeCategory === 2) {
+      filteredProducts = [];
+    }
+    
+    const layoutRows = this._buildLayoutRows(filteredProducts, filteredPrivileges);
+    this.setData({ activeCategory, layoutRows });
   },
 
   onFrameTap(e) {
@@ -178,7 +227,18 @@ Page({
       wx.showToast({ title: "薄荷豆不足", icon: "none" });
       return;
     }
-    this.confirmExchange("featured", featured.item);
+    this.confirmExchange("product", featured.item);
+  },
+
+  onPrivilegeTap(e) {
+    const { id } = e.currentTarget.dataset;
+    const privilege = this.data.privilegeList.find(p => p.id === id);
+    if (!privilege) return;
+    if (!privilege.canExchange) {
+      wx.showToast({ title: "薄荷豆不足", icon: "none" });
+      return;
+    }
+    this.confirmExchange("privilege", privilege);
   },
 
   confirmExchange(type, item) {
@@ -199,7 +259,10 @@ Page({
   async doExchange(type, item) {
     wx.showLoading({ title: "兑换中..." });
     try {
-      const itemType = type === "frame" ? "frame" : "product";
+      let itemType = "product";
+      if (type === "frame") itemType = "frame";
+      else if (type === "privilege") itemType = "privilege";
+
       const res = await wx.cloud.callFunction({
         name: "exchangeProduct",
         data: {
@@ -222,7 +285,17 @@ Page({
           totalEarned: data.totalEarned || this.data.totalEarned
         });
 
-        if (itemType === "frame") {
+        if (type === "privilege") {
+          const privilegeList = this.data.privilegeList.map(p => {
+            if (p.id === item.id) {
+              return { ...p, canExchange: false };
+            }
+            return p;
+          });
+          this.setData({ privilegeList });
+          const layoutRows = this._buildLayoutRows(this.data.productList, privilegeList);
+          this.setData({ layoutRows });
+        } else if (type === "frame") {
           const frameList = this.data.frameList.map(f => {
             if (f.id === item.id) {
               return { ...f, uniqueOwned: true, stock: f.stock - 1 };

@@ -1,0 +1,39 @@
+<view wx:if="{{visible}}" class="modal-mask" bindtap="onClose">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">薄荷豆明细</text>
+      <view class="modal-close" catchtap="onClose">
+        <text class="modal-close-text">✕</text>
+      </view>
+    </view>
+    <view class="modal-body" catchtap="stopPropagation">
+      <view class="beans-total">
+        <text class="beans-total-label">总计</text>
+        <text class="beans-total-value">{{totalBeans}}</text>
+      </view>
+      <scroll-view class="beans-list-scroll" scroll-y>
+        <view class="beans-list">
+          <view class="beans-item beans-item-global">
+            <view class="beans-item-left">
+              <image class="beans-item-icon" src="/images/icons/icon-event-available.svg" mode="aspectFit" />
+              <text class="beans-item-name">全局签到豆</text>
+            </view>
+            <text class="beans-item-value">{{globalBeans}}</text>
+          </view>
+          <block wx:for="{{venueDetails}}" wx:key="venueId">
+            <view class="beans-item beans-item-venue">
+              <view class="beans-item-left">
+                <image class="beans-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+                <text class="beans-item-name">{{item.venueName}}</text>
+              </view>
+              <text class="beans-item-value">{{item.beans}}</text>
+            </view>
+          </block>
+          <view wx:if="{{venueDetails.length === 0}}" class="beans-empty">
+            <text class="beans-empty-text">暂无球房专属薄荷豆</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

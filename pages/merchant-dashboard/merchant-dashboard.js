@@ -1,4 +1,4 @@
-const { getNavLayout } = require("../../utils/system.js");
+const { getNavLayout, resolveCloudFileIds } = require("../../utils/system.js");
 const { getMyVenue, getProductList, updateProduct, deleteProduct } = require("../../apis/merchant.js");
 
 const PRODUCT_ICONS = {
@@ -91,9 +91,10 @@ Page({
 
     if (res.success && res.data) {
       const { list, stats } = res.data;
+      const productsWithImages = await this._resolveProductImages(list);
       this.setData({
-        products: list,
-        allProducts: list,
+        products: productsWithImages,
+        allProducts: productsWithImages,
         isEmpty: list.length === 0,
         inventoryValue: this.formatPrice(stats.totalValue),
         productCount: String(stats.inStockCount)
@@ -208,6 +209,30 @@ Page({
 
   onToggleAddress() {
     this.setData({ isAddressExpanded: !this.data.isAddressExpanded });
+  },
+
+  async _resolveProductImages(products) {
+    if (!products || products.length === 0) return [];
+
+    const imageUrls = products.map(p => {
+      if (p.photoUrls && p.photoUrls.length > 0) {
+        return p.photoUrls[0];
+      }
+      return '';
+    });
+
+    const validImages = imageUrls.filter(Boolean);
+    if (validImages.length === 0) {
+      return products.map(p => ({ ...p, img: '' }));
+    }
+
+    const resolved = await resolveCloudFileIds(validImages);
+
+    let idx = 0;
+    return products.map((p, i) => {
+      const img = imageUrls[i] ? resolved[idx++] : '';
+      return { ...p, img, stockText: p.isOut ? '已售罄' : '件' };
+    });
   },
 
   onPullDownRefresh() {

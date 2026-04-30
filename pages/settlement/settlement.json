@@ -1,6 +1,7 @@
 {
   "usingComponents": {
-    "player-card-modal": "/components/player-card-modal/player-card-modal"
+    "player-card-modal": "/components/player-card-modal/player-card-modal",
+    "level-up-dialog": "/components/level-up-dialog/level-up-dialog"
   },
   "navigationStyle": "custom",
   "navigationBarTitleText": "积分赛结算"

@@ -1,5 +1,7 @@
 {
   "navigationStyle": "custom",
   "navigationBarTitleText": "我的",
-  "usingComponents": {}
+  "usingComponents": {
+    "beans-detail-modal": "/components/beans-detail-modal/beans-detail-modal"
+  }
 }

@@ -47,34 +47,6 @@
         />
       </view>
 
-      <!-- 商品分类 -->
-      <view class="form-section">
-        <text class="form-label">商品分类</text>
-        <input
-          class="form-input"
-          type="text"
-          placeholder="如：球杆器材、消耗配件、护理用品"
-          placeholder-class="placeholder"
-          data-field="category"
-          bindinput="onInput"
-          value="{{form.category}}"
-        />
-      </view>
-
-      <!-- 价格 -->
-      <view class="form-section">
-        <text class="form-label">价格（积分）<text class="required">*</text></text>
-        <input
-          class="form-input"
-          type="digit"
-          placeholder="请输入积分价格"
-          placeholder-class="placeholder"
-          data-field="price"
-          bindinput="onInput"
-          value="{{form.price}}"
-        />
-      </view>
-
       <!-- 薄荷豆价格 -->
       <view class="form-section">
         <text class="form-label">薄荷豆价格（豆）<text class="required">*</text></text>

@@ -24,9 +24,16 @@ function getStarNames() {
 }
 
 async function initDailyCards(today) {
-  // 先清理当天可能存在的残留数据（防止并发初始化导致重复）
-  console.log(`清理 ${today} 的卡片数据...`);
-  await db.collection('card-status').where({ date: today }).remove();
+  // 先检查今日卡片数据是否已存在（防止并发初始化导致重复）
+  console.log(`检查 ${today} 的卡片数据...`);
+  const existingRes = await db.collection('card-status').where({ date: today }).count();
+  
+  if (existingRes.total > 0) {
+    console.log(`${today} 的卡片数据已存在，跳过初始化`);
+    return;
+  }
+  
+  console.log(`初始化 ${today} 的卡片数据...`);
   
   const cardContents = [];
   

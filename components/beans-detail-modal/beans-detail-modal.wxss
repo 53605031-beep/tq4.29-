@@ -1,0 +1,156 @@
+.modal-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  width: 85%;
+  max-width: 640rpx;
+  background-color: #ffffff;
+  border-radius: 40rpx;
+  padding: 48rpx 40rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx;
+}
+
+.modal-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #f0f1f2;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  color: #2c2f30;
+}
+
+.modal-close {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-text {
+  font-size: 36rpx;
+  font-weight: 300;
+  color: #abadae;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.beans-total {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  padding: 28rpx 32rpx;
+  border-radius: 24rpx;
+}
+
+.beans-total-label {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #065f46;
+}
+
+.beans-total-value {
+  font-size: 48rpx;
+  font-weight: 900;
+  color: #047857;
+  line-height: 1;
+}
+
+.beans-list-scroll {
+  max-height: 400rpx;
+}
+
+.beans-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.beans-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 20rpx;
+  border-bottom: 1rpx solid #f0f1f2;
+}
+
+.beans-item:last-child {
+  border-bottom: none;
+}
+
+.beans-item-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.beans-item-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
+.beans-item-global .beans-item-icon {
+  filter: brightness(0) saturate(100%) invert(53%) sepia(89%) saturate(2782%) hue-rotate(199deg) brightness(97%) contrast(96%);
+}
+
+.beans-item-venue .beans-item-icon {
+  filter: brightness(0) saturate(100%) invert(55%) sepia(38%) saturate(2000%) hue-rotate(120deg) brightness(95%) contrast(92%);
+}
+
+.beans-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.beans-item-value {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #047857;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.beans-empty {
+  padding: 40rpx 0;
+  text-align: center;
+}
+
+.beans-empty-text {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #abadae;
+}

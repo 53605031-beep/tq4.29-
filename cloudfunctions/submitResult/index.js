@@ -12,6 +12,43 @@ const MULTIPLIER = 2;
 const WIN_BEANS = 15;
 const LOSE_BEANS = 5;
 
+const MAX_LEVEL = 30;
+const MAX_POINTS = 70;
+
+function calcLevel(points) {
+  if (points <= 0) return 1;
+  if (points >= MAX_POINTS) return MAX_LEVEL;
+  if (points >= 66) return 29;
+  if (points >= 62) return 28;
+  if (points >= 58) return 27;
+  if (points >= 54) return 26;
+  if (points >= 50) return 25;
+  if (points >= 46) return 24;
+  if (points >= 42) return 23;
+  if (points >= 38) return 22;
+  if (points >= 34) return 21;
+  if (points >= 32) return 20;
+  if (points >= 30) return 19;
+  if (points >= 28) return 18;
+  if (points >= 26) return 17;
+  if (points >= 24) return 16;
+  if (points >= 22) return 15;
+  if (points >= 20) return 14;
+  if (points >= 18) return 13;
+  if (points >= 16) return 12;
+  if (points >= 14) return 11;
+  if (points >= 13) return 10;
+  if (points >= 12) return 9;
+  if (points >= 11) return 8;
+  if (points >= 10) return 7;
+  if (points >= 9) return 6;
+  if (points >= 8) return 5;
+  if (points >= 7) return 4;
+  if (points >= 6) return 3;
+  if (points >= 5) return 2;
+  return 1;
+}
+
 function calcPoints(winnerCurrentMonthGames, loserCurrentMonthGames) {
   const winnerMultiplier = winnerCurrentMonthGames < MULTIPLIER_GAMES ? MULTIPLIER : 1;
   const loserMultiplier = loserCurrentMonthGames < MULTIPLIER_GAMES ? MULTIPLIER : 1;
@@ -112,6 +149,8 @@ exports.main = async (event, context) => {
 
     const newWinnerMonthPoints = (winnerData.currentMonthPoints || 0) + winnerPoints;
     const newWinnerMonthWins = (winnerData.currentMonthWins || 0) + 1;
+    const winnerOldLevel = calcLevel(winnerData.currentMonthPoints || 0);
+    const winnerNewLevel = calcLevel(newWinnerMonthPoints);
     const winnerUpdateData = {
       totalMatches: _.inc(1),
       winMatches: _.inc(1),
@@ -131,6 +170,8 @@ exports.main = async (event, context) => {
 
     const newLoserMonthPoints = (loserData.currentMonthPoints || 0) + loserPoints;
     const newLoserMonthLosses = (loserData.currentMonthLosses || 0) + 1;
+    const loserOldLevel = calcLevel(loserData.currentMonthPoints || 0);
+    const loserNewLevel = calcLevel(newLoserMonthPoints);
     const loserUpdateData = {
       totalMatches: _.inc(1),
       winMatches: _.inc(0),
@@ -179,7 +220,15 @@ exports.main = async (event, context) => {
           winnerMintBeans: winnerVenueBeansFinal,
           loserMintBeans: loserVenueBeansFinal,
           winnerGlobalBeans: winnerInfo.mintBeans || 0,
-          loserGlobalBeans: loserInfo.mintBeans || 0
+          loserGlobalBeans: loserInfo.mintBeans || 0,
+          winnerOldLevel,
+          winnerNewLevel,
+          winnerOldPoints: winnerData.currentMonthPoints || 0,
+          winnerNewPoints: newWinnerMonthPoints,
+          loserOldLevel,
+          loserNewLevel,
+          loserOldPoints: loserData.currentMonthPoints || 0,
+          loserNewPoints: newLoserMonthPoints
         }
       }
     };

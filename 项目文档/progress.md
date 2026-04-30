@@ -2,6 +2,33 @@
 
 > 记录项目开发状态，随时了解完成进度
 
+## 2026-04-30
+### 新增商品页图片上传修复
+- **问题**：新增商品时，图片上传后商品添加不上去
+- **根因**：`finalPhotoUrls` 初始值为本地临时路径数组，只有上传成功才替换为 cloud fileIDs；部分上传失败时用户确认继续提交，但 `finally` 块过早关闭了 loading，且已成功上传的图片 fileIDs 丢失
+- **修复**：
+  - `finalPhotoUrls` 初始值改为 `[]`，确保只保存有效的 cloud fileIDs
+  - 将 `wx.hideLoading()` 移入 `finally` 块，确保所有场景都正确关闭 loading
+  - 成功时立即赋值 `finalPhotoUrls`，失败时保留已上传的图片
+- **文件**：`pages/product-add/product-add.js`
+
+### 福利社与商品管理页图片不显示修复
+- **问题**：商家新增商品后，福利社页面和商品管理页都看不到图片
+- **根因**：
+  1. 数据库存储的是 `cloud://` fileID，小程序 `<image>` 组件不能直接渲染
+  2. 商品管理页 WXML 用 `item.img` 但云函数返回的是 `item.photoUrls`
+- **方案**：云函数存永久 `cloud://` 标识，前端按需转临时 HTTP URL
+- **修复内容**：
+  1. **通用工具函数**：`utils/system.js` 新增 `resolveCloudFileIds`，批量转换 cloud fileID 为临时 URL，支持混合输入（cloud:// + http/https）
+  2. **福利社页面**：`pages/benefits/benefits.js` 加载数据后调用 `_resolveImageUrls` 转换商品和特权图片，同时将 `loadData` 改为 `async/await`
+  3. **商品管理页**：`pages/merchant-dashboard/merchant-dashboard.js` 新增 `_resolveProductImages` 方法，将 `photoUrls[0]` 转 URL 并映射到 `img` 字段
+  4. **编辑商品页**：`pages/product-edit/product-edit.js` 加载时转换图片用于显示，新增 `cloudUrls` 字段记录原始 cloud 标识，提交时正确区分新旧图片
+- **架构优势**：
+  - 云函数只管存取数据，不管 URL 转换
+  - 所有页面统一用同一套转换逻辑，新增页面照搬即可
+  - `cloud://` 是永久标识，前端临时 URL 过期后 onShow 自动刷新
+- **文件**：`utils/system.js`、`pages/benefits/benefits.js`、`pages/merchant-dashboard/merchant-dashboard.js`、`pages/product-edit/product-edit.js`
+
 ## 2026-04-28
 ### 抽奖并发初始化修复
 - **问题**：0点刷新后卡片池出现72张卡片（应为36张）

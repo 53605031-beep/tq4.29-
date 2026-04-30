@@ -27,7 +27,7 @@
       <!-- 余额卡片 -->
       <view class="balance-card">
         <view class="balance-grid">
-          <view class="balance-col balance-col-left">
+          <view class="balance-col balance-col-left" bindtap="onShowBeansDetail">
             <text class="balance-col-label">全站薄荷豆</text>
             <view class="balance-col-value-row">
               <text class="balance-col-num">{{totalEarned}}</text>
@@ -82,8 +82,8 @@
             </view>
           </view>
 
-          <!-- 限定款全宽横排 -->
-          <view wx:else class="product-featured-card {{item.item.canExchange ? '' : 'product-featured-card-disabled'}}">
+          <!-- 限定款全宽横排（实物礼品单品） -->
+          <view wx:elif="{{item.type === 'featured'}}" class="product-featured-card {{item.item.canExchange ? '' : 'product-featured-card-disabled'}}">
             <view class="product-featured-img-col">
               <image class="product-featured-img" src="{{item.item.image}}" mode="aspectFill" />
               <view class="product-featured-limited-tag" wx:if="{{item.item.limited}}">
@@ -105,9 +105,34 @@
               </view>
             </view>
           </view>
+
+          <!-- 特权权益全宽横排 -->
+          <view wx:else class="privilege-card {{item.item.canExchange ? '' : 'privilege-card-disabled'}}">
+            <view class="privilege-img-col">
+              <image class="privilege-img" src="{{item.item.image}}" mode="aspectFill" />
+              <view class="privilege-tag">
+                <text class="privilege-tag-text">{{item.item.tag || '特权'}}</text>
+              </view>
+            </view>
+            <view class="privilege-content">
+              <text class="privilege-title">{{item.item.title}}</text>
+              <text class="privilege-desc">{{item.item.desc}}</text>
+              <view class="privilege-foot">
+                <view class="privilege-points">
+                  <text class="privilege-points-num">{{item.item.points}}</text>
+                  <text class="privilege-points-unit">豆</text>
+                </view>
+                <view class="privilege-btn {{item.item.canExchange ? '' : 'privilege-btn-disabled'}}" data-id="{{item.item.id}}" bindtap="onPrivilegeTap">
+                  <text class="privilege-btn-text">{{item.item.canExchange ? '立即兑换' : '豆不足'}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
         </block>
       </view>
     </view>
     <view class="scroll-bottom-spacer"></view>
   </scroll-view>
+
+  <beans-detail-modal id="beansModal" visible="{{showBeansDetail}}" bind:close="onCloseBeansDetail" />
 </view>

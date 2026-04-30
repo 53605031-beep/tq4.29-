@@ -16,7 +16,7 @@ Page({
     pendingProducts: [],
     isLoadingProducts: false,
 
-    virtualProducts: [],
+    privileges: [],
     isLoadingVirtual: false,
 
     metrics: {
@@ -174,20 +174,20 @@ Page({
     this.setData({ isLoadingVirtual: true });
     try {
       const res = await wx.cloud.callFunction({
-        name: "manageVirtualProduct",
+        name: "managePrivilege",
         data: { action: "list" }
       });
       if (res.result && res.result.success) {
         this.setData({
-          virtualProducts: res.result.data || [],
+          privileges: res.result.data || [],
           isLoadingVirtual: false
         });
       } else {
-        this.setData({ virtualProducts: [], isLoadingVirtual: false });
+        this.setData({ privileges: [], isLoadingVirtual: false });
       }
     } catch (e) {
       console.error('loadVirtualProducts error:', e);
-      this.setData({ virtualProducts: [], isLoadingVirtual: false });
+      this.setData({ privileges: [], isLoadingVirtual: false });
     }
   },
 
@@ -360,7 +360,7 @@ Page({
 
   onAddVirtualProduct() {
     wx.navigateTo({
-      url: "/pages/virtual-product-add/virtual-product-add"
+      url: "/pages/privilege-add/privilege-add"
     });
   },
 

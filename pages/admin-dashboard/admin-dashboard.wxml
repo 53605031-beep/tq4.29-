@@ -483,31 +483,32 @@
         </view>
       </view>
 
-      <!-- Tab 2: 虚拟商品上架 -->
+      <!-- Tab 2: 特权权益管理 -->
       <view wx:if="{{currentTab === 2}}">
         <view class="audit-head-block">
           <view class="row-between audit-title-row">
             <view class="audit-title-left">
-              <text class="section-title">虚拟商品管理</text>
+              <text class="section-title">全局特权权益管理</text>
               <text class="pill pill-primary">ADMIN</text>
             </view>
             <view class="btn-add-virtual" bindtap="onAddVirtualProduct">
-              <text class="btn-add-text">+ 发布虚拟商品</text>
+              <text class="btn-add-text">+ 发布特权权益</text>
             </view>
           </view>
+          <text class="audit-sub-hint">上架后，所有球房福利社将同步显示此权益</text>
         </view>
 
         <view wx:if="{{isLoadingVirtual}}" class="loading-wrap">
           <text class="loading-text">加载中...</text>
         </view>
-        <view wx:elif="{{virtualProducts.length === 0}}" class="empty-wrap">
-          <text class="empty-text">暂无虚拟商品</text>
+        <view wx:elif="{{privileges.length === 0}}" class="empty-wrap">
+          <text class="empty-text">暂无特权权益，点击右上角发布</text>
         </view>
         <view wx:else class="virtual-grid">
-          <block wx:for="{{virtualProducts}}" wx:key="frameId">
+          <block wx:for="{{privileges}}" wx:key="_id">
             <view class="virtual-card">
               <view class="virtual-img-wrap">
-                <image class="virtual-img" src="{{item.image}}" mode="aspectFill" />
+                <image class="virtual-img" src="{{item.photoUrls[0] || item.image || ''}}" mode="aspectFill" />
                 <view class="virtual-status-badge">
                   <text class="virtual-status-text">已上架</text>
                 </view>

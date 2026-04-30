@@ -34,7 +34,15 @@ Page({
     playerAPointsChange: '+0',
     playerBPointsChange: '+0',
 
-    scoreSubmitted: false
+    scoreSubmitted: false,
+
+    showLevelUp: false,
+    levelUpData: {
+      oldLevel: 1,
+      newLevel: 1,
+      oldPoints: 0,
+      newPoints: 0
+    }
   },
 
   onLoad(options) {
@@ -343,12 +351,45 @@ Page({
           playerB: { ...playerB, isWinner: !playerAWin }
         });
 
-        wx.showToast({ title: '结算成功', icon: 'success' });
+        const resData = result.data.result;
+        const currentUserId = this.getCurrentUserId();
+        let isLevelUp = false;
+        let levelUpData = {};
 
-        setTimeout(() => {
-          // 使用 switchTab 返回首页，确保数据刷新
-          wx.switchTab({ url: '/pages/home/home' });
-        }, 1500);
+        if (currentUserId === resData.winnerId && resData.winnerNewLevel > resData.winnerOldLevel) {
+          isLevelUp = true;
+          levelUpData = {
+            oldLevel: resData.winnerOldLevel,
+            newLevel: resData.winnerNewLevel,
+            oldPoints: resData.winnerOldPoints,
+            newPoints: resData.winnerNewPoints
+          };
+        } else if (currentUserId === resData.loserId && resData.loserNewLevel > resData.loserOldLevel) {
+          isLevelUp = true;
+          levelUpData = {
+            oldLevel: resData.loserOldLevel,
+            newLevel: resData.loserNewLevel,
+            oldPoints: resData.loserOldPoints,
+            newPoints: resData.loserNewPoints
+          };
+        }
+
+        if (isLevelUp) {
+          this.setData({
+            showLevelUp: true,
+            levelUpData
+          });
+
+          setTimeout(() => {
+            wx.switchTab({ url: '/pages/home/home' });
+          }, 3000);
+        } else {
+          wx.showToast({ title: '结算成功', icon: 'success' });
+
+          setTimeout(() => {
+            wx.switchTab({ url: '/pages/home/home' });
+          }, 1500);
+        }
       } else {
         wx.showToast({ title: result.error || '结算失败', icon: 'none' });
       }
@@ -402,6 +443,21 @@ Page({
       showPlayerModal: false,
       selectedPlayer: null
     });
+  },
+
+  onLevelUpClose() {
+    this.setData({
+      showLevelUp: false
+    });
+  },
+
+  getCurrentUserId() {
+    const app = getApp();
+    if (app && app.globalData && app.globalData.userInfo) {
+      return app.globalData.userInfo.userId || '';
+    }
+    const cached = wx.getStorageSync('userInfo');
+    return cached ? (cached.userId || cached.openId || '') : '';
   },
 
   calculateLevel(score) {

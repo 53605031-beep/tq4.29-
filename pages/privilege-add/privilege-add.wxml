@@ -1,0 +1,72 @@
+<view class="page">
+  <view class="top-bar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="top-bar-left" bindtap="onBack">
+      <image class="top-bar-icon" src="/images/icons/icon-back.svg" mode="aspectFit" />
+    </view>
+    <text class="top-bar-title">发布特权权益</text>
+    <view class="top-bar-placeholder"></view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y style="margin-top: {{topBarHeight}}px;">
+    <view class="main-inner">
+      <view class="form-card">
+        <!-- 权益名称 -->
+        <view class="form-section">
+          <text class="form-label">权益名称 <text class="required">*</text></text>
+          <input class="form-input" type="text" placeholder="如：免费畅打1小时" placeholder-class="placeholder" data-field="name" bindinput="onInput" value="{{form.name}}" />
+        </view>
+
+        <!-- 权益描述 -->
+        <view class="form-section">
+          <text class="form-label">权益描述</text>
+          <textarea class="form-textarea" placeholder="请输入权益描述（选填）" placeholder-class="placeholder" data-field="description" bindinput="onInput" maxlength="200" value="{{form.description}}" />
+        </view>
+
+        <!-- 特权标签 -->
+        <view class="form-section">
+          <text class="form-label">特权标签</text>
+          <input class="form-input" type="text" placeholder="如：特权、免排队、VIP" placeholder-class="placeholder" data-field="tag" bindinput="onInput" value="{{form.tag}}" />
+        </view>
+
+        <!-- 薄荷豆价格 -->
+        <view class="form-section">
+          <text class="form-label">薄荷豆价格 <text class="required">*</text></text>
+          <input class="form-input" type="text" placeholder="请输入薄荷豆价格" placeholder-class="placeholder" data-field="price" bindinput="onInput" value="{{form.price}}" />
+        </view>
+
+        <!-- 库存 -->
+        <view class="form-section">
+          <text class="form-label">库存数量 <text class="required">*</text></text>
+          <input class="form-input" type="number" placeholder="请输入库存数量" placeholder-class="placeholder" data-field="stock" bindinput="onInput" value="{{form.stock}}" />
+        </view>
+
+        <!-- 权益图片 -->
+        <view class="form-section">
+          <text class="form-label">权益图片</text>
+          <view class="photo-upload-area">
+            <block wx:for="{{form.photoUrls}}" wx:key="index">
+              <view class="photo-item">
+                <image class="photo-img" src="{{item}}" mode="aspectFill" />
+                <view class="photo-delete" bindtap="onDeletePhoto" data-index="{{index}}">
+                  <text class="photo-delete-text">×</text>
+                </view>
+              </view>
+            </block>
+            <view class="photo-add-btn" bindtap="onChoosePhoto" wx:if="{{form.photoUrls.length < 3}}">
+              <text class="photo-add-icon">+</text>
+              <text class="photo-add-label">上传图片</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="submit-btn-wrap">
+        <view class="submit-btn {{submitting ? 'submit-btn-disabled' : ''}}" bindtap="onSubmit">
+          <text class="submit-btn-text">{{submitting ? '发布中...' : '发布特权权益'}}</text>
+        </view>
+      </view>
+
+      <view class="scroll-footer-spacer"></view>
+    </view>
+  </scroll-view>
+</view>

@@ -108,9 +108,34 @@
 ### 3.6 福利模块
 
 ```
-抽奖 (lottery) → 中奖展示
-奖励中心 (benefits)
+福利社 (benefits) ← 发现页入口
+    ├── 实物礼品（商家商品 products 集合）
+    ├── 特权权益（全局商品 global-products 集合）
+    └── 薄荷豆兑换（exchangeProduct 云函数）
+
+抽奖 (lottery) → 中奖展示 → new-tu 页面
 ```
+
+**页面清单**：
+| 页面 | 路径 | 功能说明 |
+|------|------|----------|
+| `benefits` | 福利社 | 薄荷豆兑换商品/特权 |
+| `new-tu` | 击打楚秉杰 | 每日抽奖小游戏 |
+
+### 3.8 全局特权权益模块
+
+```
+管理员后台 (admin-dashboard) → 发布特权权益 (privilege-add)
+                                    ↓
+                          global-products 集合（全局共享）
+                                    ↓
+                          福利社特权权益 TAB 展示
+```
+
+**页面清单**：
+| 页面 | 路径 | 功能说明 |
+|------|------|----------|
+| `privilege-add` | 发布特权权益 | 长安管理员发布全局特权 |
 
 ### 3.7 其他功能
 
@@ -250,22 +275,45 @@ if (!userRes.data[0].merchantVenueId || userRes.data[0].merchantVenueId !== venu
 
 ### 7.5 商品数据统一
 
-**统一使用 `products` 集合存储商品数据**
+**统一使用 `products` 集合存储商家商品数据**
 
 商家新增、管理、福利社展示、商品兑换、管理审核均使用同一个 `products` 集合。
 
 **商品状态流转**：
 ```
-商家新增 → status: 'pending' → 管理员审核 → status: 'approved' → 福利社可见
+商家新增 → status: 'approved'（自动通过） → 福利社可见
 ```
 
 **相关云函数**：
 - `manageProduct`：商家管理商品（增删改查）
-- `getBenefitsData`：福利社数据（查询 `status: 'approved'` 的商品）
+- `getBenefitsData`：福利社数据（查询 `status: 'approved'` 的商品 + 特权权益）
 - `exchangeProduct`：商品兑换（事务中扣减库存）
 - `adminReviewProduct`：管理员审核商品
 
-### 7.6 球局卡片状态判断
+### 7.6 全局特权权益
+
+**使用 `global-products` 集合存储长安管理员发布的全局特权权益**
+
+特权权益对所有球房用户可见，与商家商品在福利社中通过 TAB 切换展示。
+
+**相关云函数**：
+- `managePrivilege`：管理员管理特权权益（增删改查）
+- `getBenefitsData`：返回 `privilegeList` 字段
+
+### 7.7 图片 URL 转换机制
+
+**核心原则：云函数存永久 `cloud://` 标识，前端按需转临时 HTTP URL**
+
+数据库中的图片字段统一存 `cloud://` fileID（永久有效），前端页面渲染时调用 `utils/system.js` 中的 `resolveCloudFileIds` 批量转换为临时 HTTP URL。
+
+**已覆盖页面**：
+- `benefits.js`：福利社商品/特权图片
+- `merchant-dashboard.js`：商品管理列表图片
+- `product-edit.js`：编辑商品页图片预览
+
+**工具函数**：`resolveCloudFileIds(fileIds)` — 批量转换，支持混合输入（cloud:// + http/https），智能识别只转换需要转换的
+
+### 7.8 球局卡片状态判断
 
 **蓝色主卡片三种状态**：
 | 场景 | 卡片状态 | 点击跳转 |
@@ -279,7 +327,7 @@ if (!userRes.data[0].merchantVenueId || userRes.data[0].merchantVenueId !== venu
 2. 如果 `hostId === openId` 且 `status in ['recruiting', 'waiting']` → 返回 null（不算进行中）
 3. 否则进入 `fetchMyHostedMatch()` → `myMatch` 云函数 `getHostedRecruiting` 动作
 
-### 7.5 云开发环境问题排查
+### 7.9 云开发环境问题排查
 
 | 问题现象 | 可能原因 | 解决方案 |
 |---------|---------|---------|
@@ -287,7 +335,7 @@ if (!userRes.data[0].merchantVenueId || userRes.data[0].merchantVenueId !== venu
 | 云开发按钮无响应 | 环境异常、缓存问题 | 重启工具、清除缓存、重新登录 |
 | 接口调用失败 | 环境 ID 不匹配、权限问题 | 检查 `project.config.json` 配置 |
 
-### 7.6 临时绕过方案
+### 7.10 临时绕过方案
 
 当云函数不可用时，可使用本地数据临时测试：
 
