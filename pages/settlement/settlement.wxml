@@ -118,6 +118,19 @@
           </view>
         </view>
       </view>
+      <view class="score-change-card">
+        <view class="score-change-row">
+          <view class="score-change-item">
+            <text class="score-change-name {{playerA.isWinner ? 'winner' : ''}}">{{playerA.name}}</text>
+            <text class="score-change-value stat-beans">{{playerABeansChange}}</text>
+          </view>
+          <view class="score-change-sep">薄荷豆变动</view>
+          <view class="score-change-item">
+            <text class="score-change-name {{playerB.isWinner ? 'winner' : ''}}">{{playerB.name}}</text>
+            <text class="score-change-value stat-beans">{{playerBBeansChange}}</text>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 

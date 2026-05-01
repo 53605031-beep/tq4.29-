@@ -57,6 +57,7 @@ exports.main = async (event, context) => {
     }));
 
     let venueInfo = { name: match.venueName, address: match.venueAddress };
+    let pointsRule = { winPoints: 3, losePoints: 1, winMintBeans: 15, loseMintBeans: 5 };
     if (match.venueId) {
       try {
         const venueRes = await db.collection('venues').doc(match.venueId).get();
@@ -67,6 +68,14 @@ exports.main = async (event, context) => {
             location: venueRes.data.location,
             mapImage: venueRes.data.mapImage || '/images/map-placeholder.svg'
           };
+          if (venueRes.data.pointsRule) {
+            pointsRule = {
+              winPoints: venueRes.data.pointsRule.winPoints || 3,
+              losePoints: venueRes.data.pointsRule.losePoints || 1,
+              winMintBeans: venueRes.data.pointsRule.winMintBeans || 15,
+              loseMintBeans: venueRes.data.pointsRule.loseMintBeans || 5
+            };
+          }
         }
       } catch (e) {}
     }
@@ -123,8 +132,10 @@ exports.main = async (event, context) => {
         sportType: match.sportType || '台球',
         format: formatText,
         gameFormat: match.gameFormat || 5,
-        winScore: 0,
-        loseScore: 0,
+        winPoints: pointsRule.winPoints,
+        losePoints: pointsRule.losePoints,
+        winMintBeans: pointsRule.winMintBeans,
+        loseMintBeans: pointsRule.loseMintBeans,
         payModeText: payModeText,
         settlement: '结束后统一结算',
         currentPlayers: players.length,

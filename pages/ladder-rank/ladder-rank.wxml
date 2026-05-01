@@ -384,8 +384,8 @@
             <text class="opponent-stat-label">本月积分</text>
           </view>
           <view class="opponent-stat-card">
-            <text class="opponent-stat-value">{{selectedOpponent.historicalMaxPoints}}</text>
-            <text class="opponent-stat-label">历史最高</text>
+            <text class="opponent-stat-value opponent-stat-beans">{{selectedOpponent.mintBeans}}</text>
+            <text class="opponent-stat-label">薄荷豆</text>
           </view>
         </view>
         

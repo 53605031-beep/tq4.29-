@@ -42,8 +42,8 @@
           <text class="player-stat-label">本月积分</text>
         </view>
         <view class="player-stat-card">
-          <text class="player-stat-value">{{player.historicalMaxPoints || 0}}</text>
-          <text class="player-stat-label">历史最高</text>
+          <text class="player-stat-value player-stat-beans">{{player.mintBeans || 0}}</text>
+          <text class="player-stat-label">薄荷豆</text>
         </view>
       </view>
       

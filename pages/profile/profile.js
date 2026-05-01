@@ -15,6 +15,7 @@ Page({
     maxLevel: 30,
     mintBeans: 0,
     progressPercent: 0,
+    hasCheckedInToday: false,
     userAvatar: "",
     unreadCount: 0,
     showEditModal: false,
@@ -62,6 +63,9 @@ Page({
       if (cached.userId) {
         const currentMonthPoints = cached.currentMonthPoints || 0;
         const maxPoints = cached.maxPoints || 70;
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const lastCheckIn = cached.lastCheckInDate || '';
         this.setData({
           userName: cached.nickName || ('球友' + (cached.userId ? cached.userId.slice(-4) : Math.floor(1000 + Math.random() * 9000))),
           currentLevel: cached.currentLevel || 1,
@@ -72,7 +76,9 @@ Page({
           maxLevel: cached.maxLevel || 30,
           mintBeans: cached.totalMintBeans || cached.mintBeans || 0,
           userAvatar: cached.avatarUrl || '',
-          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
+          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100)),
+          lastCheckInDate: lastCheckIn,
+          hasCheckedInToday: lastCheckIn === todayStr
         });
       }
 
@@ -82,6 +88,9 @@ Page({
         wx.setStorageSync('userInfo', { ...cached, ...data });
         const currentMonthPoints = data.currentMonthPoints || 0;
         const maxPoints = data.maxPoints || 70;
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const lastCheckIn = data.lastCheckInDate || cached.lastCheckInDate || '';
         this.setData({
           userName: data.nickName || cached.nickName || this.data.userName,
           currentLevel: data.currentLevel || 1,
@@ -92,7 +101,9 @@ Page({
           maxLevel: data.maxLevel || 30,
           mintBeans: this._justCheckedIn ? this.data.mintBeans : (data.totalMintBeans || data.mintBeans || 0),
           userAvatar: data.avatarUrl || cached.avatarUrl || '',
-          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100))
+          progressPercent: Math.min(100, Math.floor((currentMonthPoints / maxPoints) * 100)),
+          lastCheckInDate: lastCheckIn,
+          hasCheckedInToday: lastCheckIn === todayStr
         });
       }
     } catch (e) {
@@ -145,7 +156,7 @@ Page({
     const lastCheckIn = this.data.lastCheckInDate || '';
     
     if (lastCheckIn === todayStr) {
-      wx.showToast({ title: '今日已签到', icon: 'none' });
+      wx.showToast({ title: '今日已签到，明天再来哦~', icon: 'none' });
       return;
     }
     
@@ -174,10 +185,12 @@ Page({
         cached.totalMintBeans = newMintBeans + venueBeansTotal;
         wx.setStorageSync('userInfo', cached);
         
-        // 直接更新页面上的薄荷豆显示值
-        this.setData({ mintBeans: cached.totalMintBeans });
+        this.setData({ 
+          mintBeans: cached.totalMintBeans,
+          hasCheckedInToday: true,
+          lastCheckInDate: lastCheckIn
+        });
         this._justCheckedIn = true;
-        // 添加守卫标记，防止异步 loadUserInfo 响应覆盖签到后的薄荷豆数值
         
         wx.showToast({ title: '签到成功 +1薄荷豆', icon: 'success' });
         
@@ -185,7 +198,12 @@ Page({
           this.setData({ showCheckInModal: false, showBeansDetailModal: false });
         }, 500);
       } else {
-        wx.showToast({ title: res.error || '签到失败', icon: 'none' });
+        if (res.error && res.error.includes('已签到')) {
+          wx.showToast({ title: '今日已签到，明天再来哦~', icon: 'none' });
+          this.setData({ hasCheckedInToday: true });
+        } else {
+          wx.showToast({ title: res.error || '签到失败', icon: 'none' });
+        }
       }
     } catch (e) {
       wx.hideLoading();
@@ -300,6 +318,10 @@ Page({
   },
 
   onCheckIn() {
+    if (this.data.hasCheckedInToday) {
+      wx.showToast({ title: '今日已签到，明天再来哦~', icon: 'none' });
+      return;
+    }
     this.onGoSign();
   },
 

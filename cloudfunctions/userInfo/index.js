@@ -134,7 +134,8 @@ async function getUserInfo(openId) {
     mintBeansByVenue: user.mintBeansByVenue || {},
     totalMintBeans: globalBeans + venueBeansTotal,
     maxLevel: MAX_LEVEL,
-    maxPoints: MAX_POINTS
+    maxPoints: MAX_POINTS,
+    lastCheckInDate: user.lastCheckInDate || ''
   };
 }
 

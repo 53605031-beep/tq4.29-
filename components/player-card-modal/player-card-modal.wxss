@@ -207,6 +207,10 @@
   color: #b31b25;
 }
 
+.player-stat-beans {
+  color: #1e692c;
+}
+
 .player-stat-label {
   font-size: 22rpx;
   font-weight: 700;

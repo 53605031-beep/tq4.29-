@@ -1379,6 +1379,10 @@
   color: #b31b25;
 }
 
+.opponent-stat-beans {
+  color: #1e692c;
+}
+
 .opponent-stat-label {
   font-size: 22rpx;
   font-weight: 700;

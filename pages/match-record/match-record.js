@@ -104,7 +104,7 @@ Page({
         totalMatches: item.opponentTotalMatches || 0,
         winRate: item.opponentWinRate || '0%',
         currentMonthPoints: item.opponentCurrentMonthPoints || 0,
-        historicalMaxPoints: item.opponentHistoricalMaxPoints || 0,
+        mintBeans: item.opponentMintBeans || 0,
         maxPoints: MAX_POINTS,
         progressPercent
       }

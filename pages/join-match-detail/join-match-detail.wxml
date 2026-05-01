@@ -63,7 +63,11 @@
           <text class="rules-title">积分规则</text>
         </view>
         <view class="rules-content">
-          <text class="rules-text">本场为<span class="text-primary-bold">【{{match.gameType}}】</span>，胜方得 <span class="text-tertiary-bold">{{match.winScore || 420}}</span> 积分，败方扣 <span class="text-error-bold">{{match.loseScore || 500}}</span> 积分。</text>
+          <view class="rules-text">本场为<span class="text-primary-bold">【{{match.gameType || '台球'}}】</span></view>
+          <view class="rules-reward-row">
+            <view class="rules-reward-text">胜方得 <span class="text-tertiary-bold">+{{match.winPoints || 3}}</span> 积分 <span class="text-tertiary-bold">+{{match.winMintBeans || 15}}</span> 薄荷豆</view>
+            <view class="rules-reward-text">败方得 <span class="text-error-bold">+{{match.losePoints || 1}}</span> 积分 <span class="text-error-bold">+{{match.loseMintBeans || 5}}</span> 薄荷豆</view>
+          </view>
         </view>
       </section>
 

@@ -263,6 +263,21 @@
   border-radius: 16rpx;
   padding: 24rpx;
   border-left: 6rpx solid #135da0;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.rules-reward-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.rules-reward-text {
+  font-size: 24rpx;
+  color: #2c2f30;
+  line-height: 1.6;
 }
 
 .rules-text {

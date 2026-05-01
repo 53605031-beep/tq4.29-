@@ -33,6 +33,8 @@ Page({
     matchStartTime: 0,
     playerAPointsChange: '+0',
     playerBPointsChange: '+0',
+    playerABeansChange: '+0',
+    playerBBeansChange: '+0',
 
     scoreSubmitted: false,
 
@@ -207,13 +209,20 @@ Page({
   calcScoreChange() {
     const { playerA, playerB } = this.data;
     if (playerA.score === playerB.score) {
-      this.setData({ playerAPointsChange: '+0', playerBPointsChange: '+0' });
+      this.setData({
+        playerAPointsChange: '+0',
+        playerBPointsChange: '+0',
+        playerABeansChange: '+0',
+        playerBBeansChange: '+0'
+      });
       return;
     }
     const playerAWin = playerA.score > playerB.score;
     this.setData({
       playerAPointsChange: playerAWin ? '+6' : '+2',
-      playerBPointsChange: playerAWin ? '+2' : '+6'
+      playerBPointsChange: playerAWin ? '+2' : '+6',
+      playerABeansChange: playerAWin ? '+15' : '+5',
+      playerBBeansChange: playerAWin ? '+5' : '+15'
     });
   },
 
@@ -431,7 +440,7 @@ Page({
         totalMatches: playerData.totalMatches || 0,
         winRate: playerData.winRate || '0%',
         currentMonthPoints: playerData.currentMonthPoints || 0,
-        historicalMaxPoints: playerData.historicalMaxPoints || 0,
+        mintBeans: playerData.mintBeans || 0,
         maxPoints: MAX_POINTS,
         progressPercent
       }
