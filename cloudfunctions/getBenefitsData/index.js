@@ -80,7 +80,8 @@ exports.main = async (event, context) => {
       .where({
         venueId: venueId,
         status: 'approved',
-        deleted: false
+        deleted: false,
+        inStock: true
       })
       .orderBy('price', 'asc')
       .get();

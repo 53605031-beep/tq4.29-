@@ -12,15 +12,7 @@ function formatDate(date) {
 }
 
 function getStarNames() {
-  return [
-    '丁俊晖', '赵心童', '梁文博', '傅家俊', '颜丙涛',
-    '特朗普', '马斯克', '马云', '马化腾', '雷军',
-    '周杰伦', '刘德华', '成龙', '姚明', '林丹',
-    '爱因斯坦', '牛顿', '居里夫人', '贝多芬', '莎士比亚',
-    '孔子', '老子', '李世民', '诸葛亮', '秦始皇',
-    '普京', '奥巴马', '拜登', '扎克伯格', '比尔盖茨',
-    '巴菲特', '李嘉诚', '王健林', '许家印'
-  ];
+  return [];
 }
 
 async function initDailyCards(today) {
@@ -37,18 +29,41 @@ async function initDailyCards(today) {
   
   const cardContents = [];
   
+  // 大奖层：2 张（5.56%）
   cardContents.push({ content: '楚秉杰', prizeType: 'grand', prizeLabel: '免1小时台费券（当日有效）', isWinner: true });
   cardContents.push({ content: '郑宇伯', prizeType: 'mid', prizeLabel: '9.9元/小时券', isWinner: true });
   
+  // 折扣券层：4 张（11.11%）
+  for (let i = 0; i < 4; i++) {
+    cardContents.push({ content: '6折券', prizeType: 'discount', prizeLabel: '当日6折券', isWinner: false });
+  }
+  
+  // 碎片层：6 张（16.67%）
   for (let i = 1; i <= 6; i++) {
     cardContents.push({ content: `碎片${i}`, prizeType: 'fragment', prizeLabel: `碎片${i}/6`, isWinner: false });
   }
   
-  const fillerNames = getStarNames();
-  for (let i = 0; i < 28; i++) {
-    cardContents.push({ content: fillerNames[i % fillerNames.length], prizeType: 'point', prizeLabel: '+1积分', isWinner: false });
+  // 薄荷豆层：3 张（8.33%）
+  for (let i = 0; i < 3; i++) {
+    cardContents.push({ content: '薄荷豆', prizeType: 'mint', prizeLabel: '薄荷豆+1', isWinner: false });
   }
   
+  // 积分卡层：10 张（27.78%）
+  for (let i = 0; i < 10; i++) {
+    cardContents.push({ content: '积分卡', prizeType: 'point', prizeLabel: '+1积分', isWinner: false });
+  }
+  
+  // 饮料层：3 张（8.33%）
+  for (let i = 0; i < 3; i++) {
+    cardContents.push({ content: '饮料', prizeType: 'drink', prizeLabel: '饮料一瓶', isWinner: false });
+  }
+  
+  // 谢谢参与：8 张（22.22%）
+  for (let i = 0; i < 8; i++) {
+    cardContents.push({ content: '谢谢参与', prizeType: 'none', prizeLabel: '谢谢参与', isWinner: false });
+  }
+  
+  // Fisher-Yates 洗牌算法打乱顺序
   for (let i = cardContents.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [cardContents[i], cardContents[j]] = [cardContents[j], cardContents[i]];

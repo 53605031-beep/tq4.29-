@@ -533,6 +533,42 @@ Page({
           }
         });
       }
+    } else if (prizeType === 'discount') {
+      this.playWinSound();
+      this.setData({
+        showCelebration: true,
+        celebrationType: 'mid',
+        celebrationData: {
+          desc: `恭喜获得：${prizeLabel}`,
+          subDesc: '当日消费可享6折优惠'
+        }
+      });
+    } else if (prizeType === 'mint') {
+      this.setData({
+        showCelebration: true,
+        celebrationType: 'mid',
+        celebrationData: {
+          desc: `恭喜获得：${prizeLabel}`,
+          subDesc: '薄荷豆可兑换好礼'
+        }
+      });
+    } else if (prizeType === 'drink') {
+      this.playWinSound();
+      this.setData({
+        showCelebration: true,
+        celebrationType: 'mid',
+        celebrationData: {
+          desc: `恭喜获得：${prizeLabel}`,
+          subDesc: '凭券到吧台领取'
+        }
+      });
+    } else if (prizeType === 'none') {
+      wx.showModal({
+        title: '谢谢参与',
+        content: `第${result.position}张：谢谢参与，下次好运！`,
+        showCancel: false,
+        confirmText: '继续抽'
+      });
     } else {
       wx.showModal({
         title: '恭喜',

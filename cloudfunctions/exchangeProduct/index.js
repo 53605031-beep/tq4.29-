@@ -55,7 +55,8 @@ exports.main = async (event, context) => {
         .where({
           _id: itemId,
           status: 'approved',
-          stock: _.gt(0)
+          stock: _.gt(0),
+          inStock: true
         })
         .get();
     } else {
@@ -63,7 +64,8 @@ exports.main = async (event, context) => {
         .where({
           productId: itemId,
           venueId: venueId,
-          stock: _.gt(0)
+          stock: _.gt(0),
+          inStock: true
         })
         .get();
     }
@@ -77,6 +79,16 @@ exports.main = async (event, context) => {
     }
 
     const product = productRes.data[0];
+
+    // 校验前端传入的价格是否与数据库一致，防止恶意低价兑换
+    const dbPrice = product.mintBeanPrice || product.price;
+    if (Number(itemPrice) !== Number(dbPrice)) {
+      await transaction.rollback();
+      return {
+        success: false,
+        error: '商品价格已变动，请重新下单'
+      };
+    }
 
     if (itemType === 'frame') {
       const ownedFrames = user.ownedFrames || [];
@@ -102,11 +114,13 @@ exports.main = async (event, context) => {
         itemType === 'privilege' ? {
           _id: itemId,
           status: 'approved',
-          stock: _.gt(0)
+          stock: _.gt(0),
+          inStock: true
         } : {
           productId: itemId,
           venueId: venueId,
-          stock: _.gt(0)
+          stock: _.gt(0),
+          inStock: true
         }
       )
       .update({

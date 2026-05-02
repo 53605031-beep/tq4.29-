@@ -1,0 +1,8 @@
+{
+  "name": "fixVenueData",
+  "version": "1.0.0",
+  "description": "修复历史场地数据，补充缺失的status和approved字段",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -9,8 +9,12 @@ exports.main = async (event, context) => {
   const pageSize = event.pageSize || 20;
 
   try {
-    // 获取场馆列表（支持分页）
+    // 获取场馆列表（支持分页），只返回营业中的场地
     const venueRes = await db.collection('venues')
+      .where({
+        status: 'active',
+        approved: true
+      })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .orderBy('priority', 'desc')

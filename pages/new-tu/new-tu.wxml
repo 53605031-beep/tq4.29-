@@ -97,13 +97,17 @@
 
       <!-- 展开时：显示列表 -->
       <view class="draws-list" wx:if="{{drawsExpanded}}">
-        <view class="draw-item {{item.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="position" wx:for-item="record">
+        <view class="draw-item {{record.isWinner ? 'winner' : ''}}" wx:for="{{myDraws}}" wx:key="position" wx:for-item="record">
           <text class="draw-position">第{{record.position}}张</text>
           <text class="draw-content">{{record.prizeLabel || record.content}}</text>
           <text class="draw-result" wx:if="{{record.prizeType === 'grand'}}">🎯 大奖</text>
           <text class="draw-result mid" wx:elif="{{record.prizeType === 'mid'}}">💰 中奖</text>
           <text class="draw-result fragment" wx:elif="{{record.prizeType === 'fragment'}}">🧩 碎片</text>
-          <text class="draw-result normal" wx:else>⭐ +1积分</text>
+          <text class="draw-result mid" wx:elif="{{record.prizeType === 'discount'}}">🎫 折扣</text>
+          <text class="draw-result fragment" wx:elif="{{record.prizeType === 'mint'}}">🌿 薄荷豆</text>
+          <text class="draw-result mid" wx:elif="{{record.prizeType === 'drink'}}">🥤 饮料</text>
+          <text class="draw-result normal" wx:elif="{{record.prizeType === 'point'}}">⭐ +1积分</text>
+          <text class="draw-result normal" wx:else>无奖</text>
         </view>
       </view>
     </view>

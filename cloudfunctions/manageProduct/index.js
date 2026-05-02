@@ -70,7 +70,8 @@ async function handleAdd(OPENID, event) {
     return { success: false, error: '无权操作此球房的商品' };
   }
 
-  const productId = `product_${Date.now()}`;
+  // 使用随机后缀避免同一秒内添加商品时ID冲突
+  const productId = `product_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
   const result = await db.collection('products').add({
     data: {

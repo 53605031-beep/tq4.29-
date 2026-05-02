@@ -21,6 +21,19 @@ exports.main = async (event, context) => {
 
     const match = matchRes.data;
 
+    // 验证场地状态
+    if (match.venueId) {
+      const venueRes = await db.collection('venues').doc(match.venueId).get();
+      if (venueRes.data) {
+        if (venueRes.data.status === 'inactive') {
+          return { success: false, error: '该球房已暂停营业，请联系发起人' };
+        }
+        if (venueRes.data.status === 'closed') {
+          return { success: false, error: '该球房已关闭，请联系发起人处理' };
+        }
+      }
+    }
+
     // 检查球局状态
     if (match.status !== 'recruiting') {
       return { success: false, error: '该球局已不在招募中' };

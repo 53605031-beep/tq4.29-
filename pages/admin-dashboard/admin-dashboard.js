@@ -1,5 +1,6 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { getMerchantApplications, approveVenue, getAdminMetrics, getUserLaunches } = require("../../apis/user.js");
+const { getAllVenues, updateVenueStatus } = require("../../apis/admin.js");
 
 Page({
   data: {
@@ -18,6 +19,11 @@ Page({
 
     privileges: [],
     isLoadingVirtual: false,
+
+    allVenues: [],
+    filteredVenues: [],
+    isVenuesLoading: false,
+    venueStatusFilter: '',
 
     metrics: {
       totalUsers: 0,
@@ -48,6 +54,97 @@ Page({
     this.loadAll();
     this.loadPendingProducts();
     this.loadVirtualProducts();
+    this.loadAllVenues();
+  },
+
+  async loadAllVenues() {
+    this.setData({ isVenuesLoading: true });
+    try {
+      const res = await getAllVenues();
+      if (res.success && res.data) {
+        const venues = (res.data.list || []).map(v => {
+          const statusMap = { active: '营业中', inactive: '已下架', closed: '已关闭' };
+          const sourceMap = { merchant: '商户入驻', venue_add: '用户添加' };
+          return {
+            id: v.id,
+            name: v.name,
+            address: v.address,
+            phone: v.phone,
+            status: v.status,
+            statusText: statusMap[v.status] || '未知',
+            source: v.source,
+            sourceText: sourceMap[v.source] || '未知',
+            approved: v.approved,
+            sportType: v.sportType,
+            openTime: v.openTime,
+            closeTime: v.closeTime,
+            createdAt: v.createdAt
+          };
+        });
+        this.setData({
+          allVenues: venues,
+          filteredVenues: venues,
+          isVenuesLoading: false
+        });
+      } else {
+        this.setData({ allVenues: [], filteredVenues: [], isVenuesLoading: false });
+      }
+    } catch (e) {
+      console.error('loadAllVenues error:', e);
+      this.setData({ allVenues: [], filteredVenues: [], isVenuesLoading: false });
+    }
+  },
+
+  onVenueFilter(e) {
+    const { status } = e.currentTarget.dataset;
+    const { allVenues } = this.data;
+    if (!status || status === '') {
+      this.setData({ venueStatusFilter: '', filteredVenues: allVenues });
+    } else {
+      const filtered = allVenues.filter(v => v.status === status);
+      this.setData({ venueStatusFilter: status, filteredVenues: filtered });
+    }
+  },
+
+  async onSwitchVenueStatus(e) {
+    const { id } = e.currentTarget.dataset;
+    const venue = this.data.allVenues.find(v => v.id === id);
+    if (!venue) return;
+
+    const statusOptions = [
+      { label: '营业中', value: 'active' },
+      { label: '已下架', value: 'inactive' },
+      { label: '已关闭', value: 'closed' }
+    ];
+
+    wx.showActionSheet({
+      itemList: statusOptions.map(o => o.label),
+      success: async (res) => {
+        const newStatus = statusOptions[res.tapIndex].value;
+        const statusMap = { active: '营业中', inactive: '已下架', closed: '已关闭' };
+
+        wx.showModal({
+          title: '确认切换状态',
+          content: `确定要将「${venue.name}」的状态切换为「${statusMap[newStatus]}」吗？`,
+          confirmText: '确认',
+          confirmColor: '#07c160',
+          success: async (modalRes) => {
+            if (modalRes.confirm) {
+              wx.showLoading({ title: '处理中...', mask: true });
+              const result = await updateVenueStatus(id, newStatus);
+              wx.hideLoading();
+
+              if (result.success) {
+                wx.showToast({ title: '状态已更新', icon: 'success' });
+                this.loadAllVenues();
+              } else {
+                wx.showToast({ title: result.error || '操作失败', icon: 'none' });
+              }
+            }
+          }
+        });
+      }
+    });
   },
 
   async loadMetrics() {

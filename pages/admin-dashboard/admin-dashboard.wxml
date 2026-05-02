@@ -235,6 +235,13 @@
             <text class="tab-nav-icon">🏆</text>
             <text class="tab-nav-text">用户排名</text>
           </view>
+          <view class="tab-nav-item {{currentTab === 4 ? 'tab-nav-active' : ''}}" bindtap="onSwitchTab" data-index="4">
+            <text class="tab-nav-icon">🏟️</text>
+            <text class="tab-nav-text">场地管理</text>
+            <view class="tab-nav-badge" wx:if="{{allVenues.length > 0}}">
+              <text class="tab-nav-badge-text">{{allVenues.length}}</text>
+            </view>
+          </view>
         </view>
       </view>
 
@@ -578,6 +585,87 @@
               <view wx:if="{{userLaunches.length === 0}}" class="empty-wrap">
                 <text class="empty-text">暂无启动记录</text>
               </view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+
+      <!-- Tab 4: 场地管理 -->
+      <view wx:if="{{currentTab === 4}}">
+        <view class="audit-head-block">
+          <view class="row-between audit-title-row">
+            <view class="audit-title-left">
+              <text class="section-title">场地管理</text>
+              <text class="pill pill-priority">{{filteredVenues.length}} 个场地</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 状态筛选 -->
+        <view class="venue-filter-row">
+          <view class="filter-btn {{venueStatusFilter === '' ? 'filter-btn-active' : ''}}" bindtap="onVenueFilter" data-status="">
+            <text class="filter-btn-text">全部</text>
+          </view>
+          <view class="filter-btn {{venueStatusFilter === 'active' ? 'filter-btn-active filter-btn-green' : ''}}" bindtap="onVenueFilter" data-status="active">
+            <text class="filter-btn-text">营业中</text>
+          </view>
+          <view class="filter-btn {{venueStatusFilter === 'inactive' ? 'filter-btn-active filter-btn-yellow' : ''}}" bindtap="onVenueFilter" data-status="inactive">
+            <text class="filter-btn-text">已下架</text>
+          </view>
+          <view class="filter-btn {{venueStatusFilter === 'closed' ? 'filter-btn-active filter-btn-red' : ''}}" bindtap="onVenueFilter" data-status="closed">
+            <text class="filter-btn-text">已关闭</text>
+          </view>
+        </view>
+
+        <view wx:if="{{isVenuesLoading}}" class="loading-wrap">
+          <text class="loading-text">加载中...</text>
+        </view>
+        <view wx:elif="{{filteredVenues.length === 0}}" class="empty-wrap">
+          <text class="empty-text">暂无场地记录</text>
+        </view>
+        <view wx:else class="table-card">
+          <scroll-view class="table-scroll" scroll-x>
+            <view class="table-inner">
+              <view class="table-head-row">
+                <text class="th th-name">球房信息</text>
+                <text class="th th-address">地址</text>
+                <text class="th th-phone">联系电话</text>
+                <text class="th th-source">来源</text>
+                <text class="th th-status">状态</text>
+                <text class="th th-actions">操作</text>
+              </view>
+              <block wx:for="{{filteredVenues}}" wx:key="id">
+                <view class="table-row">
+                  <view class="td td-name">
+                    <view class="merchant-text">
+                      <text class="merchant-name">{{item.name}}</text>
+                      <text class="merchant-id">{{item.sportType}}</text>
+                    </view>
+                  </view>
+                  <view class="td td-address">
+                    <text class="address-text">{{item.address}}</text>
+                  </view>
+                  <view class="td td-phone">
+                    <text class="phone-text">{{item.phone || '--'}}</text>
+                  </view>
+                  <view class="td td-source">
+                    <text class="source-text">{{item.sourceText}}</text>
+                  </view>
+                  <view class="td td-status">
+                    <view class="status-pill status-pill-{{item.status}}">
+                      <view class="status-dot-inner status-dot-{{item.status}}"></view>
+                      <text class="status-pill-text">{{item.statusText}}</text>
+                    </view>
+                  </view>
+                  <view class="td td-actions">
+                    <view class="action-btns">
+                      <view class="btn-status" bindtap="onSwitchVenueStatus" data-id="{{item.id}}">
+                        <text class="btn-status-text">切换状态</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </block>
             </view>
           </scroll-view>
         </view>

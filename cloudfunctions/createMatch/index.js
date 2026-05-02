@@ -8,6 +8,19 @@ exports.main = async (event, context) => {
   const { venueId, venueName, venueAddress, venueLocation, sportType, gameFormat, matchTime, payType, notes } = event;
 
   try {
+    // 验证场地是否存在且状态正常
+    if (venueId) {
+      const venueRes = await db.collection('venues').doc(venueId).get();
+      if (!venueRes.data) {
+        return { success: false, error: '选择的球房已不存在，请重新选择' };
+      }
+      if (venueRes.data.status !== 'active') {
+        const statusMap = { inactive: '已下架', closed: '已关闭' };
+        const statusText = statusMap[venueRes.data.status] || '状态异常';
+        return { success: false, error: `该球房${statusText}，请选择其他球房` };
+      }
+    }
+
     // 检查用户是否已有参与中的球局（只能同时参与一个）
     const existingMatchRes = await db.collection('matches').where({
       players: db.command.elemMatch({

@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>长安管理员后台 - 预览</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      background: #f5f6f7;
+      border-radius: 40px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 8px #1a1a1a;
+      position: relative;
+    }
+    
+    .status-bar {
+      height: 44px;
+      background: #f5f6f7;
+    }
+    
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px 16px;
+      background: #f5f6f7;
+    }
+    
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .menu-icon {
+      width: 20px;
+      height: 20px;
+      background: #2c2f30;
+      border-radius: 4px;
+    }
+    
+    .top-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #135da0;
+      letter-spacing: -0.5px;
+    }
+    
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .avatar-ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .main-scroll {
+      height: calc(812px - 44px - 68px);
+      overflow-y: auto;
+      padding: 0 24px 24px;
+    }
+    
+    .main-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .section-head {
+      margin-top: 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #2c2f30;
+      letter-spacing: -0.5px;
+    }
+    
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    
+    .pill-primary {
+      color: #135da0;
+      background: rgba(117, 174, 247, 0.3);
+    }
+    
+    .pill-live {
+      color: #135da0;
+      background: rgba(19, 93, 160, 0.1);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .pill-priority {
+      color: #964300;
+      background: rgba(255, 197, 166, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .metrics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .metric-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .metric-card-white {
+      background: #ffffff;
+      box-shadow: 0 8px 16px rgba(19, 93, 160, 0.06);
+    }
+    
+    .metric-card-gradient {
+      background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+      box-shadow: 0 12px 24px rgba(19, 93, 160, 0.25);
+      border: none;
+    }
+    
+    .metric-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+    
+    .metric-icon-primary {
+      background: rgba(19, 93, 160, 0.1);
+    }
+    
+    .metric-icon-orange {
+      background: rgba(255, 197, 166, 0.2);
+    }
+    
+    .metric-icon-glass {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .metric-icon-green {
+      background: rgba(176, 254, 176, 0.3);
+    }
+    
+    .metric-icon-blue {
+      background: rgba(117, 174, 247, 0.2);
+    }
+    
+    .metric-icon-purple {
+      background: rgba(201, 177, 255, 0.2);
+    }
+    
+    .metric-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #595c5d;
+      margin-bottom: 4px;
+    }
+    
+    .metric-label-light {
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2c2f30;
+      letter-spacing: -1px;
+    }
+    
+    .metric-value-light {
+      color: #ffffff;
+    }
+    
+    .metric-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .metric-trend-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #1e692c;
+    }
+    
+    .metric-hint-light {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .funnel-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 8px 16px rgba(19, 93, 160, 0.06);
+    }
+    
+    .funnel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .funnel-trap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
+    }
+    
+    .funnel-bg-1 {
+      height: 80px;
+      background: #135da0;
+      clip-path: polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%);
+    }
+    
+    .funnel-bg-2 {
+      height: 70px;
+      width: 90%;
+      background: #1e6fb9;
+      clip-path: polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%);
+    }
+    
+    .funnel-bg-3 {
+      height: 60px;
+      width: 80%;
+      background: #3b87d1;
+      clip-path: polygon(0% 0%, 100% 0%, 88% 100%, 12% 100%);
+    }
+    
+    .funnel-bg-4 {
+      height: 50px;
+      width: 70%;
+      background: #67a1e8;
+      clip-path: polygon(0% 0%, 100% 0%, 80% 100%, 20% 100%);
+    }
+    
+    .funnel-step-label {
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    
+    .funnel-num {
+      font-weight: 900;
+      color: #ffffff;
+    }
+    
+    .funnel-num-xl {
+      font-size: 24px;
+    }
+    
+    .funnel-num-lg {
+      font-size: 20px;
+    }
+    
+    .funnel-num-md {
+      font-size: 18px;
+    }
+    
+    .funnel-num-sm {
+      font-size: 16px;
+    }
+    
+    .funnel-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(44, 47, 48, 0.4);
+      text-transform: uppercase;
+    }
+    
+    .funnel-rate-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #135da0;
+    }
+    
+    .funnel-mini-pill {
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(19, 93, 160, 0.1);
+    }
+    
+    .funnel-mini-pill-text {
+      font-size: 8px;
+      font-weight: 700;
+      color: #135da0;
+    }
+    
+    .tab-nav-bar {
+      margin: 0 -24px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e8e9ea;
+      padding: 0 12px;
+    }
+    
+    .tab-nav-scroll {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+    
+    .tab-nav-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .tab-nav-item {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 16px;
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .tab-nav-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: #2b66c4;
+      border-radius: 1px;
+      transition: width 0.2s ease;
+    }
+    
+    .tab-nav-active::after {
+      width: 60%;
+    }
+    
+    .tab-nav-icon {
+      font-size: 16px;
+    }
+    
+    .tab-nav-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #595c5d;
+      white-space: nowrap;
+    }
+    
+    .tab-nav-active .tab-nav-text {
+      color: #2b66c4;
+      font-weight: 700;
+    }
+    
+    .audit-head-block {
+      margin-bottom: 16px;
+    }
+    
+    .audit-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .audit-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .search-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px 10px 14px;
+      background: #eff1f2;
+      border-radius: 999px;
+    }
+    
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      background: #595c5d;
+      border-radius: 50%;
+    }
+    
+    .search-placeholder {
+      font-size: 14px;
+      color: #595c5d;
+    }
+    
+    .search-filter-btn {
+      padding: 8px;
+      border-radius: 999px;
+      background: #eff1f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .filter-icon {
+      width: 18px;
+      height: 18px;
+      background: #595c5d;
+      border-radius: 2px;
+    }
+    
+    .tab-switch-row {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #eff1f2;
+      cursor: pointer;
+    }
+    
+    .tab-btn-active {
+      background: #135da0;
+    }
+    
+    .tab-btn-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #595c5d;
+    }
+    
+    .tab-btn-active .tab-btn-text {
+      color: #ffffff;
+    }
+    
+    .table-card {
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 16px rgba(19, 93, 160, 0.06);
+    }
+    
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    
+    .table-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .table-inner {
+      display: inline-block;
+      min-width: 600px;
+    }
+    
+    .table-head-row {
+      display: flex;
+      background: rgba(239, 241, 242, 0.5);
+      padding: 0 16px;
+    }
+    
+    .th {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(44, 47, 48, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 16px 8px;
+    }
+    
+    .th-name {
+      flex: 0 0 200px;
+    }
+    
+    .th-contact {
+      flex: 0 0 120px;
+    }
+    
+    .th-time {
+      flex: 0 0 100px;
+    }
+    
+    .th-status {
+      flex: 0 0 100px;
+    }
+    
+    .th-actions {
+      flex: 0 0 140px;
+    }
+    
+    .table-row {
+      display: flex;
+      border-top: 1px solid rgba(239, 241, 242, 0.5);
+      padding: 0 16px;
+    }
+    
+    .td {
+      padding: 16px 8px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .td-name {
+      flex: 0 0 200px;
+      gap: 12px;
+    }
+    
+    .merchant-logo-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .merchant-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .merchant-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2c2f30;
+    }
+    
+    .merchant-id {
+      font-size: 12px;
+      color: #595c5d;
+    }
+    
+    .td-contact {
+      flex: 0 0 120px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    
+    .contact-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2c2f30;
+    }
+    
+    .contact-phone {
+      font-size: 11px;
+      color: #135da0;
+    }
+    
+    .td-time {
+      flex: 0 0 100px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    
+    .time-date {
+      font-size: 12px;
+      font-weight: 500;
+      color: #2c2f30;
+    }
+    
+    .time-clock {
+      font-size: 10px;
+      color: #595c5d;
+    }
+    
+    .td-status {
+      flex: 0 0 100px;
+    }
+    
+    .status-dot-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #964300;
+    }
+    
+    .status-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #964300;
+    }
+    
+    .td-actions {
+      flex: 0 0 140px;
+      justify-content: flex-end;
+    }
+    
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn-pass {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #135da0;
+    }
+    
+    .btn-pass-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .btn-detail {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .btn-detail-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .btn-reject {
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid #abadae;
+      background: transparent;
+    }
+    
+    .btn-reject-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #595c5d;
+    }
+    
+    .virtual-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+    
+    .virtual-card {
+      width: calc(50% - 6px);
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+    
+    .virtual-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+    
+    .virtual-status-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.9);
+    }
+    
+    .virtual-status-text {
+      font-size: 8px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .virtual-body {
+      padding: 12px;
+    }
+    
+    .virtual-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #2c2f30;
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .virtual-foot {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .virtual-price {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 2px;
+    }
+    
+    .virtual-price-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #2b66c4;
+    }
+    
+    .virtual-price-unit {
+      font-size: 9px;
+      font-weight: 500;
+      color: #595c5d;
+    }
+    
+    .virtual-stock {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+    }
+    
+    .virtual-stock-text {
+      font-size: 9px;
+      font-weight: 600;
+      color: #595c5d;
+    }
+    
+    .btn-add-virtual {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1a57b8 0%, #2b66c4 100%);
+      box-shadow: 0 4px 10px rgba(43, 102, 196, 0.3);
+      cursor: pointer;
+    }
+    
+    .btn-add-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .bottom-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .notice-card {
+      position: relative;
+      background: rgba(239, 241, 242, 0.4);
+      border-radius: 16px;
+      padding: 24px;
+      overflow: hidden;
+    }
+    
+    .notice-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: #2c2f30;
+      margin-bottom: 12px;
+    }
+    
+    .notice-body {
+      display: block;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #595c5d;
+      margin-bottom: 16px;
+    }
+    
+    .notice-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #2c2f30;
+      cursor: pointer;
+    }
+    
+    .notice-btn-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .notice-deco {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(19, 93, 160, 0.05);
+      transform: translate(40%, -50%);
+      pointer-events: none;
+    }
+    
+    .tools-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 16px rgba(19, 93, 160, 0.06);
+    }
+    
+    .tools-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: #2c2f30;
+      margin-bottom: 16px;
+    }
+    
+    .tool-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    
+    .tool-row:last-child {
+      margin-bottom: 0;
+    }
+    
+    .tool-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+    
+    .tool-icon-blue {
+      background: rgba(117, 174, 247, 0.2);
+    }
+    
+    .tool-icon-green {
+      background: rgba(176, 254, 176, 0.2);
+    }
+    
+    .tool-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2c2f30;
+    }
+    
+    .audit-sub-hint {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: #9ca3af;
+      margin-top: 6px;
+      padding-left: 4px;
+    }
+    
+    .venue-filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+    }
+    
+    .filter-btn-active {
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .filter-btn-green {
+      background: #d1fae5;
+      border-color: #10b981;
+    }
+    
+    .filter-btn-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #595c5d;
+    }
+    
+    .filter-btn-active .filter-btn-text {
+      font-weight: 700;
+      color: #2c2f30;
+    }
+    
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    
+    .status-pill-active {
+      background: #d1fae5;
+    }
+    
+    .status-pill-inactive {
+      background: #fef3c7;
+    }
+    
+    .status-pill-closed {
+      background: #fee2e2;
+    }
+    
+    .status-dot-inner {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    
+    .status-dot-active {
+      background: #10b981;
+    }
+    
+    .status-dot-inactive {
+      background: #f59e0b;
+    }
+    
+    .status-dot-closed {
+      background: #ef4444;
+    }
+    
+    .status-pill-text {
+      font-size: 10px;
+      font-weight: 700;
+    }
+    
+    .status-pill-active .status-pill-text {
+      color: #065f46;
+    }
+    
+    .status-pill-inactive .status-pill-text {
+      color: #92400e;
+    }
+    
+    .status-pill-closed .status-pill-text {
+      color: #991b1b;
+    }
+    
+    .btn-status {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    }
+    
+    .btn-status-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    
+    .td td-address {
+      flex: 0 0 150px;
+    }
+    
+    .address-text {
+      font-size: 10px;
+      color: #595c5d;
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .region-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: #2c2f30;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #e6e8ea;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar"></div>
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div class="menu-icon"></div>
+        <div class="top-title">长安管理员后台</div>
+      </div>
+      <div class="top-bar-right">
+        <div class="avatar-ring">管</div>
+      </div>
+    </div>
+    
+    <div class="main-scroll">
+      <!-- 实时数据概览 -->
+      <div class="section-head">
+        <div class="section-title">实时数据概览</div>
+        <div class="pill pill-primary">最后更新: 14:32</div>
+      </div>
+      
+      <div class="metrics-stack">
+        <div class="metric-card metric-card-white">
+          <div class="metric-icon-wrap metric-icon-primary">👥</div>
+          <div class="metric-label">总用户数</div>
+          <div class="metric-value">28,491</div>
+          <div class="metric-foot">
+            <span class="metric-trend-text">↑ +12% 较上周</span>
+          </div>
+        </div>
+        
+        <div class="metric-card metric-card-white">
+          <div class="metric-icon-wrap metric-icon-orange">🏟️</div>
+          <div class="metric-label">总入驻球房</div>
+          <div class="metric-value">156</div>
+          <div class="metric-foot">
+            <span class="metric-trend-text">↑ +5 较昨日</span>
+          </div>
+        </div>
+        
+        <div class="metric-card metric-card-gradient">
+          <div class="metric-icon-wrap metric-icon-glass">✅</div>
+          <div class="metric-label metric-label-light">待审核申请</div>
+          <div class="metric-value metric-value-light">23</div>
+          <div class="metric-foot">
+            <span class="metric-hint-light">需在24小时内处理</span>
+          </div>
+        </div>
+        
+        <div class="metric-card metric-card-white">
+          <div class="metric-icon-wrap metric-icon-green">💰</div>
+          <div class="metric-label">今日交易积分</div>
+          <div class="metric-value">12,580</div>
+          <div class="metric-foot">
+            <span class="metric-trend-text">↑ 环比增长 8.4%</span>
+          </div>
+        </div>
+        
+        <div class="metric-card metric-card-white">
+          <div class="metric-icon-wrap metric-icon-blue">🚀</div>
+          <div class="metric-label">今日启动次数</div>
+          <div class="metric-value">3,847</div>
+          <div class="metric-foot">
+            <span class="metric-trend-text">↑ +15% 较昨日</span>
+          </div>
+        </div>
+        
+        <div class="metric-card metric-card-white">
+          <div class="metric-icon-wrap metric-icon-purple">📊</div>
+          <div class="metric-label">总启动次数</div>
+          <div class="metric-value">142,356</div>
+          <div class="metric-foot">
+            <span class="metric-trend-text">累计启动</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 用户行为转化漏斗 -->
+      <div class="section-head">
+        <div class="section-title">用户行为转化漏斗</div>
+        <div class="pill pill-live">实时数据</div>
+      </div>
+      
+      <div class="funnel-card">
+        <div class="funnel-col">
+          <div class="funnel-trap funnel-bg-1">
+            <div class="funnel-step-label">访问用户</div>
+            <div class="funnel-num funnel-num-xl">28,491</div>
+          </div>
+          <div class="funnel-sub">基准流量</div>
+        </div>
+        <div class="funnel-col">
+          <div class="funnel-trap funnel-bg-2">
+            <div class="funnel-step-label">浏览球房</div>
+            <div class="funnel-num funnel-num-lg">15,320</div>
+          </div>
+          <div class="funnel-rate-text">53.8% 转化</div>
+        </div>
+        <div class="funnel-col">
+          <div class="funnel-trap funnel-bg-3">
+            <div class="funnel-step-label">参与赛事</div>
+            <div class="funnel-num funnel-num-md">4,285</div>
+          </div>
+          <div class="funnel-rate-text">28.0% 转化</div>
+        </div>
+        <div class="funnel-col">
+          <div class="funnel-trap funnel-bg-4">
+            <div class="funnel-step-label">完成比赛</div>
+            <div class="funnel-num funnel-num-sm">1,824</div>
+          </div>
+          <div class="funnel-rate-text">42.6% 转化</div>
+          <div class="funnel-mini-pill">
+            <span class="funnel-mini-pill-text">总转化 6.4%</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tab 导航 -->
+      <div class="tab-nav-bar">
+        <div class="tab-nav-scroll">
+          <div class="tab-nav-item tab-nav-active">
+            <span class="tab-nav-icon">📋</span>
+            <span class="tab-nav-text">商家审核</span>
+          </div>
+          <div class="tab-nav-item">
+            <span class="tab-nav-icon">🛒</span>
+            <span class="tab-nav-text">商品审核</span>
+          </div>
+          <div class="tab-nav-item">
+            <span class="tab-nav-icon">🎨</span>
+            <span class="tab-nav-text">虚拟上架</span>
+          </div>
+          <div class="tab-nav-item">
+            <span class="tab-nav-icon">🏆</span>
+            <span class="tab-nav-text">用户排名</span>
+          </div>
+          <div class="tab-nav-item">
+            <span class="tab-nav-icon">🏟️</span>
+            <span class="tab-nav-text">场地管理</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 商家审核 -->
+      <div class="audit-head-block">
+        <div class="audit-title-row">
+          <div class="audit-title-left">
+            <div class="section-title">待审核申请</div>
+            <div class="pill pill-priority">Priority</div>
+          </div>
+          <div class="tab-switch-row">
+            <div class="tab-btn tab-btn-active">
+              <span class="tab-btn-text">商家入驻 (3)</span>
+            </div>
+            <div class="tab-btn">
+              <span class="tab-btn-text">添加球房 (2)</span>
+            </div>
+          </div>
+        </div>
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <div class="search-icon"></div>
+            <span class="search-placeholder">搜索申请...</span>
+          </div>
+          <div class="search-filter-btn">
+            <div class="filter-icon"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 商家列表 -->
+      <div class="table-card">
+        <div class="table-scroll">
+          <div class="table-inner">
+            <div class="table-head-row">
+              <div class="th th-name">球房信息</div>
+              <div class="th th-contact">联系方式</div>
+              <div class="th th-time">申请时间</div>
+              <div class="th th-status">状态</div>
+              <div class="th th-actions">快捷操作</div>
+            </div>
+            
+            <div class="table-row">
+              <div class="td td-name">
+                <div class="merchant-logo-wrap">台</div>
+                <div class="merchant-text">
+                  <div class="merchant-name">台球俱乐部A</div>
+                  <div class="merchant-id">朝阳区建国路88号</div>
+                </div>
+              </div>
+              <div class="td td-contact">
+                <div class="contact-name">张三</div>
+                <div class="contact-phone">138****1234</div>
+              </div>
+              <div class="td td-time">
+                <div class="time-date">2024-01-15</div>
+                <div class="time-clock">14:32</div>
+              </div>
+              <div class="td td-status">
+                <div class="status-dot-wrap">
+                  <div class="status-dot"></div>
+                  <div class="status-text">等待初审</div>
+                </div>
+              </div>
+              <div class="td td-actions">
+                <div class="action-btns">
+                  <div class="btn-detail"><span class="btn-detail-text">详情</span></div>
+                  <div class="btn-pass"><span class="btn-pass-text">通过</span></div>
+                  <div class="btn-reject"><span class="btn-reject-text">拒绝</span></div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="table-row">
+              <div class="td td-name">
+                <div class="merchant-logo-wrap">星</div>
+                <div class="merchant-text">
+                  <div class="merchant-name">星牌台球厅</div>
+                  <div class="merchant-id">海淀区中关村大街66号</div>
+                </div>
+              </div>
+              <div class="td td-contact">
+                <div class="contact-name">李四</div>
+                <div class="contact-phone">139****5678</div>
+              </div>
+              <div class="td td-time">
+                <div class="time-date">2024-01-14</div>
+                <div class="time-clock">09:15</div>
+              </div>
+              <div class="td td-status">
+                <div class="status-dot-wrap">
+                  <div class="status-dot"></div>
+                  <div class="status-text">等待初审</div>
+                </div>
+              </div>
+              <div class="td td-actions">
+                <div class="action-btns">
+                  <div class="btn-detail"><span class="btn-detail-text">详情</span></div>
+                  <div class="btn-pass"><span class="btn-pass-text">通过</span></div>
+                  <div class="btn-reject"><span class="btn-reject-text">拒绝</span></div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="table-row">
+              <div class="td td-name">
+                <div class="merchant-logo-wrap">乔</div>
+                <div class="merchant-text">
+                  <div class="merchant-name">乔氏台球会所</div>
+                  <div class="merchant-id">东城区王府井大街99号</div>
+                </div>
+              </div>
+              <div class="td td-contact">
+                <div class="contact-name">王五</div>
+                <div class="contact-phone">136****9012</div>
+              </div>
+              <div class="td td-time">
+                <div class="time-date">2024-01-13</div>
+                <div class="time-clock">16:48</div>
+              </div>
+              <div class="td td-status">
+                <div class="status-dot-wrap">
+                  <div class="status-dot"></div>
+                  <div class="status-text">等待初审</div>
+                </div>
+              </div>
+              <div class="td td-actions">
+                <div class="action-btns">
+                  <div class="btn-detail"><span class="btn-detail-text">详情</span></div>
+                  <div class="btn-pass"><span class="btn-pass-text">通过</span></div>
+                  <div class="btn-reject"><span class="btn-reject-text">拒绝</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 特权权益管理 (Tab 2) -->
+      <div class="audit-head-block" style="margin-top: 32px;">
+        <div class="audit-title-row">
+          <div class="audit-title-left">
+            <div class="section-title">全局特权权益管理</div>
+            <div class="pill pill-primary">ADMIN</div>
+          </div>
+          <div class="btn-add-virtual">
+            <span class="btn-add-text">+ 发布特权权益</span>
+          </div>
+        </div>
+        <div class="audit-sub-hint">上架后，所有球房福利社将同步显示此权益</div>
+      </div>
+      
+      <div class="virtual-grid">
+        <div class="virtual-card">
+          <div class="virtual-img-wrap">
+            🎫
+            <div class="virtual-status-badge">
+              <span class="virtual-status-text">已上架</span>
+            </div>
+          </div>
+          <div class="virtual-body">
+            <div class="virtual-name">VIP会员月卡</div>
+            <div class="virtual-foot">
+              <div class="virtual-price">
+                <span class="virtual-price-num">500</span>
+                <span class="virtual-price-unit">豆</span>
+              </div>
+              <div class="virtual-stock">
+                <span class="virtual-stock-text">库存 100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="virtual-card">
+          <div class="virtual-img-wrap">
+            🎁
+            <div class="virtual-status-badge">
+              <span class="virtual-status-text">已上架</span>
+            </div>
+          </div>
+          <div class="virtual-body">
+            <div class="virtual-name">新手大礼包</div>
+            <div class="virtual-foot">
+              <div class="virtual-price">
+                <span class="virtual-price-num">200</span>
+                <span class="virtual-price-unit">豆</span>
+              </div>
+              <div class="virtual-stock">
+                <span class="virtual-stock-text">库存 50</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 场地管理 (Tab 4) -->
+      <div class="audit-head-block" style="margin-top: 32px;">
+        <div class="audit-title-row">
+          <div class="audit-title-left">
+            <div class="section-title">场地管理</div>
+            <div class="pill pill-priority">8 个场地</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="venue-filter-row">
+        <div class="filter-btn filter-btn-active">
+          <span class="filter-btn-text">全部</span>
+        </div>
+        <div class="filter-btn filter-btn-active filter-btn-green">
+          <span class="filter-btn-text">营业中</span>
+        </div>
+        <div class="filter-btn">
+          <span class="filter-btn-text">已下架</span>
+        </div>
+        <div class="filter-btn">
+          <span class="filter-btn-text">已关闭</span>
+        </div>
+      </div>
+      
+      <div class="table-card">
+        <div class="table-scroll">
+          <div class="table-inner">
+            <div class="table-head-row">
+              <div class="th th-name">球房信息</div>
+              <div class="th th-contact">地址</div>
+              <div class="th th-status">状态</div>
+              <div class="th th-actions">操作</div>
+            </div>
+            
+            <div class="table-row">
+              <div class="td td-name">
+                <div class="merchant-text">
+                  <div class="merchant-name">台球俱乐部A</div>
+                  <div class="merchant-id">台球</div>
+                </div>
+              </div>
+              <div class="td td-contact">
+                <div class="contact-phone">朝阳区建国路88号</div>
+              </div>
+              <div class="td td-status">
+                <div class="status-pill status-pill-active">
+                  <div class="status-dot-inner status-dot-active"></div>
+                  <span class="status-pill-text">营业中</span>
+                </div>
+              </div>
+              <div class="td td-actions">
+                <div class="btn-status">
+                  <span class="btn-status-text">切换状态</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="table-row">
+              <div class="td td-name">
+                <div class="merchant-text">
+                  <div class="merchant-name">星牌台球厅</div>
+                  <div class="merchant-id">台球</div>
+                </div>
+              </div>
+              <div class="td td-contact">
+                <div class="contact-phone">海淀区中关村大街66号</div>
+              </div>
+              <div class="td td-status">
+                <div class="status-pill status-pill-inactive">
+                  <div class="status-dot-inner status-dot-inactive"></div>
+                  <span class="status-pill-text">已下架</span>
+                </div>
+              </div>
+              <div class="td td-actions">
+                <div class="btn-status">
+                  <span class="btn-status-text">切换状态</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 底部卡片 -->
+      <div class="bottom-grid">
+        <div class="notice-card">
+          <div class="notice-title">系统安全公告</div>
+          <div class="notice-body">近期发现部分入驻球房资质存在异常。请审核人员务必严格执行《球房入驻管理条例》，仔细核对营业执照与法人身份信息的真实性与时效性。如遇可疑申请，请第一时间上报系统风控部门。</div>
+          <div class="notice-btn">
+            <span class="notice-btn-text">阅读完整条例</span>
+          </div>
+          <div class="notice-deco"></div>
+        </div>
+        
+        <div class="tools-card">
+          <div class="tools-title">快捷工具</div>
+          <div class="tool-row">
+            <div class="tool-icon-wrap tool-icon-blue">📊</div>
+            <div class="tool-label">导出今日报表</div>
+          </div>
+          <div class="tool-row">
+            <div class="tool-icon-wrap tool-icon-green">📧</div>
+            <div class="tool-label">批量发送通知</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

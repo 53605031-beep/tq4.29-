@@ -135,4 +135,36 @@
   </scroll-view>
 
   <beans-detail-modal id="beansModal" visible="{{showBeansDetail}}" bind:close="onCloseBeansDetail" />
+
+  <view class="venue-picker-modal" wx:if="{{showVenuePicker}}" catchtap="onCloseVenuePicker">
+    <view class="venue-picker-modal-content" catchtap="">
+      <view class="venue-picker-modal-header">
+        <text class="venue-picker-modal-title">选择球房</text>
+        <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
+          <text class="venue-picker-modal-close-icon">✕</text>
+        </view>
+      </view>
+      <view class="venue-picker-search-wrap">
+        <view class="venue-picker-search-input-wrap">
+          <image class="venue-picker-search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input class="venue-picker-search-input" placeholder="搜索球房名称或地址" value="{{venueSearchKeyword}}" bindinput="onVenueSearchInput" confirm-type="search" />
+        </view>
+      </view>
+      <scroll-view class="venue-picker-list" scroll-y enhanced>
+        <view wx:if="{{filteredVenues.length === 0}}" class="venue-picker-empty">
+          <text class="venue-picker-empty-text">未找到匹配的球房</text>
+        </view>
+        <block wx:for="{{filteredVenues}}" wx:key="id">
+          <view class="venue-picker-item {{venueId === item.id ? 'venue-picker-item-active' : ''}}" catchtap="onVenuePickerItemTap" data-id="{{item.id}}" data-name="{{item.name}}" data-address="{{item.address}}">
+            <view class="venue-picker-item-left">
+              <image class="venue-picker-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+              <text class="venue-picker-item-name">{{item.name}}</text>
+            </view>
+            <text class="venue-picker-item-address">{{item.address}}</text>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+
 </view>

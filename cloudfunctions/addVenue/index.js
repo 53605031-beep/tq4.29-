@@ -52,7 +52,13 @@ exports.main = async (event, context) => {
           sportType: venueData.sportType,
           location: venueData.location,
           ownerId: OPENID,
+          applicantId: OPENID,
           applicationId: result._id,
+          source: 'venue_add',
+          status: 'active',
+          approved: true,
+          approvedAt: db.serverDate(),
+          approvedBy: OPENID,
           createdAt: db.serverDate(),
           updatedAt: db.serverDate()
         }

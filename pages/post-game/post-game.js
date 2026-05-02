@@ -42,17 +42,38 @@ Page({
     isPublishing: false
   },
 
-  onLoad(options) {
+  async onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
-    // 读取上次选择的球房
+
+    // 读取上次选择的球房，并验证是否仍然有效
     const lastVenue = wx.getStorageSync('lastSelectedVenue');
-    if (lastVenue && lastVenue.name) {
-      this.setData({ venue: lastVenue });
+    if (lastVenue && lastVenue.name && lastVenue.id) {
+      const isValid = await this.validateCachedVenue(lastVenue.id);
+      if (isValid) {
+        this.setData({ venue: lastVenue });
+      } else {
+        wx.removeStorageSync('lastSelectedVenue');
+        wx.showToast({ title: '上次选择的球房已下架，请重新选择', icon: 'none' });
+      }
     }
+
     // 初始化时间选项
     this.initTimeOptions();
     this.checkCanSubmit();
+  },
+
+  async validateCachedVenue(venueId) {
+    try {
+      const res = await getVenueList({});
+      if (res.success && res.data && res.data.list) {
+        return res.data.list.some(v => (v.id || v._id) === venueId);
+      }
+      return false;
+    } catch (e) {
+      console.error('validateCachedVenue error:', e);
+      return false;
+    }
   },
 
   initTimeOptions() {

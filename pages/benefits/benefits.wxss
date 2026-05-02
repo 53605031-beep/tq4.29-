@@ -668,3 +668,165 @@
 .scroll-bottom-spacer {
   height: 200rpx;
 }
+
+/* ========== 球房选择弹窗 ========== */
+.venue-picker-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.venue-picker-modal-content {
+  width: 100%;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 48rpx 48rpx 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.venue-picker-modal-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40rpx 48rpx 24rpx;
+}
+
+.venue-picker-modal-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #2c2f30;
+}
+
+.venue-picker-modal-close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f3f4f6;
+}
+
+.venue-picker-modal-close-icon {
+  font-size: 28rpx;
+  color: #595c5d;
+}
+
+.venue-picker-search-wrap {
+  padding: 0 48rpx 24rpx;
+}
+
+.venue-picker-search-input-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+}
+
+.venue-picker-search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.venue-picker-search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #2c2f30;
+  border: none;
+  background: transparent;
+}
+
+.venue-picker-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 48rpx 48rpx;
+}
+
+.venue-picker-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.venue-picker-item:last-child {
+  border-bottom: none;
+}
+
+.venue-picker-item-active {
+  background: #eff6ff;
+  border-radius: 24rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.venue-picker-item-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.venue-picker-item-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.venue-picker-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+}
+
+.venue-picker-item-active .venue-picker-item-name {
+  color: #135da0;
+  font-weight: 700;
+}
+
+.venue-picker-item-address {
+  font-size: 22rpx;
+  color: #9ca3af;
+  max-width: 300rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.venue-picker-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.venue-picker-empty-text {
+  font-size: 28rpx;
+  color: #9ca3af;
+}

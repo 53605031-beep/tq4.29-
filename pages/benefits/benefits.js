@@ -1,4 +1,5 @@
 const app = getApp();
+const { getVenueList } = require("../../apis/user.js");
 
 Page({
   data: {
@@ -27,7 +28,12 @@ Page({
     ],
 
     isLoading: true,
-    showBeansDetail: false
+    showBeansDetail: false,
+
+    showVenuePicker: false,
+    venueList: [],
+    venueSearchKeyword: '',
+    filteredVenues: []
   },
 
   onLoad(options) {
@@ -153,9 +159,58 @@ Page({
   },
 
   onVenueTap() {
-    wx.navigateTo({
-      url: "/pages/venue-select/venue-select?scene=benefits"
+    this.openVenuePicker();
+  },
+
+  async openVenuePicker() {
+    wx.showLoading({ title: '加载中...', mask: true });
+    try {
+      const res = await getVenueList({});
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this.setData({
+          venueList: venues,
+          filteredVenues: venues,
+          venueSearchKeyword: '',
+          showVenuePicker: true
+        });
+      } else {
+        wx.showToast({ title: '加载球房列表失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('openVenuePicker error:', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    }
+  },
+
+  onVenueSearchInput(e) {
+    const keyword = e.detail.value.trim().toLowerCase();
+    const { venueList } = this.data;
+    if (!keyword) {
+      this.setData({ venueSearchKeyword: '', filteredVenues: venueList });
+    } else {
+      const filtered = venueList.filter(v =>
+        (v.name || '').toLowerCase().includes(keyword) ||
+        (v.address || '').toLowerCase().includes(keyword)
+      );
+      this.setData({ venueSearchKeyword: keyword, filteredVenues: filtered });
+    }
+  },
+
+  onVenuePickerItemTap(e) {
+    const { id, name, address } = e.currentTarget.dataset;
+    this.setData({
+      venueId: id,
+      venueName: name,
+      showVenuePicker: false
     });
+    this.loadData();
+  },
+
+  onCloseVenuePicker() {
+    this.setData({ showVenuePicker: false });
   },
 
   onShowBeansDetail() {

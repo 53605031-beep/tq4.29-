@@ -126,6 +126,15 @@ exports.main = async (event, context) => {
       const finalNickName = '球友' + Math.floor(1000 + Math.random() * 9000);
       const initialFragments = prizeType === 'fragment' ? 1 : 0;
       const initialPoints = prizeType === 'point' ? 1 : 0;
+      const initialMintBeans = prizeType === 'mint' ? 1 : 0;
+      const initialVouchers = [];
+      if (prizeType === 'grand' || prizeType === 'mid') {
+        initialVouchers.push({ type: prizeType, label: prizeLabel, obtainedAt: db.serverDate() });
+      } else if (prizeType === 'discount') {
+        initialVouchers.push({ type: 'discount', label: '当日6折券', obtainedAt: db.serverDate() });
+      } else if (prizeType === 'drink') {
+        initialVouchers.push({ type: 'drink', label: '饮料一瓶', obtainedAt: db.serverDate() });
+      }
       await db.collection('users').add({
         data: {
           userId: OPENID,
@@ -135,11 +144,9 @@ exports.main = async (event, context) => {
           totalDraws: 1,
           totalWins: card.isWinner ? 1 : 0,
           totalScore: initialPoints,
-          mintBeans: 0,
+          mintBeans: initialMintBeans,
           lotteryFragments: initialFragments,
-          vouchers: prizeType === 'grand' || prizeType === 'mid' ? [
-            { type: prizeType, label: prizeLabel, obtainedAt: db.serverDate() }
-          ] : [],
+          vouchers: initialVouchers,
           ladderLevel: 0,
           ladderPoints: 0,
           totalMatches: 0,
@@ -155,6 +162,9 @@ exports.main = async (event, context) => {
       });
       if (prizeType === 'fragment') fragmentsEarned = 1;
       if (prizeType === 'point') pointsEarned = 1;
+      if (prizeType === 'discount') vouchersEarned = ['当日6折券'];
+      if (prizeType === 'mint') vouchersEarned = ['薄荷豆+1'];
+      if (prizeType === 'drink') vouchersEarned = ['饮料一瓶'];
       if (prizeType === 'grand' || prizeType === 'mid') vouchersEarned = [prizeLabel];
     } else {
       const user = userRes.data[0];
@@ -187,6 +197,19 @@ exports.main = async (event, context) => {
       } else if (prizeType === 'point') {
         updateFields.totalScore = currentScore + 1;
         pointsEarned = 1;
+      } else if (prizeType === 'discount') {
+        currentVouchers.push({ type: 'discount', label: '当日6折券', obtainedAt: db.serverDate() });
+        updateFields.vouchers = currentVouchers;
+        vouchersEarned.push('当日6折券');
+      } else if (prizeType === 'mint') {
+        updateFields.mintBeans = (user.mintBeans || 0) + 1;
+        vouchersEarned.push('薄荷豆+1');
+      } else if (prizeType === 'drink') {
+        currentVouchers.push({ type: 'drink', label: '饮料一瓶', obtainedAt: db.serverDate() });
+        updateFields.vouchers = currentVouchers;
+        vouchersEarned.push('饮料一瓶');
+      } else if (prizeType === 'none') {
+        // 谢谢参与，无奖励
       } else if (prizeType === 'grand' || prizeType === 'mid') {
         currentVouchers.push({ type: prizeType, label: prizeLabel, obtainedAt: db.serverDate() });
         updateFields.vouchers = currentVouchers;
