@@ -210,6 +210,11 @@
   border-radius: 999rpx;
 }
 
+.tag-primary {
+  color: #135da0;
+  background-color: rgba(19, 93, 160, 0.1);
+}
+
 .tag-tertiary {
   color: #186428;
   background-color: rgba(176, 254, 176, 0.3);

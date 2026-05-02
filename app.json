@@ -28,7 +28,9 @@
     "pages/product-edit/product-edit",
     "pages/notification-list/notification-list",
     "pages/virtual-product-add/virtual-product-add",
-    "pages/privilege-add/privilege-add"
+    "pages/privilege-add/privilege-add",
+    "pages/venue-detail-data/venue-detail-data",
+    "pages/user-query/user-query"
   ],
   "window": {
     "navigationBarTextStyle": "black",

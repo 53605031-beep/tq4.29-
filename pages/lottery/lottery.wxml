@@ -156,7 +156,7 @@
 
       <view class="celebration-actions">
         <view class="celebration-btn primary" bindtap="onCelebrationToTreasure">
-          <text>查看我的宝物</text>
+          <text>查看我的宝库</text>
         </view>
         <view class="celebration-btn secondary" bindtap="onCelebrationClose">
           <text>知道了</text>

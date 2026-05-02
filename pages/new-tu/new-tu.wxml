@@ -149,7 +149,7 @@
       <view class="celebration-sub">{{celebrationData.subDesc || subPrizeText}}</view>
       <view class="celebration-btns">
         <view class="celebration-btn primary" bindtap="onCelebrationClose">开心收下</view>
-        <view class="celebration-btn secondary" bindtap="onCelebrationToTreasure">去我的宝包</view>
+        <view class="celebration-btn secondary" bindtap="onCelebrationToTreasure">去我的宝库</view>
       </view>
     </view>
   </view>

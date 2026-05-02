@@ -1,0 +1,216 @@
+<view class="page">
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <view class="header-left" bindtap="onBack">
+      <image class="back-icon" src="/images/icons/icon-back.svg" mode="aspectFit" />
+    </view>
+    <text class="header-title">{{venueData.name || '球房详情'}}</text>
+    <view class="header-right">
+      <image class="more-icon" src="/images/icons/icon-more.svg" mode="aspectFit" />
+    </view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="main-content">
+      
+      <!-- 球房身份卡片（优化：状态右上、名称居中、标签自适应） -->
+      <view class="identity-card">
+        <view class="status-badge {{venueData.status === 'active' ? 'status-active' : 'status-offline'}}">
+          <text class="status-text">{{venueData.status === 'active' ? '已入驻' : '已下线'}}</text>
+        </view>
+        
+        <view class="identity-card-inner">
+          <view class="avatar-section">
+            <image class="avatar-img" src="/images/icons/icon-stadium.svg" mode="aspectFit" />
+          </view>
+          
+          <view class="identity-info">
+            <text class="venue-name">{{venueData.name || '未知球房'}}</text>
+            <view class="tag-row">
+              <view class="tag tag-primary">
+                <text class="tag-text">五星级场馆</text>
+              </view>
+              <view class="tag tag-secondary">
+                <text class="tag-text">管理员权限: 高级</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <view class="identity-card-footer">
+          <view class="footer-left">
+            <text class="footer-label">本月评分</text>
+            <text class="score-value">{{venueData.monthlyScore}}</text>
+          </view>
+          
+          <view class="footer-right">
+            <text class="footer-label">约局总数</text>
+            <text class="footer-value">{{venueData.matchTotal}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 核心数据指标（优化：横向紧凑布局、0值显示为 --） -->
+      <view class="metrics-grid">
+        <view class="metric-card">
+          <view class="metric-header">
+            <view class="metric-icon metric-icon-primary">
+              <image class="icon-img" src="/images/icons/icon-match.svg" mode="aspectFit" />
+            </view>
+            <text class="metric-title">约局总数</text>
+          </view>
+          <view class="metric-body">
+            <text class="metric-value" wx:if="{{venueData.matchTotal > 0}}">{{venueData.matchTotal}}</text>
+            <text class="metric-value" wx:else>--</text>
+            <text class="metric-trend" wx:if="{{venueData.matchTotalGrowth > 0}}" style="color: #1e692c;">+{{venueData.matchTotalGrowth}}%↑</text>
+            <text class="metric-trend" wx:else>暂无增长</text>
+          </view>
+        </view>
+        
+        <view class="metric-card">
+          <view class="metric-header">
+            <view class="metric-icon metric-icon-primary">
+              <image class="icon-img" src="/images/icons/icon-check-circle.svg" mode="aspectFit" />
+            </view>
+            <text class="metric-title">成局率</text>
+          </view>
+          <view class="metric-body">
+            <text class="metric-value" wx:if="{{venueData.completionRate > 0}}">{{venueData.completionRate}}%</text>
+            <text class="metric-value" wx:else>--</text>
+            <text class="metric-trend" wx:if="{{venueData.completionRate >= 90}}" style="color: #1e692c;">极致稳定</text>
+            <text class="metric-trend" wx:elif="{{venueData.completionRate > 0}}" style="color: #964300;">有待提升</text>
+            <text class="metric-trend" wx:else>暂无数据</text>
+          </view>
+        </view>
+        
+        <view class="metric-card">
+          <view class="metric-header">
+            <view class="metric-icon metric-icon-primary">
+              <image class="icon-img" src="/images/icons/icon-frequency.svg" mode="aspectFit" />
+            </view>
+            <text class="metric-title">约局频次</text>
+          </view>
+          <view class="metric-body">
+            <view class="value-row">
+              <text class="metric-value" wx:if="{{venueData.matchFrequency > 0}}">{{venueData.matchFrequency}}</text>
+              <text class="metric-value" wx:else>--</text>
+              <text class="metric-unit">次/周</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Bento Grid 双列布局 -->
+      <view class="bento-grid">
+        <!-- 匹配效率 -->
+        <view class="bento-card">
+          <view class="bento-icon-bg">
+            <image class="bento-bg-icon" src="/images/icons/icon-lightning.svg" mode="aspectFit" />
+          </view>
+          <view class="bento-header">
+            <image class="bento-icon" src="/images/icons/icon-speed.svg" mode="aspectFit" />
+            <text class="bento-title">匹配效率</text>
+          </view>
+          
+          <view class="bento-row">
+            <text class="bento-label">平均等待时长</text>
+            <text class="bento-value bento-value-primary" wx:if="{{venueData.avgWaitTime > 0}}">{{venueData.avgWaitTime}}min</text>
+            <text class="bento-value bento-value-primary" wx:else>--</text>
+          </view>
+          <view class="bento-row bento-row-top">
+            <text class="bento-label">响应成功率</text>
+            <text class="bento-value bento-value-primary" wx:if="{{venueData.responseRate > 0}}">{{venueData.responseRate}}%</text>
+            <text class="bento-value bento-value-primary" wx:else>--</text>
+          </view>
+        </view>
+        
+        <!-- 经济与社交表现 -->
+        <view class="bento-card">
+          <view class="bento-icon-bg">
+            <image class="bento-bg-icon" src="/images/icons/icon-people.svg" mode="aspectFit" />
+          </view>
+          <view class="bento-header">
+            <image class="bento-icon" src="/images/icons/icon-money.svg" mode="aspectFit" />
+            <text class="bento-title">经济与社交表现</text>
+          </view>
+          
+          <view class="bento-row">
+            <text class="bento-label">薄荷豆兑换渗透率</text>
+            <text class="bento-value bento-value-secondary" wx:if="{{venueData.mintBeanRate > 0}}">{{venueData.mintBeanRate}}%</text>
+            <text class="bento-value bento-value-secondary" wx:else>--</text>
+          </view>
+          <view class="bento-row bento-row-top">
+            <text class="bento-label">用户平均信誉分</text>
+            <text class="bento-value bento-value-secondary" wx:if="{{venueData.avgReputation > 0}}">{{venueData.avgReputation}}</text>
+            <text class="bento-value bento-value-secondary" wx:else>--</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 周留存趋势图 -->
+      <view class="chart-card">
+        <view class="chart-header">
+          <view class="chart-header-left">
+            <text class="chart-title">周留存趋势</text>
+            <text class="chart-subtitle">过去四周用户活跃度变化</text>
+          </view>
+          <view class="chart-legend">
+            <view class="legend-dot"></view>
+            <text class="legend-text">活跃率趋势</text>
+          </view>
+        </view>
+        
+        <view class="chart-body">
+          <block wx:for="{{venueData.weeklyRetention || retentionData}}" wx:key="index" wx:for-item="week">
+            <view class="chart-bar-wrap">
+              <view class="chart-bar-bg">
+                <view class="chart-bar-fill" style="height: {{week.value}}%;" wx:if="{{week.isCurrent}}">
+                </view>
+                <view class="chart-bar-fill chart-bar-fill-muted" style="height: {{week.value}}%;" wx:else>
+                </view>
+              </view>
+              <text class="chart-bar-label">{{week.label}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <!-- 推广横幅 -->
+      <view class="promo-banner">
+        <view class="promo-content">
+          <text class="promo-title">活跃社区增长计划</text>
+          <text class="promo-desc">提升俱乐部在本地圈子中的曝光度，带动更多约局活动。</text>
+          <view class="promo-btn">
+            <text class="promo-btn-text">立即开启</text>
+          </view>
+        </view>
+        <view class="promo-decor">
+          <image class="promo-decor-icon" src="/images/icons/icon-chart.svg" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部悬浮操作栏 -->
+  <view class="bottom-action-bar">
+    <view class="admin-info">
+      <image class="admin-avatar" src="/images/icons/icon-admin.svg" mode="aspectFit" />
+      <view class="admin-text">
+        <text class="admin-role">管理员</text>
+        <text class="admin-name">{{venueData.adminName || '陈经理'}}</text>
+      </view>
+    </view>
+    <view class="admin-actions">
+      <view class="action-btn-share">
+        <image class="share-icon" src="/images/icons/icon-share.svg" mode="aspectFit" />
+      </view>
+      <view class="action-btn-export">
+        <text class="export-text">导出报告</text>
+      </view>
+    </view>
+  </view>
+</view>

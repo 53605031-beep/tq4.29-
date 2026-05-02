@@ -9,6 +9,7 @@ const db = cloud.database();
  *   update           - 修改球房信息
  *   getAllVenues     - 获取所有场地列表（管理员）
  *   updateVenueStatus - 更新场地状态（管理员）
+ *   getVenueDetail   - 获取球房详情（管理员）
  */
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
@@ -23,6 +24,15 @@ exports.main = async (event, context) => {
     }
     if (action === 'getAllVenues') {
       return await handleGetAllVenues();
+    }
+    if (action === 'getVenueDetail') {
+      return await handleGetVenueDetail(OPENID, event);
+    }
+    if (action === 'getVenueDetailData') {
+      return await handleGetVenueDetailData(OPENID, event);
+    }
+    if (action === 'initializeVenueStats') {
+      return await handleInitializeVenueStats(OPENID, event);
     }
     if (action === 'updateVenueStatus') {
       return await handleUpdateVenueStatus(OPENID, event);
@@ -81,38 +91,186 @@ async function handleGetMyVenue(OPENID) {
   }
 }
 
-// 获取所有场地列表（管理员）
+// 获取所有场地列表（管理员）- 合并查询三个集合
 async function handleGetAllVenues() {
   try {
-    const res = await db.collection('venues')
+    // 1. 查询商家入驻待审核申请
+    const merchantApps = await db.collection('merchant-applications')
+      .where({ status: 'pending' })
       .orderBy('createdAt', 'desc')
+      .limit(100)
       .get();
 
-    const venues = res.data.map(v => ({
-      id: v._id,
-      name: v.name || '未知球房',
-      address: v.address || '',
-      phone: v.phone || '',
-      status: v.status || 'active',
-      source: v.source || 'venue_add',
-      approved: v.approved || false,
-      openTime: v.openTime || '09:00',
-      closeTime: v.closeTime || '23:00',
-      sportType: v.sportType || '台球',
-      createdAt: v.createdAt,
-      updatedAt: v.updatedAt
-    }));
+    // 2. 查询玩家添加球房待审核申请
+    const venueApps = await db.collection('venue-applications')
+      .where({ status: 'pending' })
+      .orderBy('createdAt', 'desc')
+      .limit(100)
+      .get();
 
-    return { success: true, data: { list: venues, total: venues.length } };
+    // 3. 查询所有已入驻球房
+    const venuesRes = await db.collection('venues')
+      .orderBy('createdAt', 'desc')
+      .limit(200)
+      .get();
+
+    // 4. 统一格式合并
+    const allItems = [];
+
+    // 商家入驻申请
+    merchantApps.data.forEach(app => {
+      allItems.push({
+        id: app._id,
+        type: 'merchant_application',
+        name: app.hallName || '未知球房',
+        address: app.address || '',
+        contactName: app.contactName || '',
+        phone: app.phone || '',
+        photoUrls: app.photoUrls || [],
+        licenseUrl: app.licenseUrl || '',
+        sportType: '台球',
+        source: 'merchant',
+        status: 'pending',
+        createdAt: app.createdAt,
+        updatedAt: app.updatedAt
+      });
+    });
+
+    // 玩家添加球房申请
+    venueApps.data.forEach(app => {
+      allItems.push({
+        id: app._id,
+        type: 'venue_application',
+        name: app.name || '未知球房',
+        address: app.address || '',
+        contactName: '',
+        phone: app.phone || '',
+        sportType: app.sportType || '台球',
+        source: 'venue-add',
+        status: 'pending',
+        createdAt: app.createdAt,
+        updatedAt: app.updatedAt
+      });
+    });
+
+    // 已入驻/已下线球房
+    venuesRes.data.forEach(v => {
+      allItems.push({
+        id: v._id,
+        type: 'venue',
+        name: v.name || '未知球房',
+        address: v.address || '',
+        contactName: v.contactName || '',
+        phone: v.phone || '',
+        source: v.source === 'venue_add' ? 'venue-add' : (v.source || 'venue-add'),
+        status: v.status || 'active',
+        approved: v.approved || false,
+        matchCount: v.matchCount || 0,
+        completionRate: v.completionRate || 0,
+        joinDate: v.createdAt,
+        openTime: v.openTime || '09:00',
+        closeTime: v.closeTime || '23:00',
+        sportType: v.sportType || '台球',
+        createdAt: v.createdAt,
+        updatedAt: v.updatedAt
+      });
+    });
+
+    return { success: true, data: { list: allItems, total: allItems.length } };
   } catch (e) {
     console.error('getAllVenues error:', e);
     return { success: false, error: e.message || '获取场地列表失败' };
   }
 }
 
+// 获取球房详情（管理员）
+async function handleGetVenueDetail(OPENID, event) {
+  const { venueId } = event;
+
+  if (!venueId) {
+    return { success: false, error: '缺少球房ID' };
+  }
+
+  const venueRes = await db.collection('venues').doc(venueId).get();
+  if (!venueRes.data) {
+    return { success: false, error: '球房不存在' };
+  }
+
+  const venue = venueRes.data;
+  return {
+    success: true,
+    data: {
+      id: venue._id,
+      name: venue.name || '未知球房',
+      address: venue.address || '',
+      contactName: venue.contactName || '',
+      phone: venue.phone || '',
+      photoUrls: venue.photoUrls || [],
+      licenseUrl: venue.licenseUrl || '',
+      source: venue.source === 'venue_add' ? 'venue-add' : (venue.source || 'venue-add'),
+      status: venue.status || 'active',
+      matchCount: venue.matchCount || 0,
+      completionRate: venue.completionRate || 0,
+      openTime: venue.openTime || '09:00',
+      closeTime: venue.closeTime || '23:00',
+      sportType: venue.sportType || '台球',
+      createdAt: venue.createdAt,
+      updatedAt: venue.updatedAt
+    }
+  };
+}
+
+// 获取球房详细数据（用于详情页）
+async function handleGetVenueDetailData(OPENID, event) {
+  const { venueId } = event;
+
+  if (!venueId) {
+    return { success: false, error: '缺少球房ID' };
+  }
+
+  const venueRes = await db.collection('venues').doc(venueId).get();
+  if (!venueRes.data) {
+    return { success: false, error: '球房不存在' };
+  }
+
+  const venue = venueRes.data;
+  const stats = venue.stats || {};
+
+  console.log('=== getVenueDetailData DEBUG ===');
+  console.log('venueId:', venueId);
+  console.log('venue.name:', venue.name);
+  console.log('venue.matchCount:', venue.matchCount);
+  console.log('venue.completionRate:', venue.completionRate);
+  console.log('stats:', JSON.stringify(stats));
+  console.log('final matchTotal:', stats.matchTotal ?? venue.matchTotal ?? venue.matchCount ?? 0);
+  console.log('final completionRate:', stats.completionRate ?? venue.completionRate ?? 0);
+  console.log('=== DEBUG END ===');
+
+  return {
+    success: true,
+    data: {
+      id: venue._id,
+      name: venue.name ?? '未知球房',
+      status: venue.status ?? 'active',
+      monthlyScore: stats.monthlyScore ?? venue.monthlyScore ?? 9.8,
+      matchTotal: stats.matchTotal ?? venue.matchTotal ?? venue.matchCount ?? 0,
+      matchTotalGrowth: stats.matchTotalGrowth ?? venue.matchTotalGrowth ?? 0,
+      completionRate: stats.completionRate ?? venue.completionRate ?? 0,
+      matchFrequency: stats.matchFrequency ?? venue.matchFrequency ?? 0,
+      avgWaitTime: stats.avgWaitTime ?? venue.avgWaitTime ?? 0,
+      responseRate: stats.responseRate ?? venue.responseRate ?? 0,
+      mintBeanRate: stats.mintBeanRate ?? venue.mintBeanRate ?? 0,
+      avgReputation: stats.avgReputation ?? venue.avgReputation ?? 0,
+      weeklyRetention: stats.weeklyRetention ?? venue.weeklyRetention ?? null,
+      adminName: venue.adminName ?? '陈经理',
+      photoUrl: venue.photoUrl ?? venue.photoUrls?.[0] ?? ''
+    }
+  };
+}
+
 // 更新场地状态（管理员）
 async function handleUpdateVenueStatus(OPENID, event) {
-  const { venueId, status } = event;
+  const { venueId, status, offlineReason } = event;
 
   if (!venueId) {
     return { success: false, error: '缺少场地ID' };
@@ -128,17 +286,70 @@ async function handleUpdateVenueStatus(OPENID, event) {
     return { success: false, error: '场地不存在' };
   }
 
-  await db.collection('venues').doc(venueId).update({
-    data: {
-      status: status,
-      updatedAt: db.serverDate(),
-      lastStatusChangedBy: OPENID,
-      lastStatusChangedAt: db.serverDate()
-    }
-  });
+  const updateData = {
+    status: status,
+    updatedAt: db.serverDate(),
+    lastStatusChangedBy: OPENID,
+    lastStatusChangedAt: db.serverDate()
+  };
 
-  const statusMap = { active: '营业中', inactive: '已下架', closed: '已关闭' };
+  if (offlineReason) {
+    updateData.offlineReason = offlineReason;
+  } else if (status === 'active') {
+    updateData.offlineReason = '';
+  }
+
+  await db.collection('venues').doc(venueId).update({ data: updateData });
+
+  const statusMap = { active: '营业中', inactive: '已下线', closed: '已关闭' };
   return { success: true, data: { status, statusText: statusMap[status] } };
+}
+
+// 批量初始化已有球房的 stats 字段（管理员操作，一次性执行）
+async function handleInitializeVenueStats(OPENID, event) {
+  try {
+    const res = await db.collection('venues').get();
+    const venues = res.data || [];
+    let updatedCount = 0;
+    let skippedCount = 0;
+
+    for (const venue of venues) {
+      if (!venue.stats || venue.stats.matchTotal === undefined) {
+        await db.collection('venues').doc(venue._id).update({
+          data: {
+            stats: {
+              matchTotal: 0,
+              matchTotalGrowth: 0,
+              completionRate: 0,
+              matchFrequency: 0,
+              avgWaitTime: 0,
+              responseRate: 0,
+              mintBeanRate: 0,
+              avgReputation: 0,
+              weeklyRetention: [0, 0, 0, 0]
+            },
+            updatedAt: db.serverDate()
+          }
+        });
+        updatedCount++;
+      } else {
+        skippedCount++;
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        total: venues.length,
+        updated: updatedCount,
+        skipped: skippedCount,
+        message: `共 ${venues.length} 个球房，初始化 ${updatedCount} 个，跳过 ${skippedCount} 个（已有 stats）`
+      }
+    };
+  } catch (e) {
+    console.error('initializeVenueStats error:', e);
+    return { success: false, error: e.message || '初始化失败' };
+  }
 }
 
 // 修改球房信息

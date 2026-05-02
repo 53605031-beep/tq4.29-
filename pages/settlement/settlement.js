@@ -47,6 +47,8 @@ Page({
     }
   },
 
+  _durationTimer: null,
+
   onLoad(options) {
     console.log('Settlement page loaded with options:', options);
     const nav = getNavLayout();
@@ -58,6 +60,35 @@ Page({
       this.initDots();
       this.calcScoreChange();
     }
+  },
+
+  onUnload() {
+    this._clearDurationTimer();
+  },
+
+  onHide() {
+    this._clearDurationTimer();
+  },
+
+  _clearDurationTimer() {
+    if (this._durationTimer) {
+      clearInterval(this._durationTimer);
+      this._durationTimer = null;
+    }
+  },
+
+  _startDurationTimer() {
+    this._clearDurationTimer();
+    const { matchStartTime } = this.data;
+    if (!matchStartTime) return;
+
+    const updateDuration = () => {
+      const elapsed = Date.now() - matchStartTime;
+      this.setData({ duration: this.formatDuration(elapsed) });
+    };
+
+    updateDuration();
+    this._durationTimer = setInterval(updateDuration, 1000);
   },
 
   async loadMatchDetail(matchId) {
@@ -118,6 +149,7 @@ Page({
         this.initDots();
         this.calcScoreChange();
         this.refreshPointsPreview();
+        this._startDurationTimer();
       });
     } catch (err) {
       console.error('加载球局详情失败:', err);
@@ -349,12 +381,9 @@ Page({
       });
 
       if (result.success) {
-        const elapsed = this.data.matchStartTime
-          ? Date.now() - this.data.matchStartTime
-          : 0;
+        this._clearDurationTimer();
 
         this.setData({
-          duration: this.formatDuration(elapsed),
           scoreSubmitted: true,
           playerA: { ...playerA, isWinner: playerAWin },
           playerB: { ...playerB, isWinner: !playerAWin }

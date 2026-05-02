@@ -104,10 +104,15 @@ Page({
     }
   },
 
+  _searchTimer: null,
+
   onSearchInput(e) {
     const { value } = e.detail;
     this.setData({ searchKeyword: value });
-    this.loadProducts(value);
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this._searchTimer = setTimeout(() => {
+      this.loadProducts(value);
+    }, 300);
   },
 
   async onToggleProduct(e) {
@@ -146,6 +151,54 @@ Page({
     wx.navigateTo({
       url: "/pages/product-add/product-add"
     });
+  },
+
+  onUserQuery() {
+    wx.navigateTo({
+      url: "/pages/user-query/user-query"
+    });
+  },
+
+  async onCheckProducts() {
+    wx.showLoading({ title: '检查中...', mask: true });
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "checkProducts"
+      });
+      wx.hideLoading();
+      
+      if (res.result && res.result.success) {
+        const data = res.result.data;
+        let msg = `球房ID: ${data.venueId}\n商品总数: ${data.total}\n`;
+        
+        if (data.hasDuplicates) {
+          msg += `\n⚠️ 发现 ${data.duplicates.length} 组重复ID！\n`;
+          data.duplicates.forEach(d => {
+            msg += `重复ID: ${d.productId}\n`;
+            d.items.forEach(item => {
+              msg += `  - ${item.name} (status:${item.status} inStock:${item.inStock})\n`;
+            });
+          });
+        }
+        
+        msg += '\n--- 商品详情 ---\n';
+        data.products.forEach((p, i) => {
+          msg += `${i + 1}. ${p.name}\n   status:${p.status} inStock:${p.inStock} deleted:${p.deleted}\n`;
+        });
+        
+        wx.showModal({
+          title: '商品检查结果',
+          content: msg,
+          showCancel: false,
+          confirmText: '知道了'
+        });
+      } else {
+        wx.showToast({ title: res.result?.error || '检查失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.hideLoading();
+      wx.showToast({ title: '调用失败: ' + err.message, icon: 'none' });
+    }
   },
 
   async onDeleteProduct(e) {

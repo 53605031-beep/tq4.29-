@@ -1,0 +1,132 @@
+<view class="page">
+  <view class="status-bar-block" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="top-bar">
+    <view class="back-btn" bindtap="onBack">
+      <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
+    </view>
+    <text class="top-title">用户查询</text>
+    <view class="top-right"></view>
+  </view>
+
+  <scroll-view class="main-scroll" scroll-y>
+    <view class="form-body">
+
+      <view class="form-section">
+        <text class="form-label">查询方式</text>
+        <view class="time-mode-wrap">
+          <view class="time-mode-btn {{timeMode === 'month' ? 'active' : ''}}" bindtap="onSwitchTimeMode" data-mode="month">
+            <text class="time-mode-text">按月查询</text>
+          </view>
+          <view class="time-mode-btn {{timeMode === 'custom' ? 'active' : ''}}" bindtap="onSwitchTimeMode" data-mode="custom">
+            <text class="time-mode-text">自定义时间</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-section" wx:if="{{timeMode === 'month'}}">
+        <text class="form-label">选择月份</text>
+        <picker mode="date" fields="month" value="{{selectedMonth}}" bindchange="onMonthChange">
+          <view class="picker-display">
+            <text class="picker-text {{selectedMonth ? '' : 'placeholder'}}">{{selectedMonth ? selectedMonth : '请选择月份'}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-section" wx:if="{{timeMode === 'custom'}}">
+        <text class="form-label">时间范围</text>
+        <view class="date-range-wrap">
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="picker-display">
+              <text class="picker-text {{startDate ? '' : 'placeholder'}}">{{startDate ? startDate : '开始日期'}}</text>
+            </view>
+          </picker>
+          <text class="date-separator">~</text>
+          <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+            <view class="picker-display">
+              <text class="picker-text {{endDate ? '' : 'placeholder'}}">{{endDate ? endDate : '结束日期'}}</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="form-section">
+        <text class="form-label">选择用户</text>
+        <view class="search-wrap">
+          <image class="search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input class="search-input" type="text" placeholder="搜索用户昵称" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="onSearch" bindfocus="onSearchFocus" />
+          <view class="search-btn {{searchKeyword ? 'active' : ''}}" bindtap="onSearch">
+            <text class="search-btn-text">搜索</text>
+          </view>
+        </view>
+
+        <view class="user-list-wrap" wx:if="{{showUserList && venueUsers.length > 0}}">
+          <view class="user-item" wx:for="{{venueUsers}}" wx:key="userId" bindtap="onSelectUser" data-id="{{item.userId}}">
+            <image class="user-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <text class="user-name">{{item.nickName}}</text>
+            <view class="user-selected" wx:if="{{selectedUser && selectedUser.userId === item.userId}}">
+              <image class="check-icon" src="/images/icons/icon-check.svg" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+
+        <view class="empty-hint" wx:if="{{showUserList && venueUsers.length === 0}}">
+          <text class="empty-text">未找到匹配的用户</text>
+        </view>
+
+        <view class="selected-user-card" wx:if="{{selectedUser}}">
+          <image class="selected-avatar" src="{{selectedUser.avatarUrl}}" mode="aspectFill" />
+          <view class="selected-info">
+            <text class="selected-label">已选用户</text>
+            <text class="selected-name">{{selectedUser.nickName}}</text>
+          </view>
+          <view class="clear-btn" bindtap="onClearUser">
+            <image class="clear-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+
+    </view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <button class="submit-btn {{isSubmitting ? 'btn-disabled' : ''}}" bindtap="onSubmit" disabled="{{isSubmitting}}">
+      <text class="submit-btn-text">{{isSubmitting ? '查询中...' : '开始查询'}}</text>
+    </button>
+  </view>
+
+  <view class="result-mask" wx:if="{{showResult}}">
+    <view class="result-card">
+      <view class="result-header">
+        <image class="result-avatar" src="{{resultData.user.avatarUrl}}" mode="aspectFill" />
+        <view class="result-title-wrap">
+          <text class="result-title">查询结果</text>
+          <text class="result-subtitle">{{resultData.user.nickName}}</text>
+        </view>
+      </view>
+
+      <view class="result-grid">
+        <view class="result-item">
+          <text class="result-item-label">消费时长</text>
+          <text class="result-item-value">{{resultData.durationText}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-item-label">到店次数</text>
+          <text class="result-item-value">{{resultData.visitCount}}次</text>
+        </view>
+        <view class="result-item">
+          <text class="result-item-label">平均每次</text>
+          <text class="result-item-value">{{resultData.avgDurationText}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-item-label">胜场 / 负场</text>
+          <text class="result-item-value">{{resultData.winCount}} / {{resultData.loseCount}}</text>
+        </view>
+      </view>
+
+      <view class="result-close-btn" bindtap="onCloseResult">
+        <text class="result-close-text">关闭</text>
+      </view>
+    </view>
+  </view>
+</view>

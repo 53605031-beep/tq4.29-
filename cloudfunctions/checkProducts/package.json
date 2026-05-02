@@ -1,0 +1,9 @@
+{
+  "name": "check-products",
+  "version": "1.0.0",
+  "description": "检查商品productId是否重复",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

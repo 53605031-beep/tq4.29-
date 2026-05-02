@@ -41,24 +41,8 @@ Page({
 
       if (appsRes.success && appsRes.data?.list?.length > 0) {
         const list = appsRes.data.list;
-        // 检查是否有被拒绝的申请
-        const rejectedApp = list.find(a => a.status === 'rejected');
-        if (rejectedApp) {
-          wx.showModal({
-            title: '入驻申请未通过',
-            content: `您的商家入驻申请未通过审核${rejectedApp.hallName ? `（球房："${rejectedApp.hallName}"）` : ''}，请重新提交。`,
-            showCancel: false,
-            confirmText: '重新申请',
-            success: (res) => {
-              if (res.confirm) {
-                // 可以清空之前的申请记录，让用户重新填写
-                // 或者直接留在页面让用户修改
-              }
-            }
-          });
-          return;
-        }
-        // 检查是否有待审核的申请
+        
+        // 优先检查是否有待审核的申请
         const pendingApp = list.find(a => a.status === 'pending');
         if (pendingApp) {
           wx.showModal({
@@ -67,6 +51,17 @@ Page({
             showCancel: false,
             confirmText: '我知道了',
             complete: () => wx.navigateBack()
+          });
+          return;
+        }
+        
+        // 检查是否有被拒绝的申请（仅提示，不阻止继续填写）
+        const rejectedApp = list.find(a => a.status === 'rejected');
+        if (rejectedApp) {
+          wx.showToast({
+            title: '上次申请未通过，请重新填写',
+            icon: 'none',
+            duration: 3000
           });
           return;
         }

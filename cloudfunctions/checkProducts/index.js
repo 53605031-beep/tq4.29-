@@ -4,19 +4,32 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 exports.main = async (event, context) => {
+  const { OPENID } = cloud.getWXContext();
+  
   try {
+    const userRes = await db.collection('users').where({ userId: OPENID }).get();
+    if (userRes.data.length === 0) {
+      return { success: false, error: '用户不存在' };
+    }
+    
+    const merchantVenueId = userRes.data[0].merchantVenueId;
+    if (!merchantVenueId) {
+      return { success: false, error: '当前用户不是商家' };
+    }
+
     const productsRes = await db.collection('products')
-      .where({ deleted: false })
+      .where({ venueId: merchantVenueId, deleted: false })
       .orderBy('createdAt', 'desc')
       .get();
 
     const products = productsRes.data.map(p => ({
-      productId: p.productId,
       _id: p._id,
+      productId: p.productId,
       name: p.name,
-      venueId: p.venueId,
       status: p.status,
       inStock: p.inStock,
+      deleted: p.deleted,
+      venueId: p.venueId,
       createdAt: p.createdAt
     }));
 
@@ -37,6 +50,7 @@ exports.main = async (event, context) => {
     return {
       success: true,
       data: {
+        venueId: merchantVenueId,
         total: products.length,
         duplicates: duplicates,
         hasDuplicates: duplicates.length > 0,

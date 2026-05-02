@@ -31,7 +31,7 @@ Page({
       { id: "notification", title: "消息通知", icon: "/images/icons/icon-notification.svg" },
       { id: "credit", title: "信用中心", icon: "/images/icons/icon-credit.svg" },
       { id: "history", title: "对战记录", icon: "/images/icons/icon-history.svg" },
-      { id: "treasure", title: "我的宝物", icon: "/images/icons/icon-local-mall.svg" },
+      { id: "treasure", title: "我的宝库", icon: "/images/icons/icon-local-mall.svg" },
       { id: "merchant", title: "商家入驻和管理", icon: "/images/icons/icon-store.svg" },
       { id: "admin", title: "管理员后台", icon: "/images/icons/icon-admin-panel.svg" }
     ]

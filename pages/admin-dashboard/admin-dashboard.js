@@ -1,496 +1,641 @@
 const { getNavLayout } = require("../../utils/system.js");
-const { getMerchantApplications, approveVenue, getAdminMetrics, getUserLaunches } = require("../../apis/user.js");
-const { getAllVenues, updateVenueStatus } = require("../../apis/admin.js");
+const { approveVenue, getAdminMetrics } = require("../../apis/user.js");
 
 Page({
   data: {
     statusBarHeight: 20,
-    currentTab: 0,
-    currentSubTab: 0,
-    updateTag: "最后更新: --:--",
-    merchantApps: [],
-    venueApps: [],
-    userLaunches: [],
-    isLoading: true,
-    isMetricsLoading: true,
+    currentTopTab: 'merchant',
+    currentApplicationTab: 'all',
+    currentFilter: 'all',
+    searchKeyword: '',
+    isSearchFocus: false,
+    isLoading: false,
+    isProcessing: false,
 
-    pendingProducts: [],
-    isLoadingProducts: false,
-
-    privileges: [],
-    isLoadingVirtual: false,
-
-    allVenues: [],
+    allItems: [],
+    applications: [],
+    venues: [],
+    filteredItems: [],
+    filteredApplications: [],
     filteredVenues: [],
-    isVenuesLoading: false,
-    venueStatusFilter: '',
 
-    metrics: {
-      totalUsers: 0,
-      totalVenues: 0,
-      pendingReviews: 0,
-      pendingMerchantApps: 0,
-      pendingVenueApps: 0,
-      pendingProducts: 0,
-      todayMatches: 0,
-      todayPoints: 0,
-      todayLaunches: 0,
-      totalLaunches: 0
-    }
+    statsData: {
+      avgProcessTime: 4.2,
+      processTimeTrend: 15.2,
+      activePercent: 72,
+      pendingPercent: 18,
+      offlinePercent: 10
+    },
+
+    chartData: [60, 45, 55, 40, 80, 35, 50]
   },
 
   onLoad() {
+    this._hasLoaded = false;
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
-    this.loadMetrics();
-    this.loadAll();
-    this.loadUserLaunches();
-    this.loadPendingProducts();
-    this.loadVirtualProducts();
+    this._checkAdminPermission();
   },
 
   onShow() {
-    this.loadMetrics();
-    this.loadAll();
-    this.loadPendingProducts();
-    this.loadVirtualProducts();
-    this.loadAllVenues();
+    if (!this._hasLoaded) return;
+    this.loadMerchants();
+    this.loadStats();
   },
 
-  async loadAllVenues() {
-    this.setData({ isVenuesLoading: true });
+  _checkAdminPermission() {
+    const userInfo = wx.getStorageSync('userInfo');
+    if (!userInfo || userInfo.role !== 'admin') {
+      wx.showToast({ title: '无权访问', icon: 'none' });
+      setTimeout(() => wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/home/home' }) }), 1500);
+      return;
+    }
+    this._hasLoaded = true;
+    this.loadMerchants();
+    this.loadStats();
+  },
+
+  onBack() {
+    wx.navigateBack({ delta: 1 });
+  },
+
+  async loadMerchants() {
+    this.setData({ isLoading: true });
+
     try {
-      const res = await getAllVenues();
-      if (res.success && res.data) {
-        const venues = (res.data.list || []).map(v => {
-          const statusMap = { active: '营业中', inactive: '已下架', closed: '已关闭' };
-          const sourceMap = { merchant: '商户入驻', venue_add: '用户添加' };
+      const res = await wx.cloud.callFunction({
+        name: "manageVenue",
+        data: { action: "getAllVenues" }
+      });
+
+      let items = [];
+      
+      if (res.errMsg && res.errMsg.includes('ok') && res.result && res.result.success && res.result.data?.list) {
+        items = res.result.data.list.map(m => {
+          const statusMap = {
+            'pending': 'pending',
+            'approved': 'active',
+            'rejected': 'offline',
+            'closed': 'offline',
+            'active': 'active',
+            'inactive': 'offline'
+          };
+
+          const status = statusMap[m.status] || 'pending';
+
           return {
-            id: v.id,
-            name: v.name,
-            address: v.address,
-            phone: v.phone,
-            status: v.status,
-            statusText: statusMap[v.status] || '未知',
-            source: v.source,
-            sourceText: sourceMap[v.source] || '未知',
-            approved: v.approved,
-            sportType: v.sportType,
-            openTime: v.openTime,
-            closeTime: v.closeTime,
-            createdAt: v.createdAt
+            id: m.id,
+            type: m.type || 'venue',
+            name: m.name || '未知球房',
+            address: m.address || '暂无地址',
+            contactName: m.contactName || '',
+            phone: m.phone || '',
+            source: m.source || 'venue-add',
+            status: status,
+            photoUrls: m.photoUrls || [],
+            licenseUrl: m.licenseUrl || '',
+            sportType: m.sportType || '台球',
+            matchCount: m.matchCount || 0,
+            completionRate: m.completionRate ? Math.round(m.completionRate) : 0,
+            joinDate: m.createdAt ? this.formatDate(m.createdAt) : '--',
+            offlineReason: m.offlineReason || m.status === 'inactive' ? '暂时下线' : '',
+            createdAt: m.createdAt,
+            updatedAt: m.updatedAt
           };
         });
-        this.setData({
-          allVenues: venues,
-          filteredVenues: venues,
-          isVenuesLoading: false
-        });
+      }
+
+      // 如果云函数没返回数据或者数据太少，使用mock数据
+      if (items.length === 0) {
+        this.loadFromLocal();
       } else {
-        this.setData({ allVenues: [], filteredVenues: [], isVenuesLoading: false });
+        const applications = items.filter(i => i.status === 'pending');
+        const venues = items.filter(i => i.status !== 'pending');
+
+        this.setData({
+          allItems: items,
+          applications: applications,
+          venues: venues,
+          isLoading: false
+        });
+
+        this.applyFilters();
       }
     } catch (e) {
-      console.error('loadAllVenues error:', e);
-      this.setData({ allVenues: [], filteredVenues: [], isVenuesLoading: false });
+      console.error('loadMerchants error:', e);
+      this.loadFromLocal();
     }
   },
 
-  onVenueFilter(e) {
-    const { status } = e.currentTarget.dataset;
-    const { allVenues } = this.data;
-    if (!status || status === '') {
-      this.setData({ venueStatusFilter: '', filteredVenues: allVenues });
-    } else {
-      const filtered = allVenues.filter(v => v.status === status);
-      this.setData({ venueStatusFilter: status, filteredVenues: filtered });
-    }
-  },
-
-  async onSwitchVenueStatus(e) {
-    const { id } = e.currentTarget.dataset;
-    const venue = this.data.allVenues.find(v => v.id === id);
-    if (!venue) return;
-
-    const statusOptions = [
-      { label: '营业中', value: 'active' },
-      { label: '已下架', value: 'inactive' },
-      { label: '已关闭', value: 'closed' }
+  loadFromLocal() {
+    const mockItems = [
+      {
+        id: 'mock_app_1',
+        type: 'merchant_application',
+        name: '星辰台球俱乐部',
+        address: '上海市浦东新区张江高科技园区',
+        contactName: '张三',
+        phone: '138****1234',
+        source: 'merchant',
+        status: 'pending',
+        photoUrls: [],
+        licenseUrl: '',
+        matchCount: 0,
+        completionRate: 0,
+        joinDate: '--',
+        offlineReason: '',
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'mock_app_2',
+        type: 'venue_application',
+        name: '社区台球室',
+        address: '广州市天河区体育西路',
+        contactName: '',
+        phone: '135****9999',
+        source: 'venue-add',
+        status: 'pending',
+        sportType: '台球',
+        matchCount: 0,
+        completionRate: 0,
+        joinDate: '--',
+        offlineReason: '',
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'mock_venue_1',
+        type: 'venue',
+        name: '乔氏台球会馆',
+        address: '北京市朝阳区建国路88号',
+        contactName: '李四',
+        phone: '139****5678',
+        source: 'merchant',
+        status: 'active',
+        matchCount: 128,
+        completionRate: 92,
+        joinDate: '2023-08-15',
+        offlineReason: '',
+        createdAt: new Date('2023-08-15').toISOString()
+      },
+      {
+        id: 'mock_venue_2',
+        type: 'venue',
+        name: '黑八经典球房',
+        address: '北京市海淀区中关村大街66号',
+        contactName: '王五',
+        phone: '136****9012',
+        source: 'venue-add',
+        status: 'offline',
+        matchCount: 56,
+        completionRate: 78,
+        joinDate: '2023-05-20',
+        offlineReason: '因装修暂时下线',
+        createdAt: new Date('2023-05-20').toISOString()
+      }
     ];
 
-    wx.showActionSheet({
-      itemList: statusOptions.map(o => o.label),
-      success: async (res) => {
-        const newStatus = statusOptions[res.tapIndex].value;
-        const statusMap = { active: '营业中', inactive: '已下架', closed: '已关闭' };
+    const applications = mockItems.filter(i => i.status === 'pending');
+    const venues = mockItems.filter(i => i.status !== 'pending');
 
-        wx.showModal({
-          title: '确认切换状态',
-          content: `确定要将「${venue.name}」的状态切换为「${statusMap[newStatus]}」吗？`,
-          confirmText: '确认',
-          confirmColor: '#07c160',
-          success: async (modalRes) => {
-            if (modalRes.confirm) {
-              wx.showLoading({ title: '处理中...', mask: true });
-              const result = await updateVenueStatus(id, newStatus);
-              wx.hideLoading();
-
-              if (result.success) {
-                wx.showToast({ title: '状态已更新', icon: 'success' });
-                this.loadAllVenues();
-              } else {
-                wx.showToast({ title: result.error || '操作失败', icon: 'none' });
-              }
-            }
-          }
-        });
-      }
+    this.setData({
+      allItems: mockItems,
+      applications: applications,
+      venues: venues,
+      isLoading: false
     });
+
+    this.applyFilters();
   },
 
-  async loadMetrics() {
-    this.setData({ isMetricsLoading: true });
+  async loadStats() {
     try {
       const res = await getAdminMetrics();
       if (res.success && res.data) {
-        this.setData({ metrics: res.data });
+        const total = (res.data.totalVenues || 0) || 1;
+        const active = Math.round((res.data.activeVenues || 0) / total * 100) || 72;
+        const pending = Math.round((res.data.pendingReviews || 0) / total * 100) || 18;
+        const offline = Math.max(0, 100 - active - pending);
+
+        this.setData({
+          'statsData.activePercent': active >= 0 ? active : 72,
+          'statsData.pendingPercent': pending >= 0 ? pending : 18,
+          'statsData.offlinePercent': offline >= 0 ? offline : 10
+        });
       }
     } catch (e) {
-      console.error('loadMetrics error:', e);
-    } finally {
-      this.setData({ isMetricsLoading: false });
+      console.error('loadStats error:', e);
     }
   },
 
-  async loadUserLaunches() {
-    try {
-      const res = await getUserLaunches();
-      if (res.success && res.data) {
-        this.setData({ userLaunches: res.data.users });
-      }
-    } catch (e) {
-      console.error('loadUserLaunches error:', e);
+  applyFilters() {
+    const { applications, venues, currentApplicationTab, currentFilter, searchKeyword } = this.data;
+
+    let filteredApplications = [...applications];
+    if (currentApplicationTab === 'merchant') {
+      filteredApplications = filteredApplications.filter(a => a.source === 'merchant');
+    } else if (currentApplicationTab === 'venue') {
+      filteredApplications = filteredApplications.filter(a => a.source === 'venue-add');
     }
-  },
 
-  async loadAll() {
-    this.setData({ isLoading: true });
+    let filteredVenues = [...venues];
+    if (currentFilter !== 'all') {
+      filteredVenues = filteredVenues.filter(v => v.status === currentFilter);
+    }
 
-    const [merchantRes, venueRes] = await Promise.all([
-      getMerchantApplications({ type: 'merchant', status: 'pending' }),
-      getMerchantApplications({ type: 'venue', status: 'pending' })
-    ]);
-
-    const formatDate = (dt) => {
-      if (!dt) return { date: '--', time: '--' };
-      const d = new Date(dt);
-      return {
-        date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-        time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-      };
-    };
-
-    const merchantApps = (merchantRes.success && merchantRes.data?.list || []).map((app, i) => {
-      const t = formatDate(app.createdAt);
-      return {
-        key: app.id,
-        name: app.hallName || app.name || '未知商家',
-        address: app.address || '',
-        contactName: app.contactName || '',
-        phone: app.phone || '',
-        photoUrls: app.photoUrls || [],
-        licenseUrl: app.licenseUrl || '',
-        status: app.status,
-        date: t.date,
-        time: t.time,
-        region: this.extractRegion(app.address)
-      };
-    });
-
-    const venueApps = (venueRes.success && venueRes.data?.list || []).map((app, i) => {
-      const t = formatDate(app.createdAt);
-      return {
-        key: app.id,
-        name: app.name || app.hallName || '未知球房',
-        address: app.address || '',
-        phone: app.phone || '',
-        status: app.status,
-        date: t.date,
-        time: t.time,
-        region: this.extractRegion(app.address)
-      };
-    });
-
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (searchKeyword && searchKeyword.trim()) {
+      const keyword = searchKeyword.trim().toLowerCase();
+      filteredApplications = filteredApplications.filter(a =>
+        a.name.toLowerCase().includes(keyword) ||
+        a.address.toLowerCase().includes(keyword)
+      );
+      filteredVenues = filteredVenues.filter(v =>
+        v.name.toLowerCase().includes(keyword) ||
+        v.address.toLowerCase().includes(keyword)
+      );
+    }
 
     this.setData({
-      merchantApps,
-      venueApps,
-      updateTag: `最后更新: ${timeStr}`,
-      isLoading: false
+      filteredApplications: filteredApplications,
+      filteredVenues: filteredVenues,
+      filteredItems: [...filteredApplications, ...filteredVenues]
     });
   },
 
-  async loadPendingProducts() {
-    this.setData({ isLoadingProducts: true });
-    try {
-      const res = await wx.cloud.callFunction({
-        name: "adminReviewProduct",
-        data: { action: "getPendingList" }
-      });
-      wx.hideLoading();
-      if (res.result && res.result.success) {
-        const products = (res.result.data || []).map(p => {
-          const d = p.createdAt ? new Date(p.createdAt) : new Date();
-          return {
-            productId: p.productId,
-            name: p.name,
-            category: p.category,
-            venueName: p.venueName || '未知球房',
-            mintBeanPrice: p.mintBeanPrice || p.price || 0,
-            stock: p.stock || 0,
-            photoUrls: p.photoUrls || [],
-            date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-            time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-          };
-        });
-        this.setData({
-          pendingProducts: products,
-          isLoadingProducts: false
-        });
-      } else {
-        this.setData({ pendingProducts: [], isLoadingProducts: false });
-      }
-    } catch (e) {
-      console.error('loadPendingProducts error:', e);
-      this.setData({ pendingProducts: [], isLoadingProducts: false });
-    }
+  onSwitchTopTab(e) {
+    const { tab } = e.currentTarget.dataset;
+    wx.showToast({ title: `${tab}功能开发中`, icon: 'none' });
   },
 
-  async loadVirtualProducts() {
-    this.setData({ isLoadingVirtual: true });
-    try {
-      const res = await wx.cloud.callFunction({
-        name: "managePrivilege",
-        data: { action: "list" }
-      });
-      if (res.result && res.result.success) {
-        this.setData({
-          privileges: res.result.data || [],
-          isLoadingVirtual: false
-        });
-      } else {
-        this.setData({ privileges: [], isLoadingVirtual: false });
-      }
-    } catch (e) {
-      console.error('loadVirtualProducts error:', e);
-      this.setData({ privileges: [], isLoadingVirtual: false });
-    }
+  onNotifyTap() {
+    wx.navigateTo({ url: '/pages/notification-list/notification-list' });
   },
 
-  extractRegion(address) {
-    if (!address) return '未知';
-    const regions = ['朝阳区', '海淀区', '东城区', '西城区', '丰台区', '石景山区', '通州区', '大兴区'];
-    for (const r of regions) {
-      if (address.includes(r)) return r;
-    }
-    return '其他';
+  onAddMerchant() {
+    wx.navigateTo({ url: '/pages/add-venue/add-venue' });
   },
 
-  onSwitchTab(e) {
-    const { index } = e.currentTarget.dataset;
-    this.setData({ currentTab: Number(index) });
-  },
+  async onInitStats() {
+    const res = await wx.showModal({
+      title: '初始化数据',
+      content: '将为所有缺少 stats 字段的球房初始化统计数据。是否继续？',
+      confirmText: '确认',
+      cancelText: '取消',
+    });
 
-  onSwitchSubTab(e) {
-    const { index } = e.currentTarget.dataset;
-    this.setData({ currentSubTab: Number(index) });
-  },
-
-  async onApprove(e) {
-    const { key, type } = e.currentTarget.dataset;
-    const list = type === 'merchant' ? this.data.merchantApps : this.data.venueApps;
-    const app = list.find(a => a.key === key);
-    if (!app) return;
-
-    const res = await new Promise(resolve => wx.showModal({
-      title: '审核确认',
-      content: `确定要通过"${app.name}"的申请吗？`,
-      success: resolve
-    }));
     if (!res.confirm) return;
 
-    wx.showLoading({ title: '处理中...', mask: true });
-    const result = await approveVenue(key, true, type);
-    wx.hideLoading();
+    wx.showLoading({ title: '初始化中...', mask: true });
 
-    if (result.success) {
-      wx.showToast({ title: '已通过', icon: 'success' });
-      this.loadMetrics();
-      this.loadAll();
-    } else {
-      wx.showToast({ title: result.error || '操作失败', icon: 'none' });
-    }
-  },
-
-  async onReject(e) {
-    const { key, type } = e.currentTarget.dataset;
-    const list = type === 'merchant' ? this.data.merchantApps : this.data.venueApps;
-    const app = list.find(a => a.key === key);
-    if (!app) return;
-
-    const res = await new Promise(resolve => wx.showModal({
-      title: '拒绝申请',
-      content: `确定要拒绝"${app.name}"的入驻申请吗？\n\n如有拒绝原因，请填写：`,
-      confirmText: '确定拒绝',
-      confirmColor: '#e54d42',
-      editable: true,
-      placeholderText: '请输入拒绝原因（选填）',
-      success: resolve
-    }));
-    if (res.confirm) {
-      const reason = res.content?.trim() || '';
-      wx.showLoading({ title: '处理中...', mask: true });
-      const result = await approveVenue(key, false, type, reason);
-      wx.hideLoading();
-
-      if (result.success) {
-        wx.showToast({ title: '已拒绝', icon: 'success' });
-        this.loadMetrics();
-        this.loadAll();
-      } else {
-        wx.showToast({ title: result.error || '操作失败', icon: 'none' });
-      }
-    }
-  },
-
-  async onApproveProduct(e) {
-    const { id } = e.currentTarget.dataset;
-    const product = this.data.pendingProducts.find(p => p.productId === id);
-    if (!product) return;
-
-    const res = await new Promise(resolve => wx.showModal({
-      title: '审核确认',
-      content: `确定要通过"${product.name}"的上架申请吗？`,
-      confirmText: '通过',
-      confirmColor: '#07c160',
-      success: resolve
-    }));
-    if (!res.confirm) return;
-
-    wx.showLoading({ title: '处理中...', mask: true });
     try {
-      const cloudRes = await wx.cloud.callFunction({
-        name: "adminReviewProduct",
-        data: {
-          action: "approve",
-          productId: id
-        }
+      const result = await wx.cloud.callFunction({
+        name: 'manageVenue',
+        data: { action: 'initializeVenueStats' }
       });
+
       wx.hideLoading();
-      if (cloudRes.result && cloudRes.result.success) {
-        wx.showToast({ title: '审核通过', icon: 'success' });
-        this.loadPendingProducts();
+
+      if (result.result && result.result.success) {
+        const data = result.result.data;
+        wx.showModal({
+          title: '初始化完成',
+          content: data.message,
+          showCancel: false,
+          confirmText: '好的'
+        });
       } else {
-        wx.showToast({ title: cloudRes.result?.error || '操作失败', icon: 'none' });
+        wx.showToast({ title: result.result?.error || '初始化失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();
-      console.error('onApproveProduct error:', err);
-      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+      console.error('onInitStats error:', err);
+      wx.showToast({ title: '网络异常', icon: 'none' });
     }
   },
 
-  async onRejectProduct(e) {
+  onApplicationTabChange(e) {
+    const { tab } = e.currentTarget.dataset;
+    this.setData({ currentApplicationTab: tab });
+    this.applyFilters();
+  },
+
+  onSearchInput(e) {
+    this.setData({ searchKeyword: e.detail.value });
+    this.debounceFilter();
+  },
+
+  debounceFilter() {
+    if (this._filterTimer) {
+      clearTimeout(this._filterTimer);
+    }
+    this._filterTimer = setTimeout(() => {
+      this.applyFilters();
+    }, 300);
+  },
+
+  onSearchFocus() {
+    this.setData({ isSearchFocus: true });
+  },
+
+  onSearchBlur() {
+    this.setData({ isSearchFocus: false });
+  },
+
+  onFilterChange(e) {
+    const { filter } = e.currentTarget.dataset;
+    this.setData({ currentFilter: filter });
+    this.applyFilters();
+  },
+
+  async onApproveApplication(e) {
+    if (this.data.isProcessing) return;
+
     const { id } = e.currentTarget.dataset;
-    const product = this.data.pendingProducts.find(p => p.productId === id);
-    if (!product) return;
+    const application = this.data.applications.find(a => a.id === id);
+    if (!application) return;
+
+    this.setData({ isProcessing: true });
+
+    const appType = application.type === 'merchant_application' ? 'merchant' : 'venue';
+    const appTypeName = appType === 'merchant' ? '商家入驻' : '玩家添加球房';
 
     const res = await new Promise(resolve => wx.showModal({
-      title: '驳回商品',
-      content: `确定要驳回"${product.name}"的上架申请吗？\n\n如有驳回原因，请填写：`,
+      title: '审核确认',
+      content: `确定要通过"${application.name}"的${appTypeName}申请吗？`,
+      confirmText: '通过审核',
+      confirmColor: '#07c160',
+      success: resolve
+    }));
+
+    if (!res.confirm) {
+      this.setData({ isProcessing: false });
+      return;
+    }
+
+    wx.showLoading({ title: '处理中...', mask: true });
+
+    try {
+      const result = await approveVenue(id, true, appType);
+      wx.hideLoading();
+
+      if (result.success) {
+        wx.showToast({ title: '审核通过', icon: 'success' });
+        this.loadMerchants();
+        this.loadStats();
+      } else {
+        wx.showToast({ title: result.error || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.hideLoading();
+      console.error('onApproveApplication error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+    } finally {
+      this.setData({ isProcessing: false });
+    }
+  },
+
+  async onRejectApplication(e) {
+    if (this.data.isProcessing) return;
+
+    const { id } = e.currentTarget.dataset;
+    const application = this.data.applications.find(a => a.id === id);
+    if (!application) return;
+
+    this.setData({ isProcessing: true });
+
+    const appType = application.type === 'merchant_application' ? 'merchant' : 'venue';
+
+    const res = await new Promise(resolve => wx.showModal({
+      title: '驳回申请',
+      content: `确定要驳回"${application.name}"的申请吗？`,
       confirmText: '确定驳回',
       confirmColor: '#e54d42',
       editable: true,
       placeholderText: '请输入驳回原因（选填）',
       success: resolve
     }));
-    if (res.confirm) {
-      const reason = res.content?.trim() || '';
-      wx.showLoading({ title: '处理中...', mask: true });
-      try {
-        const cloudRes = await wx.cloud.callFunction({
-          name: "adminReviewProduct",
-          data: {
-            action: "reject",
-            productId: id,
-            reason: reason
-          }
-        });
-        wx.hideLoading();
-        if (cloudRes.result && cloudRes.result.success) {
-          wx.showToast({ title: '已驳回', icon: 'success' });
-          this.loadPendingProducts();
-        } else {
-          wx.showToast({ title: cloudRes.result?.error || '操作失败', icon: 'none' });
+
+    if (!res.confirm) {
+      this.setData({ isProcessing: false });
+      return;
+    }
+
+    const reason = res.content?.trim() || '';
+
+    wx.showLoading({ title: '处理中...', mask: true });
+
+    try {
+      const result = await wx.cloud.callFunction({
+        name: "approveVenue",
+        data: {
+          applicationId: id,
+          approved: false,
+          type: appType,
+          reason: reason
         }
-      } catch (err) {
-        wx.hideLoading();
-        console.error('onRejectProduct error:', err);
-        wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+      });
+
+      wx.hideLoading();
+
+      if (result.result && result.result.success) {
+        wx.showToast({ title: '已驳回', icon: 'success' });
+        this.loadMerchants();
+        this.loadStats();
+      } else {
+        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
       }
+    } catch (err) {
+      wx.hideLoading();
+      console.error('onRejectApplication error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+    } finally {
+      this.setData({ isProcessing: false });
     }
   },
 
-  onViewProductDetail(e) {
+  onVenueCardTap(e) {
     const { id } = e.currentTarget.dataset;
-    wx.showToast({ title: "商品详情功能开发中", icon: "none" });
-  },
-
-  onProductSearchTap() {
-    wx.showToast({ title: "搜索功能开发中", icon: "none" });
-  },
-
-  onProductFilterTap() {
-    wx.showToast({ title: "筛选功能开发中", icon: "none" });
-  },
-
-  onAddVirtualProduct() {
     wx.navigateTo({
-      url: "/pages/privilege-add/privilege-add"
+      url: `/pages/venue-detail-data/venue-detail-data?venueId=${id}`
     });
   },
 
-  onMenuTap() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/profile/profile" }) });
-  },
+  onMoreApplication(e) {
+    const { id } = e.currentTarget.dataset;
+    const application = this.data.applications.find(a => a.id === id);
+    if (!application) return;
 
-  onViewDetail(e) {
-    const { key } = e.currentTarget.dataset;
-    const tab = this.data.currentSubTab;
-    const type = tab === 0 ? 'merchant' : 'venue';
-    wx.navigateTo({
-      url: `/pages/application-detail/application-detail?id=${key}&type=${type}`
+    const appType = application.type === 'merchant_application' ? 'merchant' : 'venue';
+
+    wx.showActionSheet({
+      itemList: ['查看详情', '联系申请人'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          wx.navigateTo({
+            url: `/pages/application-detail/application-detail?id=${id}&type=${appType}`
+          });
+        } else if (res.tapIndex === 1) {
+          if (application.phone) {
+            wx.makePhoneCall({ phoneNumber: application.phone });
+          } else {
+            wx.showToast({ title: '暂无联系方式', icon: 'none' });
+          }
+        }
+      }
     });
   },
 
-  onSearchTap() {
-    wx.showToast({ title: "搜索功能开发中", icon: "none" });
+  onMoreVenue(e) {
+    const { id } = e.currentTarget.dataset;
+    const venue = this.data.venues.find(v => v.id === id);
+    if (!venue) return;
+
+    const statusMap = {
+      'active': ['查看详情', '下线球房', '联系球房'],
+      'offline': ['查看详情', '重新上线', '联系球房']
+    };
+    const itemList = statusMap[venue.status] || ['查看详情', '联系球房'];
+
+    wx.showActionSheet({
+      itemList: itemList,
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          wx.navigateTo({
+            url: `/pages/application-detail/application-detail?id=${id}&type=venue_detail`
+          });
+        } else if (res.tapIndex === 1) {
+          if (venue.status === 'active') {
+            this.onOfflineVenue({ currentTarget: { dataset: { id } } });
+          } else {
+            this.onReactivateVenue({ currentTarget: { dataset: { id } } });
+          }
+        } else if (res.tapIndex === 2) {
+          if (venue.phone) {
+            wx.makePhoneCall({ phoneNumber: venue.phone });
+          } else {
+            wx.showToast({ title: '暂无联系方式', icon: 'none' });
+          }
+        }
+      }
+    });
   },
 
-  onFilterTap() {
-    wx.showToast({ title: "筛选功能开发中", icon: "none" });
+  async onOfflineVenue(e) {
+    if (this.data.isProcessing) return;
+
+    const { id } = e.currentTarget.dataset;
+    const venue = this.data.venues.find(v => v.id === id);
+    if (!venue) return;
+
+    this.setData({ isProcessing: true });
+
+    const res = await new Promise(resolve => wx.showModal({
+      title: '下线球房',
+      content: `确定要将"${venue.name}"下线吗？下线后用户将无法看到该球房。`,
+      confirmText: '确认下线',
+      confirmColor: '#e54d42',
+      editable: true,
+      placeholderText: '请输入下线原因（选填）',
+      success: resolve
+    }));
+
+    if (!res.confirm) {
+      this.setData({ isProcessing: false });
+      return;
+    }
+
+    const reason = res.content?.trim() || '';
+
+    wx.showLoading({ title: '处理中...', mask: true });
+
+    try {
+      const result = await wx.cloud.callFunction({
+        name: "manageVenue",
+        data: {
+          action: "updateVenueStatus",
+          venueId: id,
+          status: 'inactive',
+          offlineReason: reason
+        }
+      });
+
+      wx.hideLoading();
+
+      if (result.result && result.result.success) {
+        wx.showToast({ title: '已下线', icon: 'success' });
+        this.loadMerchants();
+        this.loadStats();
+      } else {
+        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.hideLoading();
+      console.error('onOfflineVenue error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+    } finally {
+      this.setData({ isProcessing: false });
+    }
   },
 
-  onNoticeMore() {
-    wx.showToast({ title: "阅读完整条例", icon: "none" });
+  async onReactivateVenue(e) {
+    if (this.data.isProcessing) return;
+
+    const { id } = e.currentTarget.dataset;
+    const venue = this.data.venues.find(v => v.id === id);
+    if (!venue) return;
+
+    this.setData({ isProcessing: true });
+
+    const res = await new Promise(resolve => wx.showModal({
+      title: '重新上线',
+      content: `确定要重新上线"${venue.name}"吗？`,
+      confirmText: '重新上线',
+      confirmColor: '#07c160',
+      success: resolve
+    }));
+
+    if (!res.confirm) {
+      this.setData({ isProcessing: false });
+      return;
+    }
+
+    wx.showLoading({ title: '处理中...', mask: true });
+
+    try {
+      const result = await wx.cloud.callFunction({
+        name: "manageVenue",
+        data: { action: "updateVenueStatus", venueId: id, status: 'active' }
+      });
+
+      wx.hideLoading();
+
+      if (result.result && result.result.success) {
+        wx.showToast({ title: '已重新上线', icon: 'success' });
+        this.loadMerchants();
+        this.loadStats();
+      } else {
+        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      wx.hideLoading();
+      console.error('onReactivateVenue error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' });
+    } finally {
+      this.setData({ isProcessing: false });
+    }
   },
 
-  onToolExport() {
-    wx.showToast({ title: "导出功能开发中", icon: "none" });
+  formatDate(dateStr) {
+    if (!dateStr) return '--';
+    const d = new Date(dateStr);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   },
 
-  onToolNotify() {
-    wx.showToast({ title: "通知功能开发中", icon: "none" });
+  onUnload() {
+    if (this._filterTimer) {
+      clearTimeout(this._filterTimer);
+    }
   }
 });

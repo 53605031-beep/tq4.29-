@@ -6,7 +6,7 @@
         <view class="back-btn" bindtap="onBack" hover-class="back-press">
           <image class="back-icon" src="/images/icons/icon-arrow-back.svg" mode="aspectFit" />
         </view>
-        <text class="header-title">我的宝物</text>
+        <text class="header-title">我的宝库</text>
         <view class="header-right"></view>
       </view>
     </view>

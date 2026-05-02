@@ -1,0 +1,9 @@
+{
+  "name": "searchVenueUsers",
+  "version": "1.0.0",
+  "description": "搜索在指定球房打过球的用户",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

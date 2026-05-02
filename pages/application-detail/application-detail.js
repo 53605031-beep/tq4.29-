@@ -7,7 +7,9 @@ Page({
     application: null,
     isLoading: true,
     previewIndex: 0,
-    showPhotoPreview: false
+    showPhotoPreview: false,
+    isVenueDetail: false,
+    showApproveRejectButtons: false
   },
 
   onLoad(options) {
@@ -27,22 +29,74 @@ Page({
   async loadApplication(id, type) {
     this.setData({ isLoading: true });
 
-    // 移除 status 过滤，按 id 精确匹配
+    // 判断是球房详情还是申请详情
+    if (type === 'venue_detail') {
+      // 球房详情：查询 venues 集合
+      await this.loadVenueDetail(id);
+    } else {
+      // 申请详情：查询申请记录
+      await this.loadApplicationDetail(id, type);
+    }
+
+    this.setData({ isLoading: false });
+  },
+
+  async loadVenueDetail(id) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: "manageVenue",
+        data: { action: "getVenueDetail", venueId: id }
+      });
+
+      if (res.result && res.result.success && res.result.data) {
+        const venue = res.result.data;
+        const photoUrls = venue.photoUrls || [];
+
+        this.setData({
+          isVenueDetail: true,
+          showApproveRejectButtons: false,
+          application: {
+            id: venue.id,
+            type: venue.source === 'merchant' ? 'merchant' : 'venue',
+            name: venue.name || '未知球房',
+            address: venue.address || '未填写',
+            contactName: venue.contactName || '未填写',
+            phone: venue.phone || '未填写',
+            photoUrls: photoUrls,
+            licenseUrl: venue.licenseUrl || '',
+            allPhotos: photoUrls,
+            status: venue.status,
+            createdAt: this.formatDate(venue.createdAt),
+            region: this.extractRegion(venue.address),
+            matchCount: venue.matchCount || 0,
+            completionRate: venue.completionRate ? Math.round(venue.completionRate) : 0,
+            openTime: venue.openTime || '09:00',
+            closeTime: venue.closeTime || '23:00',
+            sportType: venue.sportType || '台球',
+            source: venue.source || 'venue-add'
+          }
+        });
+      } else {
+        wx.showToast({ title: '球房信息获取失败', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('loadVenueDetail error:', err);
+      wx.showToast({ title: '获取球房信息失败', icon: 'none' });
+    }
+  },
+
+  async loadApplicationDetail(id, type) {
     const res = await getMerchantApplications({ type });
 
     if (res.success && res.data?.list) {
       const app = res.data.list.find(item => item.id === id);
       if (app) {
-        const formatDate = (dt) => {
-          if (!dt) return '--';
-          const d = new Date(dt);
-          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        };
-
         const photoUrls = app.photoUrls || [];
         const allPhotos = app.licenseUrl ? [app.licenseUrl, ...photoUrls] : photoUrls;
 
         this.setData({
+          isVenueDetail: false,
+          showApproveRejectButtons: app.status === 'pending',
           application: {
             id: app.id,
             type: app.type,
@@ -54,7 +108,7 @@ Page({
             licenseUrl: app.licenseUrl || '',
             allPhotos: allPhotos,
             status: app.status,
-            createdAt: formatDate(app.createdAt),
+            createdAt: this.formatDate(app.createdAt),
             region: this.extractRegion(app.address)
           }
         });
@@ -64,8 +118,12 @@ Page({
     } else {
       wx.showToast({ title: '获取申请信息失败', icon: 'none' });
     }
+  },
 
-    this.setData({ isLoading: false });
+  formatDate(dt) {
+    if (!dt) return '--';
+    const d = new Date(dt);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   },
 
   extractRegion(address) {

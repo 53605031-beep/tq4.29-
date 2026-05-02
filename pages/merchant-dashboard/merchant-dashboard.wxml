@@ -24,6 +24,9 @@
       <view class="icon-btn icon-btn-bell" bindtap="onNotifyTap">
         <image class="icon-img" src="/images/icons/icon-bell.svg" mode="aspectFit" />
       </view>
+      <view class="icon-btn" bindtap="onCheckProducts" style="margin-right: 10rpx;">
+        <text style="font-size: 24rpx;">检查</text>
+      </view>
       <view class="avatar-ring">
         <image class="avatar-img" src="{{userAvatar}}" mode="aspectFill" />
       </view>
@@ -38,16 +41,16 @@
 
       <!-- 统计卡片区 -->
       <view class="stats-grid">
-        <view class="stat-card stat-card-white">
+        <view class="stat-card stat-card-white" bindtap="onUserQuery">
           <view class="stat-body">
-            <text class="stat-label">INVENTORY VALUE</text>
-            <text class="stat-value">¥{{inventoryValue}}</text>
+            <text class="stat-label">USER QUERY</text>
+            <text class="stat-value">商家运营对比</text>
             <view class="stat-tags">
-              <text class="tag tag-tertiary">运营中</text>
-              <text class="tag tag-secondary">库存充足</text>
+              <text class="tag tag-primary">按月查询</text>
+              <text class="tag tag-secondary">自定义</text>
             </view>
           </view>
-          <image class="stat-watermark" src="/images/icons/icon-analytics.svg" mode="aspectFit" />
+          <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
         </view>
 
         <view class="stat-card stat-card-gradient">
@@ -113,6 +116,11 @@
       <view class="scroll-footer-spacer"></view>
     </view>
   </scroll-view>
+
+  <!-- 调试按钮 -->
+  <view class="fab fab-check" bindtap="onCheckProducts">
+    <text class="fab-text">检查商品</text>
+  </view>
 
   <!-- 右下角新增按钮 -->
   <view class="fab" bindtap="onAddProduct">

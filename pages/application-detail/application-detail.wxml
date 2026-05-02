@@ -5,14 +5,15 @@
       <view class="icon-btn" bindtap="onMenuTap">
         <image class="icon-img" src="/images/icons/icon-arrow-left.svg" mode="aspectFit" />
       </view>
-      <text class="top-title">申请详情</text>
+      <text class="top-title">{{isVenueDetail ? '球房详情' : '申请详情'}}</text>
     </view>
-    <view class="top-bar-right">
-      <view class="status-badge">
-        <view class="status-dot"></view>
-        <text class="status-text">待审核</text>
+    <!-- 球房详情不显示状态徽章 -->
+      <view class="top-bar-right" wx:if="{{!isVenueDetail}}">
+        <view class="status-badge">
+          <view class="status-dot"></view>
+          <text class="status-text">{{application.status === 'pending' ? '待审核' : application.status === 'approved' ? '已通过' : '已拒绝'}}</text>
+        </view>
       </view>
-    </view>
   </view>
 
   <scroll-view class="main-scroll" scroll-y>
@@ -56,8 +57,8 @@
         </view>
       </view>
 
-      <!-- 申请信息 -->
-      <view class="section-card">
+      <!-- 申请信息（仅申请详情显示） -->
+      <view class="section-card" wx:if="{{!isVenueDetail}}">
         <view class="section-header">
           <view class="section-icon-wrap section-icon-blue">
             <image class="section-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
@@ -77,6 +78,52 @@
         <view class="info-row">
           <view class="info-item info-item-full">
             <text class="info-label">申请时间</text>
+            <text class="info-value">{{application.createdAt}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 球房信息（仅球房详情显示） -->
+      <view class="section-card" wx:if="{{isVenueDetail}}">
+        <view class="section-header">
+          <view class="section-icon-wrap section-icon-blue">
+            <image class="section-icon" src="/images/icons/icon-info.svg" mode="aspectFit" />
+          </view>
+          <text class="section-title">球房信息</text>
+        </view>
+        <view class="info-row">
+          <view class="info-item">
+            <text class="info-label">数据来源</text>
+            <text class="info-value">{{application.source === 'merchant' ? '商家入驻' : '玩家添加'}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">所属区域</text>
+            <text class="info-value">{{application.region}}</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item">
+            <text class="info-label">运动类型</text>
+            <text class="info-value">{{application.sportType}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">营业时间</text>
+            <text class="info-value">{{application.openTime}}-{{application.closeTime}}</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item">
+            <text class="info-label">总场次</text>
+            <text class="info-value">{{application.matchCount}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">完赛率</text>
+            <text class="info-value">{{application.completionRate}}%</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item info-item-full">
+            <text class="info-label">入驻时间</text>
             <text class="info-value">{{application.createdAt}}</text>
           </view>
         </view>
@@ -110,8 +157,8 @@
         </view>
       </view>
 
-      <!-- 操作按钮 -->
-      <view class="action-section">
+      <!-- 操作按钮（仅申请详情显示） -->
+      <view class="action-section" wx:if="{{!isVenueDetail && showApproveRejectButtons}}">
         <view class="action-btn action-btn-reject" bindtap="onReject">
           <image class="action-icon" src="/images/icons/icon-close.svg" mode="aspectFit" />
           <text class="action-text">拒绝申请</text>

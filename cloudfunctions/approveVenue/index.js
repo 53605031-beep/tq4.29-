@@ -6,7 +6,7 @@ const db = cloud.database();
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
   const { OPENID } = wxContext;
-  const { applicationId, approved, type } = event;
+  const { applicationId, approved, type, reason } = event;
 
   // 写入通知（内部函数，直接使用当前上下文的 OPENID）
   async function addNotification(data) {
@@ -60,6 +60,7 @@ exports.main = async (event, context) => {
           status: approved ? 'approved' : 'rejected',
           reviewedAt: db.serverDate(),
           reviewedBy: OPENID,
+          rejectReason: reason || '',
           updatedAt: db.serverDate()
         }
       });
@@ -71,7 +72,7 @@ exports.main = async (event, context) => {
         title: approved ? '商家入驻审核通过' : '商家入驻审核未通过',
         content: approved
           ? `恭喜！您的商家入驻申请已审核通过，球房"${app.hallName}"已成功创建。`
-          : `抱歉，您的商家入驻申请未通过审核，请重新提交或联系管理员。`,
+          : `抱歉，您的商家入驻申请未通过审核。原因：${reason || '未说明'}，请重新提交或联系管理员。`,
         relatedId: applicationId,
         relatedType: 'merchant_application'
       });
@@ -87,6 +88,7 @@ exports.main = async (event, context) => {
         if (existingVenue.data.length > 0) {
           // 关联已有 venue，补充商家信息
           venueId = existingVenue.data[0]._id;
+          const existingStats = existingVenue.data[0].stats || {};
           await db.collection('venues').doc(venueId).update({
             data: {
               phone: app.phone,
@@ -97,6 +99,17 @@ exports.main = async (event, context) => {
               approved: true,
               approvedAt: db.serverDate(),
               approvedBy: OPENID,
+              stats: existingStats.matchTotal !== undefined ? existingStats : {
+                matchTotal: 0,
+                matchTotalGrowth: 0,
+                completionRate: 0,
+                matchFrequency: 0,
+                avgWaitTime: 0,
+                responseRate: 0,
+                mintBeanRate: 0,
+                avgReputation: 0,
+                weeklyRetention: [0, 0, 0, 0]
+              },
               updatedAt: db.serverDate()
             }
           });
@@ -120,6 +133,17 @@ exports.main = async (event, context) => {
               approvedBy: OPENID,
               applicantId: app.applicantId,
               merchantApplicationId: applicationId,
+              stats: {
+                matchTotal: 0,
+                matchTotalGrowth: 0,
+                completionRate: 0,
+                matchFrequency: 0,
+                avgWaitTime: 0,
+                responseRate: 0,
+                mintBeanRate: 0,
+                avgReputation: 0,
+                weeklyRetention: [0, 0, 0, 0]
+              },
               createdAt: db.serverDate(),
               updatedAt: db.serverDate()
             }
@@ -166,6 +190,7 @@ exports.main = async (event, context) => {
           status: approved ? 'approved' : 'rejected',
           reviewedAt: db.serverDate(),
           reviewedBy: OPENID,
+          rejectReason: reason || '',
           updatedAt: db.serverDate()
         }
       });
@@ -177,7 +202,7 @@ exports.main = async (event, context) => {
         title: approved ? '球房添加审核通过' : '球房添加审核未通过',
         content: approved
           ? `恭喜！您提交的新球房"${app.name}"已审核通过。`
-          : `抱歉，您提交的新球房"${app.name}"未通过审核，请重新提交或联系管理员。`,
+          : `抱歉，您提交的新球房"${app.name}"未通过审核。原因：${reason || '未说明'}，请重新提交或联系管理员。`,
         relatedId: applicationId,
         relatedType: 'venue_application'
       });
@@ -193,6 +218,7 @@ exports.main = async (event, context) => {
         if (existingVenue.data.length > 0) {
           // 关联已有 venue
           venueId = existingVenue.data[0]._id;
+          const existingStats = existingVenue.data[0].stats || {};
           await db.collection('venues').doc(venueId).update({
             data: {
               phone: app.phone,
@@ -204,6 +230,17 @@ exports.main = async (event, context) => {
               approved: true,
               approvedAt: db.serverDate(),
               approvedBy: OPENID,
+              stats: existingStats.matchTotal !== undefined ? existingStats : {
+                matchTotal: 0,
+                matchTotalGrowth: 0,
+                completionRate: 0,
+                matchFrequency: 0,
+                avgWaitTime: 0,
+                responseRate: 0,
+                mintBeanRate: 0,
+                avgReputation: 0,
+                weeklyRetention: [0, 0, 0, 0]
+              },
               updatedAt: db.serverDate()
             }
           });
@@ -227,6 +264,17 @@ exports.main = async (event, context) => {
               approvedBy: OPENID,
               applicantId: app.applicantId,
               venueApplicationId: applicationId,
+              stats: {
+                matchTotal: 0,
+                matchTotalGrowth: 0,
+                completionRate: 0,
+                matchFrequency: 0,
+                avgWaitTime: 0,
+                responseRate: 0,
+                mintBeanRate: 0,
+                avgReputation: 0,
+                weeklyRetention: [0, 0, 0, 0]
+              },
               createdAt: db.serverDate(),
               updatedAt: db.serverDate()
             }

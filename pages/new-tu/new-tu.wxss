@@ -696,11 +696,12 @@
 
 .celebration-btn {
   width: 100%;
-  padding: 24rpx;
+  padding: 24rpx 0;
   border-radius: 40rpx;
   text-align: center;
   font-size: 28rpx;
   font-weight: 600;
+  box-sizing: border-box;
 }
 
 .celebration-btn.primary {
