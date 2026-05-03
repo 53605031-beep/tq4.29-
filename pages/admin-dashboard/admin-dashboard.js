@@ -489,31 +489,104 @@ Page({
     const venue = this.data.venues.find(v => v.id === id);
     if (!venue) return;
 
-    const statusMap = {
-      'active': ['查看详情', '下线球房', '联系球房'],
-      'offline': ['查看详情', '重新上线', '联系球房']
-    };
-    const itemList = statusMap[venue.status] || ['查看详情', '联系球房'];
+    const isMerchantVenue = venue.source === 'merchant';
+    let itemList;
+    if (isMerchantVenue) {
+      itemList =
+        venue.status === 'active'
+          ? ['查看详情', '下线球房', '删除测试商家', '联系球房']
+          : ['查看详情', '重新上线', '删除测试商家', '联系球房'];
+    } else {
+      itemList =
+        venue.status === 'active'
+          ? ['查看详情', '下线球房', '联系球房']
+          : ['查看详情', '重新上线', '联系球房'];
+    }
 
     wx.showActionSheet({
-      itemList: itemList,
+      itemList,
       success: (res) => {
-        if (res.tapIndex === 0) {
+        const idx = res.tapIndex;
+        if (idx === 0) {
           wx.navigateTo({
             url: `/pages/application-detail/application-detail?id=${id}&type=venue_detail`
           });
-        } else if (res.tapIndex === 1) {
-          if (venue.status === 'active') {
-            this.onOfflineVenue({ currentTarget: { dataset: { id } } });
-          } else {
-            this.onReactivateVenue({ currentTarget: { dataset: { id } } });
+          return;
+        }
+        if (isMerchantVenue) {
+          if (idx === 1) {
+            if (venue.status === 'active') {
+              this.onOfflineVenue({ currentTarget: { dataset: { id } } });
+            } else {
+              this.onReactivateVenue({ currentTarget: { dataset: { id } } });
+            }
+          } else if (idx === 2) {
+            this.onDeleteTestMerchantVenue(venue);
+          } else if (idx === 3) {
+            if (venue.phone) {
+              wx.makePhoneCall({ phoneNumber: venue.phone });
+            } else {
+              wx.showToast({ title: '暂无联系方式', icon: 'none' });
+            }
           }
-        } else if (res.tapIndex === 2) {
-          if (venue.phone) {
-            wx.makePhoneCall({ phoneNumber: venue.phone });
-          } else {
-            wx.showToast({ title: '暂无联系方式', icon: 'none' });
+        } else {
+          if (idx === 1) {
+            if (venue.status === 'active') {
+              this.onOfflineVenue({ currentTarget: { dataset: { id } } });
+            } else {
+              this.onReactivateVenue({ currentTarget: { dataset: { id } } });
+            }
+          } else if (idx === 2) {
+            if (venue.phone) {
+              wx.makePhoneCall({ phoneNumber: venue.phone });
+            } else {
+              wx.showToast({ title: '暂无联系方式', icon: 'none' });
+            }
           }
+        }
+      }
+    });
+  },
+
+  onDeleteTestMerchantVenue(venue) {
+    if (this.data.isProcessing) return;
+    if (!venue || venue.source !== 'merchant') {
+      wx.showToast({ title: '仅支持删除商家入驻球房', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '删除测试商家数据',
+      content: `将删除球房「${venue.name}」并解除商家绑定；商品会软删除（不在前台展示）；历史约局仍保留。此操作不可恢复，确定删除？`,
+      confirmText: '确定删除',
+      confirmColor: '#e54d42',
+      success: async (res) => {
+        if (!res.confirm) return;
+        this.setData({ isProcessing: true });
+        wx.showLoading({ title: '处理中...', mask: true });
+        try {
+          const result = await wx.cloud.callFunction({
+            name: 'manageVenue',
+            data: { action: 'adminRemoveMerchantVenue', venueId: venue.id }
+          });
+          wx.hideLoading();
+          if (result.result && result.result.success) {
+            wx.showToast({ title: '已删除', icon: 'success' });
+            this.loadMerchants();
+            this.loadStats();
+          } else {
+            wx.showToast({
+              title: result.result?.error || '删除失败',
+              icon: 'none',
+              duration: 3000
+            });
+          }
+        } catch (err) {
+          wx.hideLoading();
+          console.error('onDeleteTestMerchantVenue', err);
+          wx.showToast({ title: '网络异常', icon: 'none' });
+        } finally {
+          this.setData({ isProcessing: false });
         }
       }
     });

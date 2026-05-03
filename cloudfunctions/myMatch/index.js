@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { isRecruitingStale } = require('./matchExpiry');
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
@@ -128,10 +129,6 @@ async function getOngoingMatch(openId) {
  * 获取用户发起的招募中的球局
  */
 async function getHostedRecruitingMatch(openId) {
-  // 计算过期阈值（当前时间 + 30分钟缓冲）
-  const expireThreshold = new Date(new Date().getTime() + 30 * 60 * 1000);
-  const expireThresholdStr = `${expireThreshold.getFullYear()}-${String(expireThreshold.getMonth() + 1).padStart(2, '0')}-${String(expireThreshold.getDate()).padStart(2, '0')}T${String(expireThreshold.getHours()).padStart(2, '0')}:${String(expireThreshold.getMinutes()).padStart(2, '0')}:00`;
-
   const matchRes = await db.collection('matches')
     .where({
       hostId: openId,
@@ -147,8 +144,8 @@ async function getHostedRecruitingMatch(openId) {
 
   const match = matchRes.data[0];
 
-  // 如果是招募中且已过期，返回 null（前端不显示蓝色主卡片）
-  if (match.status === 'recruiting' && match.matchTime <= expireThresholdStr) {
+  // 招募中且已超过统一超时规则：不展示主卡片（与列表 / createMatch 惰性取消一致）
+  if (isRecruitingStale(match.matchTime, match.status)) {
     return { success: true, data: null };
   }
 

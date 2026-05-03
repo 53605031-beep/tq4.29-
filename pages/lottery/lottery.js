@@ -1,4 +1,5 @@
 const { getNavLayout } = require("../../utils/system.js");
+const { bumpProfileAfterLotteryDraw } = require("../../utils/bumpProfileAfterLotteryDraw.js");
 const lotteryApi = require("../../apis/lottery.js");
 
 Page({
@@ -375,6 +376,8 @@ Page({
         const drawTime = result.data.drawTime || new Date().toISOString();
         const nextDrawTime = result.data.nextDrawTime;
         const fragmentsEarned = result.data.fragmentsEarned || 0;
+        const pointsEarned = result.data.pointsEarned || 0;
+        bumpProfileAfterLotteryDraw(pointsEarned);
 
         const drawResult = {
           position: card.position,

@@ -6,7 +6,8 @@ Page({
     statusBarHeight: 20,
     vouchers: [],
     lotteryFragments: 0,
-    totalScore: 0
+    mintBeans: 0,
+    mintBeansThisMonth: 0
   },
 
   onLoad() {
@@ -26,8 +27,10 @@ Page({
       if (res.success && res.data) {
         const vouchers = res.data.vouchers || [];
         const lotteryFragments = res.data.lotteryFragments || 0;
-        const totalScore = res.data.totalScore || 0;
-        this.setData({ vouchers, lotteryFragments, totalScore });
+        const mintBeans = res.data.mintBeans != null ? res.data.mintBeans : 0;
+        const mintBeansThisMonth =
+          res.data.mintBeansThisMonth != null ? res.data.mintBeansThisMonth : 0;
+        this.setData({ vouchers, lotteryFragments, mintBeans, mintBeansThisMonth });
       }
     } catch (e) {
       console.error('加载宝物失败', e);

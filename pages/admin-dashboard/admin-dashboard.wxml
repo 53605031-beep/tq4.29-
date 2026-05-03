@@ -157,7 +157,7 @@
                     <text class="btn-reject-text">驳回</text>
                   </view>
                 </view>
-                <view class="more-btn" bindtap="onMoreApplication" data-id="{{item.id}}">
+                <view class="more-btn" catchtap="onMoreApplication" data-id="{{item.id}}">
                   <image class="more-icon" src="/images/icons/icon-more.svg" mode="aspectFit" />
                 </view>
               </view>
@@ -211,10 +211,10 @@
                   <image class="join-icon" src="/images/icons/icon-calendar.svg" mode="aspectFit" />
                   <text class="join-text">入驻时间：{{item.joinDate}}</text>
                 </view>
-                <view wx:if="{{item.status === 'active'}}" class="more-btn" bindtap="onMoreVenue" data-id="{{item.id}}">
+                <view wx:if="{{item.status === 'active'}}" class="more-btn" catchtap="onMoreVenue" data-id="{{item.id}}">
                   <image class="more-icon" src="/images/icons/icon-more.svg" mode="aspectFit" />
                 </view>
-                <view wx:else class="btn-reactivate {{isProcessing ? 'btn-disabled' : ''}}" bindtap="onReactivateVenue" data-id="{{item.id}}">
+                <view wx:else class="btn-reactivate {{isProcessing ? 'btn-disabled' : ''}}" catchtap="onReactivateVenue" data-id="{{item.id}}">
                   <text class="btn-reactivate-text">重新上线</text>
                 </view>
               </view>

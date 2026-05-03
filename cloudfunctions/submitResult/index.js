@@ -128,9 +128,28 @@ exports.main = async (event, context) => {
           loserScore
         },
         endTime: db.serverDate(),
+        venueStatsCompletionApplied: true,
         updatedAt: db.serverDate()
       }
     });
+
+    // 球房维度：成局场次 + 完赛率（与 updateMatchStatus completed 口径一致，防重复依赖 venueStatsCompletionApplied）
+    if (venueId && !match.venueStatsCompletionApplied) {
+      const vRes = await transaction.collection('venues').doc(venueId).get();
+      if (vRes.data) {
+        const st = vRes.data.stats || {};
+        const matchTotal = (st.matchTotal || 0) + 1;
+        const matchesPlayed = Math.max(st.matchesPlayed || 0, 1);
+        const completionRate = Math.round((100 * matchTotal) / Math.max(1, matchesPlayed));
+        await transaction.collection('venues').doc(venueId).update({
+          data: {
+            'stats.matchTotal': matchTotal,
+            'stats.completionRate': completionRate,
+            updatedAt: db.serverDate()
+          }
+        });
+      }
+    }
 
     await transaction.collection('match-results').add({
       data: {

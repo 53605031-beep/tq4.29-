@@ -466,8 +466,67 @@
   color: #135da0;
 }
 
+.agreement-consent-block {
+  padding-top: 48rpx;
+}
+
+.agreement-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 0 8rpx;
+}
+
+.agreement-check-wrap {
+  flex-shrink: 0;
+  padding-top: 4rpx;
+}
+
+.agreement-check {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 10rpx;
+  border: 3rpx solid rgba(19, 93, 160, 0.35);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+.agreement-check-on {
+  border-color: #135da0;
+  background-color: rgba(19, 93, 160, 0.12);
+}
+
+.agreement-check-mark {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #135da0;
+  line-height: 1;
+}
+
+.agreement-text-col {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.agreement-inline-label {
+  margin-right: 4rpx;
+}
+
+.agreement-inline-link {
+  color: #135da0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4rpx;
+}
+
 .submit-wrap {
-  padding-top: 80rpx;
+  padding-top: 40rpx;
 }
 
 .submit-btn {

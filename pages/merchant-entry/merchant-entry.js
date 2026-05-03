@@ -1,4 +1,5 @@
 const { getNavLayout, uploadImagesToCloud } = require("../../utils/system.js");
+const { MERCHANT_AGREEMENT_VERSION } = require("../../utils/merchantAgreement.js");
 const { submitMerchantApplication, getMyInfo, getMerchantApplications } = require("../../apis/user.js");
 
 const MAX_PHOTOS = 5;
@@ -19,7 +20,8 @@ Page({
     },
     photoPaths: [],
     licensePath: "",
-    isSubmitting: false
+    isSubmitting: false,
+    agreementAccepted: false
   },
 
   onLoad() {
@@ -91,6 +93,14 @@ Page({
         });
       }
     }, 300);
+  },
+
+  onToggleAgreement() {
+    this.setData({ agreementAccepted: !this.data.agreementAccepted });
+  },
+
+  onOpenAgreement() {
+    wx.navigateTo({ url: "/pages/merchant-agreement/merchant-agreement" });
   },
 
   onChooseLocation() {
@@ -192,6 +202,10 @@ Page({
       wx.showToast({ title: "手机号格式不正确，请重新填写", icon: "none" });
       return;
     }
+    if (!this.data.agreementAccepted) {
+      wx.showToast({ title: "请先阅读并同意《商家入驻申请同意条款》", icon: "none" });
+      return;
+    }
 
     if (this.data.isSubmitting) return;
     this.setData({ isSubmitting: true });
@@ -266,7 +280,9 @@ Page({
         phone: phone.trim(),
         location: location || null,
         photoUrls,
-        licenseUrl
+        licenseUrl,
+        agreementVersion: MERCHANT_AGREEMENT_VERSION,
+        agreementAcceptedAt: new Date().toISOString()
       });
 
       if (res && res.success) {

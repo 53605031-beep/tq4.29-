@@ -215,28 +215,6 @@
   gap: 24rpx;
 }
 
-.add-venue-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  width: 100%;
-  padding: 24rpx 0;
-  background-color: #e6e8ea;
-  border-radius: 24rpx;
-}
-
-.add-icon {
-  width: 36rpx;
-  height: 36rpx;
-}
-
-.add-venue-text {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #595c5d;
-}
-
 .confirm-btn {
   width: 100%;
   padding: 32rpx 0;

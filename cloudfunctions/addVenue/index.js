@@ -45,6 +45,7 @@ exports.main = async (event, context) => {
 
     // 如果是自动审核通过，同时在 venues 集合中创建记录
     if (autoApproved) {
+      // 默认 stats 与 manageVenue/venueMetrics.js 中 cloneDefaultVenueStats 保持一致（便于列表/详情统一读 stats）
       await db.collection('venues').add({
         data: {
           name: venueData.name,
@@ -59,6 +60,18 @@ exports.main = async (event, context) => {
           approved: true,
           approvedAt: db.serverDate(),
           approvedBy: OPENID,
+          stats: {
+            matchesPlayed: 0,
+            matchTotal: 0,
+            matchTotalGrowth: 0,
+            completionRate: 0,
+            matchFrequency: 0,
+            avgWaitTime: 0,
+            responseRate: 0,
+            mintBeanRate: 0,
+            avgReputation: 0,
+            weeklyRetention: [0, 0, 0, 0]
+          },
           createdAt: db.serverDate(),
           updatedAt: db.serverDate()
         }

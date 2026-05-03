@@ -12,6 +12,7 @@
     "pages/application-list/application-list",
     "pages/application-detail/application-detail",
     "pages/merchant-entry/merchant-entry",
+    "pages/merchant-agreement/merchant-agreement",
     "pages/settlement/settlement",
     "pages/match-waiting/match-waiting",
     "pages/add-venue/add-venue",

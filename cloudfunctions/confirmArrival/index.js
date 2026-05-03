@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
@@ -62,6 +63,18 @@ exports.main = async (event, context) => {
           updatedAt: db.serverDate()
         }
       });
+      if (match.venueId) {
+        try {
+          await db.collection('venues').doc(match.venueId).update({
+            data: {
+              'stats.matchesPlayed': _.inc(1),
+              updatedAt: db.serverDate()
+            }
+          });
+        } catch (e) {
+          console.error('confirmArrival venue matchesPlayed', match.venueId, e && e.message);
+        }
+      }
       return {
         success: true,
         data: {

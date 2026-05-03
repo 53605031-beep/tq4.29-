@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { cloneDefaultVenueStats } = require('./venueMetrics');
 
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
@@ -99,17 +100,7 @@ exports.main = async (event, context) => {
               approved: true,
               approvedAt: db.serverDate(),
               approvedBy: OPENID,
-              stats: existingStats.matchTotal !== undefined ? existingStats : {
-                matchTotal: 0,
-                matchTotalGrowth: 0,
-                completionRate: 0,
-                matchFrequency: 0,
-                avgWaitTime: 0,
-                responseRate: 0,
-                mintBeanRate: 0,
-                avgReputation: 0,
-                weeklyRetention: [0, 0, 0, 0]
-              },
+              stats: existingStats.matchTotal !== undefined ? existingStats : cloneDefaultVenueStats(),
               updatedAt: db.serverDate()
             }
           });
@@ -133,17 +124,7 @@ exports.main = async (event, context) => {
               approvedBy: OPENID,
               applicantId: app.applicantId,
               merchantApplicationId: applicationId,
-              stats: {
-                matchTotal: 0,
-                matchTotalGrowth: 0,
-                completionRate: 0,
-                matchFrequency: 0,
-                avgWaitTime: 0,
-                responseRate: 0,
-                mintBeanRate: 0,
-                avgReputation: 0,
-                weeklyRetention: [0, 0, 0, 0]
-              },
+              stats: cloneDefaultVenueStats(),
               createdAt: db.serverDate(),
               updatedAt: db.serverDate()
             }
@@ -230,17 +211,7 @@ exports.main = async (event, context) => {
               approved: true,
               approvedAt: db.serverDate(),
               approvedBy: OPENID,
-              stats: existingStats.matchTotal !== undefined ? existingStats : {
-                matchTotal: 0,
-                matchTotalGrowth: 0,
-                completionRate: 0,
-                matchFrequency: 0,
-                avgWaitTime: 0,
-                responseRate: 0,
-                mintBeanRate: 0,
-                avgReputation: 0,
-                weeklyRetention: [0, 0, 0, 0]
-              },
+              stats: existingStats.matchTotal !== undefined ? existingStats : cloneDefaultVenueStats(),
               updatedAt: db.serverDate()
             }
           });
@@ -264,17 +235,7 @@ exports.main = async (event, context) => {
               approvedBy: OPENID,
               applicantId: app.applicantId,
               venueApplicationId: applicationId,
-              stats: {
-                matchTotal: 0,
-                matchTotalGrowth: 0,
-                completionRate: 0,
-                matchFrequency: 0,
-                avgWaitTime: 0,
-                responseRate: 0,
-                mintBeanRate: 0,
-                avgReputation: 0,
-                weeklyRetention: [0, 0, 0, 0]
-              },
+              stats: cloneDefaultVenueStats(),
               createdAt: db.serverDate(),
               updatedAt: db.serverDate()
             }

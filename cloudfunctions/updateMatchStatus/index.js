@@ -80,7 +80,44 @@ exports.main = async (event, context) => {
       updateData.endTime = db.serverDate();
     }
 
+    // 球房统计：成局（仅走 updateMatchStatus 的 completed、且未在 submitResult 中记过时）
+    if (status === 'completed' && match.venueId && !match.venueStatsCompletionApplied) {
+      try {
+        const vRes = await db.collection('venues').doc(match.venueId).get();
+        if (vRes.data) {
+          const st = vRes.data.stats || {};
+          const matchTotal = (st.matchTotal || 0) + 1;
+          const matchesPlayed = Math.max(st.matchesPlayed || 0, 1);
+          const completionRate = Math.round((100 * matchTotal) / Math.max(1, matchesPlayed));
+          await db.collection('venues').doc(match.venueId).update({
+            data: {
+              'stats.matchTotal': matchTotal,
+              'stats.completionRate': completionRate,
+              updatedAt: db.serverDate()
+            }
+          });
+          updateData.venueStatsCompletionApplied = true;
+        }
+      } catch (e) {
+        console.error('updateMatchStatus venue completed stats', match.venueId, e && e.message);
+      }
+    }
+
     await db.collection('matches').doc(matchId).update({ data: updateData });
+
+    // 球房统计：进入 playing 时增加「开局」计数（满员直开 / 到场开局见 joinMatch、confirmArrival）
+    if (status === 'playing' && match.venueId) {
+      try {
+        await db.collection('venues').doc(match.venueId).update({
+          data: {
+            'stats.matchesPlayed': _.inc(1),
+            updatedAt: db.serverDate()
+          }
+        });
+      } catch (e) {
+        console.error('updateMatchStatus venue matchesPlayed', match.venueId, e && e.message);
+      }
+    }
 
     return {
       success: true,

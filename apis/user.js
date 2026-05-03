@@ -208,7 +208,7 @@ async function getVenueList(options = {}) {
 
 /**
  * 提交商家入驻申请
- * @param {Object} data - { hallName, address, contactName, phone, location, photoUrls, licenseUrl }
+ * @param {Object} data - { hallName, address, contactName, phone, location, photoUrls, licenseUrl, agreementVersion, agreementAcceptedAt }
  */
 async function submitMerchantApplication(data = {}) {
   let lastError;

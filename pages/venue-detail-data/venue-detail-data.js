@@ -5,6 +5,7 @@ Page({
     statusBarHeight: 20,
     venueId: '',
     isLoading: true,
+    loadError: '',
     venueData: {},
     retentionData: [
       { label: '第1周', value: 45, isCurrent: false },
@@ -28,7 +29,7 @@ Page({
   },
 
   async loadVenueData(venueId) {
-    this.setData({ isLoading: true });
+    this.setData({ isLoading: true, loadError: '' });
 
     try {
       const res = await wx.cloud.callFunction({
@@ -56,38 +57,41 @@ Page({
             adminName: data.adminName ?? '陈经理',
             photoUrl: data.photoUrl ?? ''
           },
-          isLoading: false
+          isLoading: false,
+          loadError: ''
         });
       } else {
-        this.loadMockData();
+        const msg =
+          (res.result && res.result.error) ||
+          '数据加载失败，请稍后重试';
+        console.error('loadVenueData 云函数未成功:', res.result);
+        this.setData({
+          isLoading: false,
+          loadError: msg,
+          venueData: {}
+        });
       }
     } catch (err) {
       console.error('loadVenueData error:', err);
-      this.loadMockData();
+      const msg =
+        err.message ||
+        err.errMsg ||
+        '网络异常，请检查网络后重试';
+      this.setData({
+        isLoading: false,
+        loadError: msg,
+        venueData: {}
+      });
     }
   },
 
-  loadMockData() {
-    this.setData({
-      venueData: {
-        id: this.data.venueId,
-        name: '星辰台球俱乐部',
-        status: 'active',
-        monthlyScore: 9.8,
-        matchTotal: 0,
-        matchTotalGrowth: 0,
-        completionRate: 0,
-        matchFrequency: 0,
-        avgWaitTime: 0,
-        responseRate: 0,
-        mintBeanRate: 0,
-        avgReputation: 0,
-        weeklyRetention: this.data.retentionData,
-        adminName: '陈经理',
-        photoUrl: ''
-      },
-      isLoading: false
-    });
+  onRetryLoad() {
+    const vid = this.data.venueId;
+    if (!vid) {
+      wx.showToast({ title: '参数错误', icon: 'none' });
+      return;
+    }
+    this.loadVenueData(vid);
   },
 
   onBack() {

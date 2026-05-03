@@ -32,8 +32,10 @@ Page({
       location: null
     },
     timeOptions: [],
+    timeValues: [],
     selectedTimeIndex: -1,
     selectedTimeText: "",
+    selectedMatchTime: "",
     currentGameType: 1,
     currentFormat: 5,
     currentPayType: 1,
@@ -78,42 +80,48 @@ Page({
 
   initTimeOptions() {
     const now = new Date();
-    let currentHour = now.getHours();
-    let currentMinute = now.getMinutes();
-    
-    // 向上取整到下一个15分钟
-    let startMinute = Math.ceil(currentMinute / 15) * 15;
-    
-    // 如果分钟数取整后超过60，小时+1
-    if (startMinute >= 60) {
-      currentHour += 1;
-      startMinute = 0;
+    let curH = now.getHours();
+    let curM = now.getMinutes();
+    let startM = Math.ceil(curM / 15) * 15;
+    if (startM >= 60) {
+      curH += 1;
+      startM = 0;
     }
-    
+    let t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), curH, startM, 0, 0);
+    if (t.getTime() < now.getTime()) {
+      t = new Date(t.getTime() + 15 * 60 * 1000);
+    }
+
+    const end = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const y0 = now.getFullYear();
+    const mo0 = now.getMonth();
+    const d0 = now.getDate();
+
     const timeOptions = [];
-    
-    // 计算总分钟数（从0:00开始）
-    let startTotalMinutes = currentHour * 60 + startMinute;
-    const endTotalMinutes = 23 * 60 + 45; // 23:45
-    
-    // 如果已经超过23:45，从0:00开始生成到23:45
-    if (startTotalMinutes > endTotalMinutes) {
-      startTotalMinutes = 0;
+    const timeValues = [];
+
+    const slotMs = 15 * 60 * 1000;
+    while (t.getTime() <= end.getTime()) {
+      const isOtherDay = t.getFullYear() !== y0 || t.getMonth() !== mo0 || t.getDate() !== d0;
+      const prefix = isOtherDay ? "明天" : "今天";
+      const hh = String(t.getHours()).padStart(2, "0");
+      const mm = String(t.getMinutes()).padStart(2, "0");
+      timeOptions.push(`${prefix} ${hh}:${mm}`);
+
+      const y = t.getFullYear();
+      const mo = String(t.getMonth() + 1).padStart(2, "0");
+      const d = String(t.getDate()).padStart(2, "0");
+      timeValues.push(`${y}-${mo}-${d}T${hh}:${mm}:00`);
+
+      t = new Date(t.getTime() + slotMs);
     }
-    
-    // 从起始时间开始，每隔15分钟生成一个选项
-    for (let totalMin = startTotalMinutes; totalMin <= endTotalMinutes; totalMin += 15) {
-      const h = Math.floor(totalMin / 60);
-      const m = totalMin % 60;
-      const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      timeOptions.push(timeStr);
-    }
-    
-    // 生成时间选项，不自动选中
+
     this.setData({
       timeOptions,
+      timeValues,
       selectedTimeIndex: -1,
-      selectedTimeText: ""
+      selectedTimeText: "",
+      selectedMatchTime: ""
     });
   },
 
@@ -139,11 +147,13 @@ Page({
   },
 
   onTimeChange(e) {
-    const index = e.detail.value;
-    if (index >= 0 && this.data.timeOptions[index]) {
+    const index = Number(e.detail.value);
+    const { timeOptions, timeValues } = this.data;
+    if (index >= 0 && timeOptions[index]) {
       this.setData({
         selectedTimeIndex: index,
-        selectedTimeText: this.data.timeOptions[index]
+        selectedTimeText: timeOptions[index],
+        selectedMatchTime: timeValues[index] || ""
       });
       this.checkCanSubmit();
     }
@@ -191,7 +201,7 @@ Page({
       return;
     }
 
-    const { venue, selectedTimeText, currentFormat, currentPayType } = this.data;
+    const { venue, selectedTimeText, selectedMatchTime, currentFormat, currentPayType } = this.data;
     if (!venue.name || !selectedTimeText) return;
 
     const payTypeMap = { 1: 'loser_pays', 2: 'aa', 3: 'host' };
@@ -199,14 +209,18 @@ Page({
 
     this.setData({ isPublishing: true });
 
-    const now = new Date();
-    const [hour, minute] = selectedTimeText.split(':');
-    const y = now.getFullYear();
-    const mo = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    const h = String(parseInt(hour)).padStart(2, '0');
-    const mi = String(parseInt(minute)).padStart(2, '0');
-    const matchTime = `${y}-${mo}-${d}T${h}:${mi}:00`;
+    let matchTime = selectedMatchTime;
+    if (!matchTime) {
+      const now = new Date();
+      const part = (selectedTimeText || "").replace(/^今天\s+|^明天\s+/, "");
+      const [hour, minute] = part.split(":");
+      const y = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const h = String(parseInt(hour, 10)).padStart(2, "0");
+      const mi = String(parseInt(minute, 10)).padStart(2, "0");
+      matchTime = `${y}-${mo}-${d}T${h}:${mi}:00`;
+    }
 
     const res = await createMatch({
       venueId: venue.id || '',

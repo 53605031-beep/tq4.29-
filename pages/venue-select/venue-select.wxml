@@ -68,12 +68,8 @@
       </view>
     </view>
 
-    <!-- 底部按钮 -->
+    <!-- 底部按钮（玩家「添加球房」入口已关闭，仅保留确认选择） -->
     <view class="bottom-actions">
-      <view class="add-venue-btn" bindtap="onAddVenue">
-        <image class="add-icon" src="/images/icons/icon-location-primary.svg" mode="aspectFit" />
-        <text class="add-venue-text">添加球房</text>
-      </view>
       <view class="confirm-btn" bindtap="onConfirm">
         <text class="confirm-btn-text">确认选择</text>
       </view>

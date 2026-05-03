@@ -97,10 +97,6 @@ Page({
     wx.navigateBack();
   },
 
-  onAddVenue() {
-    wx.navigateTo({ url: "/pages/add-venue/add-venue" });
-  },
-
   onRefresh() {
     this.loadVenues();
   }

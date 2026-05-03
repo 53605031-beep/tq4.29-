@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { readVenueOperationalMetrics } = require('./venueMetrics');
 
 /**
  * action:
@@ -10,6 +11,7 @@ const db = cloud.database();
  *   getAllVenues     - 获取所有场地列表（管理员）
  *   updateVenueStatus - 更新场地状态（管理员）
  *   getVenueDetail   - 获取球房详情（管理员）
+ *   adminRemoveMerchantVenue - 删除测试商家球房（仅管理员、仅 source=merchant）
  */
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
@@ -36,6 +38,9 @@ exports.main = async (event, context) => {
     }
     if (action === 'updateVenueStatus') {
       return await handleUpdateVenueStatus(OPENID, event);
+    }
+    if (action === 'adminRemoveMerchantVenue') {
+      return await handleAdminRemoveMerchantVenue(OPENID, event);
     }
 
     return { success: false, error: '未知操作' };
@@ -153,8 +158,9 @@ async function handleGetAllVenues() {
       });
     });
 
-    // 已入驻/已下线球房
+    // 已入驻/已下线球房（场次/完赛率统一走 stats，见 venueMetrics.js）
     venuesRes.data.forEach(v => {
+      const metrics = readVenueOperationalMetrics(v);
       allItems.push({
         id: v._id,
         type: 'venue',
@@ -165,8 +171,8 @@ async function handleGetAllVenues() {
         source: v.source === 'venue_add' ? 'venue-add' : (v.source || 'venue-add'),
         status: v.status || 'active',
         approved: v.approved || false,
-        matchCount: v.matchCount || 0,
-        completionRate: v.completionRate || 0,
+        matchCount: metrics.matchCount,
+        completionRate: metrics.completionRate,
         joinDate: v.createdAt,
         openTime: v.openTime || '09:00',
         closeTime: v.closeTime || '23:00',
@@ -197,6 +203,7 @@ async function handleGetVenueDetail(OPENID, event) {
   }
 
   const venue = venueRes.data;
+  const metrics = readVenueOperationalMetrics(venue);
   return {
     success: true,
     data: {
@@ -209,8 +216,8 @@ async function handleGetVenueDetail(OPENID, event) {
       licenseUrl: venue.licenseUrl || '',
       source: venue.source === 'venue_add' ? 'venue-add' : (venue.source || 'venue-add'),
       status: venue.status || 'active',
-      matchCount: venue.matchCount || 0,
-      completionRate: venue.completionRate || 0,
+      matchCount: metrics.matchCount,
+      completionRate: metrics.completionRate,
       openTime: venue.openTime || '09:00',
       closeTime: venue.closeTime || '23:00',
       sportType: venue.sportType || '台球',
@@ -235,16 +242,7 @@ async function handleGetVenueDetailData(OPENID, event) {
 
   const venue = venueRes.data;
   const stats = venue.stats || {};
-
-  console.log('=== getVenueDetailData DEBUG ===');
-  console.log('venueId:', venueId);
-  console.log('venue.name:', venue.name);
-  console.log('venue.matchCount:', venue.matchCount);
-  console.log('venue.completionRate:', venue.completionRate);
-  console.log('stats:', JSON.stringify(stats));
-  console.log('final matchTotal:', stats.matchTotal ?? venue.matchTotal ?? venue.matchCount ?? 0);
-  console.log('final completionRate:', stats.completionRate ?? venue.completionRate ?? 0);
-  console.log('=== DEBUG END ===');
+  const metrics = readVenueOperationalMetrics(venue);
 
   return {
     success: true,
@@ -253,9 +251,9 @@ async function handleGetVenueDetailData(OPENID, event) {
       name: venue.name ?? '未知球房',
       status: venue.status ?? 'active',
       monthlyScore: stats.monthlyScore ?? venue.monthlyScore ?? 9.8,
-      matchTotal: stats.matchTotal ?? venue.matchTotal ?? venue.matchCount ?? 0,
+      matchTotal: metrics.matchCount,
       matchTotalGrowth: stats.matchTotalGrowth ?? venue.matchTotalGrowth ?? 0,
-      completionRate: stats.completionRate ?? venue.completionRate ?? 0,
+      completionRate: metrics.completionRate,
       matchFrequency: stats.matchFrequency ?? venue.matchFrequency ?? 0,
       avgWaitTime: stats.avgWaitTime ?? venue.avgWaitTime ?? 0,
       responseRate: stats.responseRate ?? venue.responseRate ?? 0,
@@ -305,8 +303,98 @@ async function handleUpdateVenueStatus(OPENID, event) {
   return { success: true, data: { status, statusText: statusMap[status] } };
 }
 
+async function assertUserIsAdmin(OPENID) {
+  const res = await db.collection('users').where({ userId: OPENID }).limit(1).get();
+  if (!res.data.length) {
+    return { ok: false, error: '用户不存在' };
+  }
+  const user = res.data[0];
+  if (user.role === 'admin' || user.isAdmin === true) {
+    return { ok: true };
+  }
+  return { ok: false, error: '仅管理员可执行此操作' };
+}
+
+/**
+ * 删除「商家入驻」测试球房：软删商品、解除商家身份、物理删除 venues；历史 matches 保留。
+ */
+async function handleAdminRemoveMerchantVenue(OPENID, event) {
+  const admin = await assertUserIsAdmin(OPENID);
+  if (!admin.ok) {
+    return { success: false, error: admin.error };
+  }
+
+  const { venueId } = event;
+  if (!venueId) {
+    return { success: false, error: '缺少球房ID' };
+  }
+
+  const venueRes = await db.collection('venues').doc(venueId).get();
+  if (!venueRes.data) {
+    return { success: false, error: '球房不存在' };
+  }
+  const venue = venueRes.data;
+  if (venue.source !== 'merchant') {
+    return {
+      success: false,
+      error: '仅可删除「商家入驻」来源的球房；玩家添加的球房请使用下线，勿物理删除'
+    };
+  }
+
+  const activeRes = await db.collection('matches')
+    .where({
+      venueId,
+      status: db.command.in(['recruiting', 'waiting', 'playing'])
+    })
+    .limit(1)
+    .get();
+
+  if (activeRes.data.length > 0) {
+    return {
+      success: false,
+      error: '该球房仍有进行中的约局，请先结束或取消后再删除'
+    };
+  }
+
+  try {
+    await db.collection('products').where({ venueId }).update({
+      data: {
+        deleted: true,
+        updatedAt: db.serverDate()
+      }
+    });
+  } catch (e) {
+    console.error('adminRemoveMerchantVenue products', e);
+    return { success: false, error: '软删商品失败：' + (e.message || '请稍后重试') };
+  }
+
+  try {
+    await db.collection('users').where({ merchantVenueId: venueId }).update({
+      data: {
+        isMerchant: false,
+        merchantVenueId: '',
+        merchantApplicationId: '',
+        updatedAt: db.serverDate()
+      }
+    });
+  } catch (e) {
+    console.error('adminRemoveMerchantVenue users', e);
+    return { success: false, error: '解除商家身份失败，已中止删除' };
+  }
+
+  try {
+    await db.collection('venues').doc(venueId).remove();
+  } catch (e) {
+    console.error('adminRemoveMerchantVenue venue remove', e);
+    return { success: false, error: e.message || '删除球房失败' };
+  }
+
+  return { success: true, data: { venueId } };
+}
+
 // 批量初始化已有球房的 stats 字段（管理员操作，一次性执行）
 async function handleInitializeVenueStats(OPENID, event) {
+  const { cloneDefaultVenueStats } = require('./venueMetrics');
   try {
     const res = await db.collection('venues').get();
     const venues = res.data || [];
@@ -317,17 +405,7 @@ async function handleInitializeVenueStats(OPENID, event) {
       if (!venue.stats || venue.stats.matchTotal === undefined) {
         await db.collection('venues').doc(venue._id).update({
           data: {
-            stats: {
-              matchTotal: 0,
-              matchTotalGrowth: 0,
-              completionRate: 0,
-              matchFrequency: 0,
-              avgWaitTime: 0,
-              responseRate: 0,
-              mintBeanRate: 0,
-              avgReputation: 0,
-              weeklyRetention: [0, 0, 0, 0]
-            },
+            stats: cloneDefaultVenueStats(),
             updatedAt: db.serverDate()
           }
         });

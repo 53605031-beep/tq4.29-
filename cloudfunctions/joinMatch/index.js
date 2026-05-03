@@ -2,6 +2,12 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
+const {
+  cancelStaleRecruitingForOpenId,
+  isRecruitingStale,
+  markStaleRecruitingCancelled
+} = require('./matchExpiry');
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
@@ -12,6 +18,8 @@ exports.main = async (event, context) => {
   }
 
   try {
+    await cancelStaleRecruitingForOpenId(db, OPENID);
+
     // 获取球局信息
     const matchRes = await db.collection('matches').doc(matchId).get();
     
@@ -20,6 +28,15 @@ exports.main = async (event, context) => {
     }
 
     const match = matchRes.data;
+
+    if (isRecruitingStale(match.matchTime, match.status)) {
+      try {
+        await markStaleRecruitingCancelled(db, matchId);
+      } catch (e) {
+        console.warn('joinMatch stale target cancel', e && e.message);
+      }
+      return { success: false, error: '该球局已过期' };
+    }
 
     // 验证场地状态
     if (match.venueId) {
@@ -97,6 +114,18 @@ exports.main = async (event, context) => {
           updatedAt: db.serverDate()
         }
       });
+      if (updatedMatch.data.venueId) {
+        try {
+          await db.collection('venues').doc(updatedMatch.data.venueId).update({
+            data: {
+              'stats.matchesPlayed': _.inc(1),
+              updatedAt: db.serverDate()
+            }
+          });
+        } catch (e) {
+          console.error('joinMatch venue matchesPlayed', updatedMatch.data.venueId, e && e.message);
+        }
+      }
     }
 
     return {

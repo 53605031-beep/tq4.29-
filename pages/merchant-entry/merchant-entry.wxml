@@ -124,11 +124,24 @@
         </view>
       </view>
 
+      <view class="agreement-consent-block">
+        <view class="agreement-row">
+          <view class="agreement-check-wrap" catchtap="onToggleAgreement">
+            <view class="agreement-check {{agreementAccepted ? 'agreement-check-on' : ''}}">
+              <text wx:if="{{agreementAccepted}}" class="agreement-check-mark">✓</text>
+            </view>
+          </view>
+          <view class="agreement-text-col">
+            <text class="agreement-inline-label">我已阅读并同意</text>
+            <text class="agreement-inline-link" catchtap="onOpenAgreement">《商家入驻申请同意条款》</text>
+          </view>
+        </view>
+      </view>
+
       <view class="submit-wrap">
         <view class="submit-btn" bindtap="onSubmit">
           <text class="submit-text">提交入驻申请</text>
         </view>
-        <text class="agreement-text">点击提交即代表您已阅读并同意《商家合作协议》</text>
       </view>
     </view>
 

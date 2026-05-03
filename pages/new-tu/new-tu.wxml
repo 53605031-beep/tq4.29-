@@ -213,7 +213,7 @@
         <!-- 提示文字 -->
         <view class="prize-hint">
           <text class="hint-icon">ℹ</text>
-          <text class="hint-text">每天0点刷新，先到先得</text>
+          <text class="hint-text">每天北京时间 0 点刷新奖池，先到先得</text>
         </view>
 
         <!-- 关闭按钮 -->

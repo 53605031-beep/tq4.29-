@@ -4,16 +4,31 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 
-function formatDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+/** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
+const LOTTERY_TZ = 'Asia/Shanghai';
+
+function formatLotteryDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: LOTTERY_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const y = parts.find((p) => p.type === 'year').value;
+  const m = parts.find((p) => p.type === 'month').value;
+  const d = parts.find((p) => p.type === 'day').value;
   return `${y}-${m}-${d}`;
 }
 
 function getStarNames() {
   return [];
 }
+
+/**
+ * 奖池结构版本：若调整 cardContents 种类/数量，请 +1，
+ * 以便在「当日尚无人抽过」时自动替换旧奖池（旧数据无此字段视为 v0）。
+ */
+const POOL_SCHEMA_VERSION = 2;
 
 async function initDailyCards(today) {
   // 先检查今日卡片数据是否已存在（防止并发初始化导致重复）
@@ -81,6 +96,7 @@ async function initDailyCards(today) {
         prizeType: cardItem.prizeType,
         prizeLabel: cardItem.prizeLabel,
         isWinner: cardItem.isWinner,
+        schemaVersion: POOL_SCHEMA_VERSION,
         status: 'available',
         takenBy: null,
         takenAt: null,
@@ -94,7 +110,7 @@ async function initDailyCards(today) {
 }
 
 exports.main = async (event, context) => {
-  const today = formatDate(new Date());
+  const today = formatLotteryDate(new Date());
 
   try {
     let cardsRes = await db.collection('card-status')
@@ -102,23 +118,45 @@ exports.main = async (event, context) => {
       .orderBy('position', 'asc')
       .get();
 
-    // 如果今天数据不存在，自动初始化
-    if (!cardsRes.data || cardsRes.data.length === 0) {
-      console.log('今日卡片数据不存在，自动初始化...');
-      await initDailyCards(today);
-      
-      cardsRes = await db.collection('card-status')
-        .where({ date: today })
-        .orderBy('position', 'asc')
-        .get();
-    } else if (event.forceReset) {
-      // 强制重置：清除今天的数据并重新初始化（测试用）
+    const poolDocs = cardsRes.data || [];
+    const takenCount = poolDocs.filter((c) => c.status === 'taken').length;
+    const first = poolDocs[0];
+    const schemaOk =
+      poolDocs.length === 36 &&
+      first &&
+      Number(first.schemaVersion) === POOL_SCHEMA_VERSION;
+    const incomplete = poolDocs.length > 0 && poolDocs.length < 36;
+    const shouldRepairLegacy =
+      takenCount === 0 && poolDocs.length > 0 && (!schemaOk || incomplete);
+
+    if (event.forceReset) {
       console.log('强制重置今日卡片数据...');
       await db.collection('card-status')
         .where({ date: today })
         .remove();
       await initDailyCards(today);
-      
+      cardsRes = await db.collection('card-status')
+        .where({ date: today })
+        .orderBy('position', 'asc')
+        .get();
+    } else if (shouldRepairLegacy) {
+      console.log('奖池非当前版本或张数不足 36，且无人抽取，自动清空并重建', {
+        today,
+        count: poolDocs.length,
+        schemaVersion: first && first.schemaVersion,
+        incomplete
+      });
+      await db.collection('card-status')
+        .where({ date: today })
+        .remove();
+      await initDailyCards(today);
+      cardsRes = await db.collection('card-status')
+        .where({ date: today })
+        .orderBy('position', 'asc')
+        .get();
+    } else if (poolDocs.length === 0) {
+      console.log('今日卡片数据不存在，自动初始化...');
+      await initDailyCards(today);
       cardsRes = await db.collection('card-status')
         .where({ date: today })
         .orderBy('position', 'asc')

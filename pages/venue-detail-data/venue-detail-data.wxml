@@ -6,12 +6,25 @@
     <view class="header-left" bindtap="onBack">
       <image class="back-icon" src="/images/icons/icon-back.svg" mode="aspectFit" />
     </view>
-    <text class="header-title">{{venueData.name || '球房详情'}}</text>
+    <text class="header-title">{{loadError ? '球房详情' : (venueData.name || '球房详情')}}</text>
     <view class="header-right">
       <image class="more-icon" src="/images/icons/icon-more.svg" mode="aspectFit" />
     </view>
   </view>
 
+  <view wx:if="{{isLoading}}" class="load-state-wrap">
+    <text class="load-state-text">加载中...</text>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="error-state-wrap">
+    <text class="error-state-title">暂时拿不到数据</text>
+    <text class="error-state-text">{{loadError}}</text>
+    <view class="retry-btn" bindtap="onRetryLoad">
+      <text class="retry-btn-text">重新加载</text>
+    </view>
+  </view>
+
+  <block wx:else>
   <scroll-view class="main-scroll" scroll-y>
     <view class="main-content">
       
@@ -195,7 +208,7 @@
     </view>
   </scroll-view>
 
-  <!-- 底部悬浮操作栏 -->
+  <!-- 底部悬浮操作栏（仅数据加载成功时展示） -->
   <view class="bottom-action-bar">
     <view class="admin-info">
       <image class="admin-avatar" src="/images/icons/icon-admin.svg" mode="aspectFit" />
@@ -213,4 +226,5 @@
       </view>
     </view>
   </view>
+  </block>
 </view>

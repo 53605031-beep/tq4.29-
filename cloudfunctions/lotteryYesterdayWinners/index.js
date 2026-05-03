@@ -3,17 +3,32 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 
-function formatDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+/** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
+const LOTTERY_TZ = 'Asia/Shanghai';
+
+function formatLotteryDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: LOTTERY_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const y = parts.find((p) => p.type === 'year').value;
+  const m = parts.find((p) => p.type === 'month').value;
+  const d = parts.find((p) => p.type === 'day').value;
   return `${y}-${m}-${d}`;
 }
 
+/** 在北京日历日上加减整数天，返回 YYYY-MM-DD */
+function addLotteryCalendarDays(ymd, deltaDays) {
+  const [y, mo, da] = ymd.split('-').map(Number);
+  const noonUtcMs = Date.UTC(y, mo - 1, da, 4, 0, 0);
+  return formatLotteryDate(new Date(noonUtcMs + deltaDays * 86400000));
+}
+
 exports.main = async (event, context) => {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = formatDate(yesterday);
+  const todaySh = formatLotteryDate(new Date());
+  const yesterdayStr = addLotteryCalendarDays(todaySh, -1);
 
   try {
     const winnersRes = await db.collection('draw-records')

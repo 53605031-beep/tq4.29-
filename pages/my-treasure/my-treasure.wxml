@@ -14,14 +14,24 @@
 
   <scroll-view class="main-scroll" scroll-y enhanced show-scrollbar="{{false}}">
     <view class="main-inner">
-      <!-- 积分概览 -->
-      <view class="points-card">
-        <view class="points-left">
-          <text class="points-label">当前积分</text>
-          <text class="points-value">{{totalScore}}</text>
+      <!-- 薄荷豆余额 -->
+      <view class="mint-balance-card">
+        <view class="mint-balance-top">
+          <view class="mint-balance-left">
+            <text class="mint-balance-label">薄荷豆余额</text>
+            <view class="mint-balance-value-row">
+              <text class="mint-balance-value">{{mintBeans}}</text>
+              <text class="mint-balance-month">本月赚豆已达{{mintBeansThisMonth}}</text>
+            </view>
+          </view>
+          <image class="mint-balance-icon" src="/images/prize-mint.svg" mode="aspectFit" />
         </view>
-        <view class="points-right">
-          <image src="/images/icons/icon-star-primary.svg" mode="aspectFit" />
+        <view class="mint-balance-banner">
+          <view class="mint-balance-banner-glow"></view>
+          <view class="mint-balance-banner-body">
+            <text class="mint-balance-banner-kicker">超值 · 到店可用</text>
+            <text class="mint-balance-banner-text">薄荷豆可换储值台费</text>
+          </view>
         </view>
       </view>
 
@@ -56,6 +66,10 @@
               </view>
               <view class="voucher-info">
                 <text class="voucher-name">{{item.label}}</text>
+                <text
+                  class="voucher-same-day"
+                  wx:if="{{item.type === 'grand' || item.type === 'mid' || item.type === 'discount' || item.type === 'drink'}}"
+                >当日有效 · 未使用次日 0 点自动失效</text>
                 <text class="voucher-time">{{item.obtainedAt}}</text>
               </view>
               <view class="voucher-btn">

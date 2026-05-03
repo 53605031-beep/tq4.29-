@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { getRecruitingStaleThresholdStr, isRecruitingStale } = require('./matchExpiry');
 
 function formatDate(date) {
   const y = date.getFullYear();
@@ -21,9 +22,8 @@ exports.main = async (event, context) => {
   const { status, statuses, page = 1, pageSize = 20, includeJoined = false } = event;
 
   try {
-    // 计算过期阈值（当前时间 + 30分钟缓冲）
-    const expireThreshold = new Date(new Date().getTime() + 30 * 60 * 1000);
-    const expireThresholdStr = `${expireThreshold.getFullYear()}-${String(expireThreshold.getMonth() + 1).padStart(2, '0')}-${String(expireThreshold.getDate()).padStart(2, '0')}T${String(expireThreshold.getHours()).padStart(2, '0')}:${String(expireThreshold.getMinutes()).padStart(2, '0')}:00`;
+    // 招募中超时阈值：与 autoCancel / matchExpiry 一致（开赛时间早于「当前−30分钟」视为失效）
+    const recruitingStaleThresholdStr = getRecruitingStaleThresholdStr();
 
     // 构建查询条件
     let where = {};
@@ -41,10 +41,10 @@ exports.main = async (event, context) => {
       // 对于招募中状态的球局，过滤掉已过期的
       statuses.forEach(s => {
         if (s === 'recruiting') {
-          // 招募中：只显示未过期的球局（比赛时间 > 过期阈值）
+          // 招募中：不展示已超时（应已或即将被标为 cancelled）的球局
           statusConditions.push({
             status: 'recruiting',
-            matchTime: db.command.gt(expireThresholdStr)
+            matchTime: db.command.gte(recruitingStaleThresholdStr)
           });
         } else {
           statusConditions.push({ status: s });
@@ -83,7 +83,7 @@ exports.main = async (event, context) => {
     let filteredMatches = matchRes.data;
     if (!statuses && !status) {
       filteredMatches = matchRes.data.filter(m => {
-        if (m.status === 'recruiting' && m.matchTime <= expireThresholdStr) {
+        if (isRecruitingStale(m.matchTime, m.status)) {
           return false;
         }
         return true;
@@ -144,7 +144,7 @@ exports.main = async (event, context) => {
       if (m.status === 'waiting') {
         tagPrimary = { text: '等待中', type: 'tertiary' };
         tagSecondary = { text: '等待中', type: 'green' };
-        isExpired = m.matchTime <= expireThresholdStr;
+        isExpired = m.matchTime < recruitingStaleThresholdStr;
       } else if (m.status === 'playing') {
         tagPrimary = { text: '进行中', type: 'hot' };
         tagSecondary = { text: '进行中', type: 'orange' };
@@ -155,8 +155,7 @@ exports.main = async (event, context) => {
         tagPrimary = { text: '待结算', type: 'default' };
         tagSecondary = { text: '待结算', type: 'default' };
       } else if (m.status === 'recruiting') {
-        // 招募中但已过期的（用户参与的球局会显示）
-        isExpired = m.matchTime <= expireThresholdStr;
+        isExpired = isRecruitingStale(m.matchTime, m.status);
         if (isExpired) {
           tagPrimary = { text: '已过期', type: 'default' };
           tagSecondary = { text: '已过期', type: 'default' };

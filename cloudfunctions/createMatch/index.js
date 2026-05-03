@@ -2,12 +2,15 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { cancelStaleRecruitingForOpenId } = require('./matchExpiry');
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const { venueId, venueName, venueAddress, venueLocation, sportType, gameFormat, matchTime, payType, notes } = event;
 
   try {
+    await cancelStaleRecruitingForOpenId(db, OPENID);
+
     // 验证场地是否存在且状态正常
     if (venueId) {
       const venueRes = await db.collection('venues').doc(venueId).get();

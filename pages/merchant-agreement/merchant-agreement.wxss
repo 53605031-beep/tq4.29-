@@ -1,0 +1,67 @@
+.doc-scroll {
+  height: 100vh;
+  box-sizing: border-box;
+  background-color: #f7f8fa;
+}
+
+.doc-inner {
+  padding: 40rpx 48rpx 80rpx;
+  box-sizing: border-box;
+}
+
+.doc-main-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.45;
+  margin-bottom: 24rpx;
+}
+
+.doc-party {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.55;
+  margin-bottom: 12rpx;
+}
+
+.doc-version {
+  display: block;
+  font-size: 24rpx;
+  color: #64748b;
+  margin-bottom: 32rpx;
+  line-height: 1.5;
+}
+
+.doc-h {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 40rpx;
+  margin-bottom: 16rpx;
+  line-height: 1.4;
+}
+
+.doc-p {
+  display: block;
+  font-size: 28rpx;
+  color: #334155;
+  line-height: 1.75;
+  margin-bottom: 16rpx;
+}
+
+.doc-li {
+  display: block;
+  font-size: 28rpx;
+  color: #334155;
+  line-height: 1.75;
+  margin-bottom: 20rpx;
+  padding-left: 8rpx;
+}
+
+.doc-footer-spacer {
+  height: 48rpx;
+}
