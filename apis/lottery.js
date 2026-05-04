@@ -6,9 +6,9 @@
  * - 每天36张卡片，2张中奖（楚秉杰、郑宇伯）
  * - 业务日按北京时间（Asia/Shanghai）每天 0:00 切换奖池
  * - 每天最多抽取1次（以云函数 lotteryDraw 实际配置为准）
- * - 每次抽奖后冷却时间以云函数 lotteryDraw 为准
+ * - 每次抽奖后冷却时间以云函数 lotteryDraw 为准（当前为按店 **8 小时**）
  * - 昨日中奖名单按北京日历日的「昨天」统计
- * - 天梯榜按历史累计中奖次数排名
+ * - 抽奖排行（lotteryRanking）按当前店 `draw-records` 聚合，不传 `venueId` 时由 `withVenue` 从全局/缓存补全
  */
 
 // ========== 工具函数 ==========
@@ -23,6 +23,28 @@ function callCloudFunction(name, data = {}) {
   });
 }
 
+function getVenueIdOrEmpty() {
+  try {
+    const app = getApp();
+    const fromGlobal = app && app.globalData && app.globalData.currentVenueId;
+    const fromStorage = wx.getStorageSync('currentVenueId');
+    const raw = fromGlobal || fromStorage || '';
+    return raw ? String(raw).trim() : '';
+  } catch (e) {
+    console.warn('getVenueIdOrEmpty', e);
+    try {
+      const s = wx.getStorageSync('currentVenueId');
+      return s ? String(s).trim() : '';
+    } catch (e2) {
+      return '';
+    }
+  }
+}
+
+function withVenue(payload = {}) {
+  return { ...payload, venueId: getVenueIdOrEmpty() };
+}
+
 // ========== 接口定义 ==========
 
 /**
@@ -30,9 +52,13 @@ function callCloudFunction(name, data = {}) {
  */
 async function fetchTodayCards() {
   try {
-    const res = await callCloudFunction('lotteryToday', {});
+    const res = await callCloudFunction('lotteryToday', withVenue({}));
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取卡片失败', code: r.code };
+      }
+      return { success: true, data: r.data };
     }
     return { success: false, error: res.errMsg || '获取卡片失败' };
   } catch (e) {
@@ -47,7 +73,7 @@ async function fetchTodayCards() {
  */
 async function drawCard(position) {
   try {
-    const res = await callCloudFunction('lotteryDraw', { position });
+    const res = await callCloudFunction('lotteryDraw', withVenue({ position }));
     if (res.errMsg && res.errMsg.includes('ok')) {
       return res.result;
     }
@@ -63,9 +89,13 @@ async function drawCard(position) {
  */
 async function fetchMyWins() {
   try {
-    const res = await callCloudFunction('lotteryMyWins');
+    const res = await callCloudFunction('lotteryMyWins', withVenue({}));
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取记录失败', code: r.code };
+      }
+      return { success: true, data: r.data };
     }
     return { success: false, error: res.errMsg || '获取记录失败' };
   } catch (e) {
@@ -79,9 +109,13 @@ async function fetchMyWins() {
  */
 async function fetchYesterdayWinners() {
   try {
-    const res = await callCloudFunction('lotteryYesterdayWinners');
+    const res = await callCloudFunction('lotteryYesterdayWinners', withVenue({}));
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取名单失败', code: r.code };
+      }
+      return { success: true, data: r.data };
     }
     return { success: false, error: res.errMsg || '获取名单失败' };
   } catch (e) {
@@ -96,9 +130,13 @@ async function fetchYesterdayWinners() {
  */
 async function fetchRanking(limit = 50) {
   try {
-    const res = await callCloudFunction('lotteryRanking', { limit });
+    const res = await callCloudFunction('lotteryRanking', withVenue({ limit }));
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取榜单失败', code: r.code };
+      }
+      return { success: true, data: r.data };
     }
     return { success: false, error: res.errMsg || '获取榜单失败' };
   } catch (e) {
@@ -112,15 +150,20 @@ async function fetchRanking(limit = 50) {
  */
 async function fetchMyStats() {
   try {
-    const res = await callCloudFunction('lotteryMyWins');
+    const res = await callCloudFunction('lotteryMyWins', withVenue({}));
     if (res.errMsg && res.errMsg.includes('ok')) {
-      const data = res.result.data;
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取统计失败', code: r.code };
+      }
+      const data = r.data || { today: [] };
+      const todayList = data.today || [];
       return {
         success: true,
         data: {
-          todayDraws: data.today.length,
+          todayDraws: todayList.length,
           totalDraws: 0,
-          totalWins: data.today.filter(r => r.isWinner).length,
+          totalWins: todayList.filter((row) => row.isWinner).length,
           rank: null
         }
       };

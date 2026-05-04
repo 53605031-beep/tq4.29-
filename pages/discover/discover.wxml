@@ -71,19 +71,6 @@
           </view>
         </view> -->
 
-        <!-- 击打邪恶土拨鼠 -->
-        <!-- <view class="cream-card lottery-card" bindtap="onDailyLottery" hover-class="card-press">
-          <view class="card-icon icon-lottery">
-            <image src="/images/icons/icon-auto-awesome.svg" mode="aspectFit" />
-          </view>
-          <view class="card-content">
-            <view class="card-title">击打邪恶土拨鼠</view>
-            <view class="card-desc">🔥 今日36张卡，2张中大奖</view>
-          </view>
-          <view class="lottery-badge">
-            <text>火热进行中</text>
-          </view>
-        </view> -->
       </view>
 
       <!-- 天梯榜 - 升级版 -->

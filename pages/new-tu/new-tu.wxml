@@ -10,13 +10,23 @@
     </view>
   </view>
 
+  <view class="venue-strip">
+    <image class="venue-strip-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+    <view class="venue-strip-text-wrap">
+      <text class="venue-strip-label">当前门店</text>
+      <text wx:if="{{currentVenueId}}" class="venue-strip-name">{{currentVenueName || '未命名门店'}}</text>
+      <text wx:else class="venue-strip-name venue-strip-placeholder">请选择门店</text>
+    </view>
+    <view class="venue-strip-change" bindtap="onTapChangeVenue">{{currentVenueId ? '切换门店' : '去选择'}}</view>
+  </view>
+
   <!-- 加载状态 -->
   <view class="loading-state" wx:if="{{isLoading}}">
     <view class="loading-spinner"></view>
     <text class="loading-text">加载中...</text>
   </view>
 
-  <scroll-view class="scroll-content" scroll-y enhanced show-scrollbar="{{false}}" wx:if="{{!isLoading && !showPrizeModal}}">
+  <scroll-view class="scroll-content" scroll-y enhanced show-scrollbar="{{false}}" wx:if="{{currentVenueId && !isLoading && !showPrizeModal}}">
     <!-- 冷却提示 -->
     <view class="cooldown-tip" wx:if="{{isCoolingDown}}">
       <text class="cooldown-icon">⏳</text>
@@ -221,6 +231,52 @@
           <image class="close-icon" src="/images/close-modal.svg" mode="aspectFit" />
         </view>
       </view>
+    </view>
+  </view>
+
+  <view class="venue-picker-modal" wx:if="{{showVenuePicker}}">
+    <view class="venue-picker-modal-upper-mask" catchtap="onCloseVenuePicker" />
+    <view class="venue-picker-modal-content">
+      <view class="venue-picker-modal-header">
+        <text class="venue-picker-modal-title">选择球房</text>
+        <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
+          <text class="venue-picker-modal-close-icon">✕</text>
+        </view>
+      </view>
+      <view class="venue-picker-search-wrap">
+        <view class="venue-picker-search-input-wrap">
+          <image class="venue-picker-search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input
+            class="venue-picker-search-input"
+            type="text"
+            placeholder="搜索球房名称或地址"
+            value="{{venueSearchKeyword}}"
+            adjust-position="{{true}}"
+            bindinput="onVenueSearchInput"
+            confirm-type="search"
+          />
+        </view>
+      </view>
+      <scroll-view class="venue-picker-list" scroll-y enhanced>
+        <view wx:if="{{filteredVenues.length === 0}}" class="venue-picker-empty">
+          <text class="venue-picker-empty-text">未找到匹配的球房</text>
+        </view>
+        <block wx:for="{{filteredVenues}}" wx:key="id">
+          <view
+            class="venue-picker-item {{currentVenueId === item.id ? 'venue-picker-item-active' : ''}}"
+            catchtap="onVenuePickerItemTap"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            data-address="{{item.address}}"
+          >
+            <view class="venue-picker-item-left">
+              <image class="venue-picker-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+              <text class="venue-picker-item-name">{{item.name}}</text>
+            </view>
+            <text class="venue-picker-item-address">{{item.address}}</text>
+          </view>
+        </block>
+      </scroll-view>
     </view>
   </view>
 </view>

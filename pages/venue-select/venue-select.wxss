@@ -61,6 +61,25 @@
 .search-icon {
   width: 40rpx;
   height: 40rpx;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  color: #2c2f30;
+}
+
+.venue-list-empty {
+  padding: 48rpx 24rpx;
+  text-align: center;
+}
+
+.venue-list-empty-text {
+  font-size: 28rpx;
+  color: #94a3b8;
 }
 
 /* Tab 切换 */

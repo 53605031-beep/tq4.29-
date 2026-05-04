@@ -1,6 +1,7 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { bumpProfileAfterLotteryDraw } = require("../../utils/bumpProfileAfterLotteryDraw.js");
 const lotteryApi = require("../../apis/lottery.js");
+const { getVenueList } = require("../../apis/user.js");
 
 Page({
   data: {
@@ -28,7 +29,13 @@ Page({
     prizeText: '今日 1 张免1小时台费券，1 张9.9元/小时券',
     subPrizeText: '今天手气王就是你！',
     drawsExpanded: false,
-    showPrizeModal: false
+    showPrizeModal: false,
+    currentVenueId: '',
+    currentVenueName: '',
+    showVenuePicker: false,
+    venueList: [],
+    filteredVenues: [],
+    venueSearchKeyword: ''
   },
 
   _isDrawing: false,
@@ -38,23 +45,189 @@ Page({
   flipAudio: null,
   winAudio: null,
 
-  onLoad() {
+  async onLoad() {
+    const app = getApp();
+    let vid = (app.globalData && app.globalData.currentVenueId) || '';
+    try {
+      if (!vid) vid = wx.getStorageSync('currentVenueId') || '';
+    } catch (e) {
+      console.warn('new-tu read venue', e);
+    }
+    vid = vid ? String(vid).trim() : '';
+    if (vid) {
+      if (!app.globalData.currentVenueId) app.globalData.currentVenueId = vid;
+      if (app.globalData.currentVenueName === undefined || app.globalData.currentVenueName === '') {
+        try {
+          app.globalData.currentVenueName = wx.getStorageSync('currentVenueName') || '';
+        } catch (e2) {
+          app.globalData.currentVenueName = '';
+        }
+      }
+    }
+
+    this._lastVenueId = vid;
+
     const nav = getNavLayout();
-    this.setData({ statusBarHeight: nav.statusBarHeight });
-    this.initLottery();
-    this.startCountdownTimer();
+    this.syncVenueTitle();
+    this.setData({ statusBarHeight: nav.statusBarHeight, isLoading: !!vid });
     this.initAudio();
-    this.startCardPolling();
+    this.startCountdownTimer();
+
+    if (vid) {
+      this.initLottery();
+      this.startCardPolling();
+    } else {
+      this.setData({ isLoading: false });
+      await this.openVenuePicker();
+    }
   },
 
   onHide() {
     this.stopCardPolling();
   },
 
-  onShow() {
+  async onShow() {
+    this.syncVenueTitle();
+    const app = getApp();
+    let id = (app.globalData && app.globalData.currentVenueId) || '';
+    try {
+      if (!id) id = wx.getStorageSync('currentVenueId') || '';
+    } catch (e) {
+      console.warn('new-tu onShow read venue', e);
+    }
+    const idTrim = id ? String(id).trim() : '';
+    if (!idTrim) {
+      this.stopCardPolling();
+      if (!this.data.showVenuePicker && !this._openingVenuePicker) {
+        await this.openVenuePicker();
+      }
+      return;
+    }
+    if (idTrim !== this._lastVenueId) {
+      this._lastVenueId = idTrim;
+      this.setData({ isLoading: true });
+      await this.initLottery({ skipPrizeIntro: true });
+      if (!this._isDestroyed) {
+        this.startCardPolling();
+      }
+      return;
+    }
     if (!this.data.isLoading) {
       this.startCardPolling();
     }
+  },
+
+  syncVenueTitle() {
+    const app = getApp();
+    let name = (app.globalData && app.globalData.currentVenueName) || '';
+    let id = (app.globalData && app.globalData.currentVenueId) || '';
+    try {
+      if (!name) name = wx.getStorageSync('currentVenueName') || '';
+      if (!id) id = wx.getStorageSync('currentVenueId') || '';
+    } catch (e) {
+      console.warn('syncVenueTitle storage', e);
+    }
+    id = id ? String(id).trim() : '';
+    name = name ? String(name).trim() : '';
+    if (app.globalData) {
+      if (id && !app.globalData.currentVenueId) app.globalData.currentVenueId = id;
+      if (name && !app.globalData.currentVenueName) app.globalData.currentVenueName = name;
+    }
+    this.setData({ currentVenueId: id, currentVenueName: name });
+  },
+
+  onTapChangeVenue() {
+    this.openVenuePicker();
+  },
+
+  async openVenuePicker() {
+    if (this._openingVenuePicker) return;
+    this._openingVenuePicker = true;
+    wx.showLoading({ title: '加载中...', mask: true });
+    try {
+      const res = await getVenueList({ page: 1, pageSize: 100 });
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this._fullVenueList = venues.slice();
+        this.setData({
+          venueList: venues,
+          filteredVenues: venues,
+          venueSearchKeyword: '',
+          showVenuePicker: true
+        });
+      } else {
+        wx.showToast({ title: '加载球房列表失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('openVenuePicker', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
+    } finally {
+      this._openingVenuePicker = false;
+    }
+  },
+
+  onVenueSearchInput(e) {
+    const raw = e.detail.value != null ? String(e.detail.value) : '';
+    const keyword = raw.trim().toLowerCase();
+    const list =
+      this._fullVenueList && this._fullVenueList.length
+        ? this._fullVenueList
+        : this.data.venueList || [];
+    if (!keyword) {
+      this.setData({ venueSearchKeyword: raw, filteredVenues: list });
+      return;
+    }
+    const filtered = list.filter(
+      (v) =>
+        (v.name || '').toLowerCase().includes(keyword) ||
+        (v.address || '').toLowerCase().includes(keyword)
+    );
+    this.setData({ venueSearchKeyword: raw, filteredVenues: filtered });
+  },
+
+  onVenuePickerItemTap(e) {
+    const { id, name } = e.currentTarget.dataset;
+    if (!id) return;
+    const app = getApp();
+    app.globalData.currentVenueId = id;
+    app.globalData.currentVenueName = name || '';
+    try {
+      wx.setStorageSync('currentVenueId', id);
+      wx.setStorageSync('currentVenueName', name || '');
+    } catch (err) {
+      console.warn('new-tu persist venue', err);
+    }
+    const skipIntro = !!this._hadInitializedLottery;
+    this._lastVenueId = id;
+    this.setData({
+      showVenuePicker: false,
+      venueSearchKeyword: '',
+      isLoading: true
+    });
+    this.syncVenueTitle();
+    this.initLottery({ skipPrizeIntro: skipIntro }).then(() => {
+      if (!this._isDestroyed) {
+        this.startCardPolling();
+      }
+    });
+  },
+
+  onCloseVenuePicker() {
+    const app = getApp();
+    let id = (app.globalData && app.globalData.currentVenueId) || '';
+    try {
+      if (!id) id = wx.getStorageSync('currentVenueId') || '';
+    } catch (e) {
+      console.warn('onCloseVenuePicker read venue', e);
+    }
+    id = id ? String(id).trim() : '';
+    if (!id) {
+      wx.navigateBack();
+      return;
+    }
+    this.setData({ showVenuePicker: false, venueSearchKeyword: '' });
   },
 
   onUnload() {
@@ -77,24 +250,18 @@ Page({
   initAudio() {
     try {
       this.flipAudio = wx.createInnerAudioContext();
-      this.flipAudio.src = '/sounds/card-flip.mp3';
+      this.flipAudio.src = '/sounds/card-flip.wav';
       this.flipAudio.autoplay = false;
 
       this.winAudio = wx.createInnerAudioContext();
       this.winAudio.src = '/sounds/win-celebrate.wav';
       this.winAudio.autoplay = false;
 
-      // 增加错误监听
-      if (this.flipAudio) {
-        this.flipAudio.onError((err) => {
-          console.warn('翻转音效加载失败', err);
-        });
-      }
-      if (this.winAudio) {
-        this.winAudio.onError((err) => {
-          console.warn('胜利音效加载失败', err);
-        });
-      }
+      const logAudioErr = (tag, err) => {
+        console.warn(tag, err && typeof err === 'object' ? err : String(err));
+      };
+      this.flipAudio.onError((err) => logAudioErr('翻转音效加载失败', err));
+      this.winAudio.onError((err) => logAudioErr('胜利音效加载失败', err));
     } catch (e) {
       console.warn('初始化音频失败', e);
     }
@@ -122,7 +289,8 @@ Page({
     }
   },
 
-  async initLottery() {
+  async initLottery(options = {}) {
+    const skipPrizeIntro = !!options.skipPrizeIntro;
     wx.showLoading({ title: '加载中...' });
     try {
       await Promise.all([
@@ -136,7 +304,10 @@ Page({
       if (this._isDestroyed) return;
       this.setData({ isLoading: false });
       wx.hideLoading();
-      this.showPrizeIntroModal();
+      if (!skipPrizeIntro) {
+        this.showPrizeIntroModal();
+      }
+      this._hadInitializedLottery = true;
     }
   },
 

@@ -12,6 +12,17 @@ App({
       });
     }
 
+    try {
+      const vid = wx.getStorageSync('currentVenueId');
+      const vname = wx.getStorageSync('currentVenueName');
+      this.globalData.currentVenueId = vid ? String(vid).trim() : '';
+      this.globalData.currentVenueName = vname ? String(vname) : '';
+    } catch (e) {
+      console.warn('恢复 currentVenue 失败', e);
+      this.globalData.currentVenueId = '';
+      this.globalData.currentVenueName = '';
+    }
+
     this.autoLogin();
     this.recordLaunch();
   },

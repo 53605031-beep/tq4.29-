@@ -169,13 +169,14 @@
 - **发现时间**：2026-04-20
 - **修复时间**：2026-04-20
 - **严重程度**：🔴 高
-- **涉及文件**：`pages/lottery/lottery.js`、`cloudfunctions/myMatch/index.js`
+- **涉及文件（历史）**：当时为 `pages/lottery/lottery.js`；**2026-05 起**该页已从工程删除，同类能力由 **`pages/new-tu/new-tu.js`** 承接；下列编号 1～5 为当时对 `lottery.js` 的修复记录，便于对照逻辑是否在 `new-tu` 中仍成立。
+- **涉及文件（仍有效）**：`cloudfunctions/myMatch/index.js`
 - **修复内容**：
-  1. `lottery.js`：`wx.switchTab({ url: '/pages/index/index' })` 改为 `wx.navigateBack()`（路径不存在且 lottery 非 TabBar 页）
-  2. `lottery.js`：移除 `onShow` 中错误的 `this.getTabBar().setData({ selected: 1 })`（二级页面不应设置 TabBar 选中）
-  3. `lottery.js`：冷却时间由本地计算改为使用云函数返回的 `nextDrawTime`（防止用户修改系统时间绕过冷却）
-  4. `lottery.js`：`fetchCards` 增加 `wx.showLoading` 和 `finally { wx.hideLoading() }`（网络错误时正确关闭加载提示）
-  5. `lottery.js`：`startCountdownTimer` 增加定时器防抖检查（防止多个定时器同时运行）
+  1. （历史 `lottery.js`）`wx.switchTab({ url: '/pages/index/index' })` 改为 `wx.navigateBack()`（路径不存在且非 TabBar 页）
+  2. （历史 `lottery.js`）移除 `onShow` 中错误的 `this.getTabBar().setData({ selected: 1 })`（二级页面不应设置 TabBar 选中）
+  3. （历史 `lottery.js`）冷却时间由本地计算改为使用云函数返回的 `nextDrawTime`（防止用户修改系统时间绕过冷却）
+  4. （历史 `lottery.js`）`fetchCards` 增加 `wx.showLoading` 和 `finally { wx.hideLoading() }`（网络错误时正确关闭加载提示）
+  5. （历史 `lottery.js`）`startCountdownTimer` 增加定时器防抖检查（防止多个定时器同时运行）
   6. `myMatch/index.js`：`getOngoingMatch` 查询状态从 `['waiting', 'playing']` 改为 `['recruiting', 'waiting', 'playing']`（用户刚发起的招募中球局也能在首页蓝色卡片显示）
 
 ### createMatch 云函数超时问题

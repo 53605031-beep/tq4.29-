@@ -50,6 +50,55 @@
   width: 64rpx;
 }
 
+.venue-strip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 16rpx 24rpx 20rpx;
+  background-color: #ffffff;
+  border-bottom: 1rpx solid #e8edf3;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+
+.venue-strip-icon {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+}
+
+.venue-strip-text-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.venue-strip-label {
+  font-size: 22rpx;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
+.venue-strip-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a365d;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.venue-strip-change {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: #2b66c4;
+  font-weight: 600;
+  padding: 12rpx 8rpx 12rpx 16rpx;
+}
+
 .scroll-content {
   flex: 1;
   height: 0;
@@ -966,4 +1015,185 @@
 .close-icon {
   width: 48rpx;
   height: 48rpx;
+}
+
+.venue-strip-placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* 半屏选店：仅上半透明区 catch 关闭，避免父级 catchtap 导致 input 无法输入 */
+.venue-picker-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.venue-picker-modal-upper-mask {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.venue-picker-modal-content {
+  width: 100%;
+  max-height: 85vh;
+  background: #ffffff;
+  border-radius: 48rpx 48rpx 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  animation: venuePickerSlideUp 0.3s ease-out;
+}
+
+@keyframes venuePickerSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.venue-picker-modal-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40rpx 48rpx 24rpx;
+}
+
+.venue-picker-modal-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #2c2f30;
+}
+
+.venue-picker-modal-close {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f3f4f6;
+}
+
+.venue-picker-modal-close-icon {
+  font-size: 28rpx;
+  color: #595c5d;
+}
+
+.venue-picker-search-wrap {
+  padding: 0 48rpx 24rpx;
+}
+
+.venue-picker-search-input-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+}
+
+.venue-picker-search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.venue-picker-search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #2c2f30;
+  border: none;
+  background: transparent;
+}
+
+.venue-picker-list {
+  flex: 1;
+  min-height: 0;
+  height: 55vh;
+  padding: 0 48rpx 48rpx;
+  box-sizing: border-box;
+}
+
+.venue-picker-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.venue-picker-item:last-child {
+  border-bottom: none;
+}
+
+.venue-picker-item-active {
+  background: #eff6ff;
+  border-radius: 24rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+}
+
+.venue-picker-item-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  min-width: 0;
+}
+
+.venue-picker-item-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.venue-picker-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c2f30;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.venue-picker-item-active .venue-picker-item-name {
+  color: #135da0;
+  font-weight: 700;
+}
+
+.venue-picker-item-address {
+  font-size: 22rpx;
+  color: #9ca3af;
+  max-width: 300rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.venue-picker-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+
+.venue-picker-empty-text {
+  font-size: 28rpx;
+  color: #9ca3af;
 }

@@ -26,43 +26,58 @@ function ladderPointsDelta(prizeType) {
   return 0;
 }
 
+const COOLDOWN_MS = 8 * 60 * 60 * 1000;
+
 /** 楚秉杰/郑宇伯/6折/饮料：北京日历「当日」有效，写入 validDate 供定时清理 */
-function buildSameDayVoucher(type, labelText, db) {
+function buildSameDayVoucher(venueId, type, labelText, db) {
   const validDate = formatLotteryDate(new Date());
   let label = labelText || '';
   if (label && !label.includes('当日有效')) {
     label = `${label}（当日有效）`;
   }
-  return { type, label, validDate, obtainedAt: db.serverDate() };
+  return { type, label, validDate, obtainedAt: db.serverDate(), sourceVenueId: venueId };
+}
+
+function formatCooldownMessage(remainingMs) {
+  if (remainingMs <= 0) return '冷却中，请稍后再试';
+  const hours = Math.floor(remainingMs / 3600000);
+  const minutes = Math.max(1, Math.ceil((remainingMs % 3600000) / 60000));
+  if (hours > 0) {
+    return `冷却中，约 ${hours} 小时 ${minutes} 分钟后可再抽`;
+  }
+  return `冷却中，约 ${minutes} 分钟后可再抽`;
 }
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const { position } = event;
+  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
+  if (!venueId) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
+
   const today = formatLotteryDate(new Date());
 
   try {
-    // 检查冷却时间（2秒 - 测试用）
     const recentRecords = await db.collection('draw-records')
       .where({
-        userId: OPENID
+        userId: OPENID,
+        venueId
       })
       .orderBy('drawTime', 'desc')
       .limit(1)
       .get();
-    
+
     if (recentRecords.data.length > 0) {
       const lastDrawTime = new Date(recentRecords.data[0].drawTime);
-      const cooldownMs = 2 * 1000;
       const now = new Date();
       const timeDiff = now.getTime() - lastDrawTime.getTime();
-      
-      if (timeDiff < cooldownMs) {
-        const remainingMs = cooldownMs - timeDiff;
-        const remainingSec = Math.ceil(remainingMs / 1000);
+
+      if (timeDiff < COOLDOWN_MS) {
+        const remainingMs = COOLDOWN_MS - timeDiff;
         return {
           success: false,
-          error: `冷却中，请等待 ${remainingSec} 秒`
+          error: formatCooldownMessage(remainingMs)
         };
       }
     }
@@ -74,6 +89,7 @@ exports.main = async (event, context) => {
       const cardRes = await transaction.collection('card-status')
         .where({
           date: today,
+          venueId,
           position: position,
           status: 'available'
         })
@@ -93,6 +109,7 @@ exports.main = async (event, context) => {
       const updateRes = await transaction.collection('card-status')
         .where({
           date: today,
+          venueId,
           position: position,
           status: 'available'
         })
@@ -120,7 +137,7 @@ exports.main = async (event, context) => {
     }
 
     const drawTime = new Date();
-    const nextDrawTime = new Date(drawTime.getTime() + 2 * 1000);
+    const nextDrawTime = new Date(drawTime.getTime() + COOLDOWN_MS);
     const prizeType = card.prizeType || 'point';
     const prizeLabel = card.prizeLabel || '+1积分';
 
@@ -128,6 +145,7 @@ exports.main = async (event, context) => {
     await db.collection('draw-records').add({
       data: {
         userId: OPENID,
+        venueId,
         date: today,
         position: position,
         content: card.content,
@@ -154,11 +172,11 @@ exports.main = async (event, context) => {
       const initialMintBeans = prizeType === 'mint' ? 1 : 0;
       const initialVouchers = [];
       if (prizeType === 'grand' || prizeType === 'mid') {
-        initialVouchers.push(buildSameDayVoucher(prizeType, prizeLabel, db));
+        initialVouchers.push(buildSameDayVoucher(venueId, prizeType, prizeLabel, db));
       } else if (prizeType === 'discount') {
-        initialVouchers.push(buildSameDayVoucher('discount', '当日6折券', db));
+        initialVouchers.push(buildSameDayVoucher(venueId, 'discount', '当日6折券', db));
       } else if (prizeType === 'drink') {
-        initialVouchers.push(buildSameDayVoucher('drink', '饮料一瓶', db));
+        initialVouchers.push(buildSameDayVoucher(venueId, 'drink', '饮料一瓶', db));
       }
       await db.collection('users').add({
         data: {
@@ -217,7 +235,12 @@ exports.main = async (event, context) => {
         // 集齐6张碎片自动兑换1小时券
         if (newFragments >= 6) {
           updateFields.lotteryFragments = newFragments - 6;
-          currentVouchers.push({ type: 'hour', label: '免1小时台费券', obtainedAt: db.serverDate() });
+          currentVouchers.push({
+            type: 'hour',
+            label: '免1小时台费券',
+            obtainedAt: db.serverDate(),
+            sourceVenueId: venueId
+          });
           updateFields.vouchers = currentVouchers;
           vouchersEarned.push('免1小时台费券（碎片兑换）');
         }
@@ -225,20 +248,20 @@ exports.main = async (event, context) => {
         updateFields.totalScore = currentScore + 1;
         pointsEarned = 1;
       } else if (prizeType === 'discount') {
-        currentVouchers.push(buildSameDayVoucher('discount', '当日6折券', db));
+        currentVouchers.push(buildSameDayVoucher(venueId, 'discount', '当日6折券', db));
         updateFields.vouchers = currentVouchers;
         vouchersEarned.push('当日6折券');
       } else if (prizeType === 'mint') {
         updateFields.mintBeans = (user.mintBeans || 0) + 1;
         vouchersEarned.push('薄荷豆+1');
       } else if (prizeType === 'drink') {
-        currentVouchers.push(buildSameDayVoucher('drink', '饮料一瓶', db));
+        currentVouchers.push(buildSameDayVoucher(venueId, 'drink', '饮料一瓶', db));
         updateFields.vouchers = currentVouchers;
         vouchersEarned.push('饮料一瓶');
       } else if (prizeType === 'none') {
         // 谢谢参与，无奖励
       } else if (prizeType === 'grand' || prizeType === 'mid') {
-        currentVouchers.push(buildSameDayVoucher(prizeType, prizeLabel, db));
+        currentVouchers.push(buildSameDayVoucher(venueId, prizeType, prizeLabel, db));
         updateFields.vouchers = currentVouchers;
         vouchersEarned.push(prizeLabel);
         updateFields.totalScore = currentScore + 1;

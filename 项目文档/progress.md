@@ -296,7 +296,7 @@
 | pages/chat-dialog/chat-dialog.wxml | scroll-into-view 滚动 + 发送中状态提示 |
 | pages/merchant-entry/merchant-entry.js | 异常处理 |
 | pages/post-game/post-game.js | 发布前登录校验 |
-| pages/lottery/lottery.js | 抽奖前登录校验 |
+| pages/new-tu/new-tu.js | 每日抽奖（唯一页面）、选店与登录链路 |
 | pages/home/home.js | 刷新状态同步 + Promise 兜底 |
 
 **代码质量提升**：
@@ -495,7 +495,7 @@
 #### 页面重构
 - ✅ **新建页面**：`pages/new-tu/new-tu`，完全重写 WXML/JS/WXSS/JSON
 - ✅ **入口变更**：发现页"击打楚秉杰"卡片 → 跳转到新页面
-- ✅ **旧页面保留**：`pages/lottery/lottery` 保留未删除
+- ✅ **旧页已下线（2026-05）**：`pages/lottery` 已从工程移除；`app.json` 与发现页不再注册/引用；**唯一抽奖入口**为 `pages/new-tu/new-tu`（旧路径 `/pages/lottery/lottery` 将不可用）
 
 #### 核心功能
 - ✅ **36张卡片抽奖系统**：6×6 网格布局，正方形卡片

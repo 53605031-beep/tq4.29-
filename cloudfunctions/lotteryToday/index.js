@@ -27,20 +27,40 @@ function getStarNames() {
 /**
  * 奖池结构版本：若调整 cardContents 种类/数量，请 +1，
  * 以便在「当日尚无人抽过」时自动替换旧奖池（旧数据无此字段视为 v0）。
+ * v3：每条 `card-status` 带 `venueId`（一店一池）。
  */
-const POOL_SCHEMA_VERSION = 2;
+const POOL_SCHEMA_VERSION = 3;
 
-async function initDailyCards(today) {
-  // 先检查今日卡片数据是否已存在（防止并发初始化导致重复）
-  console.log(`检查 ${today} 的卡片数据...`);
-  const existingRes = await db.collection('card-status').where({ date: today }).count();
-  
+async function removeLegacyPoolWithoutVenue(today) {
+  try {
+    await db.collection('card-status')
+      .where(
+        _.and([
+          { date: today },
+          _.or([
+            { venueId: _.exists(false) },
+            { venueId: null },
+            { venueId: '' }
+          ])
+        ])
+      )
+      .remove();
+  } catch (e) {
+    console.warn('lotteryToday removeLegacyPoolWithoutVenue', today, e);
+  }
+}
+
+async function initDailyCards(venueId, today) {
+  // 先检查今日该店卡片数据是否已存在（防止并发初始化导致重复）
+  console.log(`检查 ${today} venue=${venueId} 的卡片数据...`);
+  const existingRes = await db.collection('card-status').where({ date: today, venueId }).count();
+
   if (existingRes.total > 0) {
-    console.log(`${today} 的卡片数据已存在，跳过初始化`);
+    console.log(`${today} venue=${venueId} 的卡片数据已存在，跳过初始化`);
     return;
   }
-  
-  console.log(`初始化 ${today} 的卡片数据...`);
+
+  console.log(`初始化 ${today} venue=${venueId} 的卡片数据...`);
   
   const cardContents = [];
   
@@ -91,6 +111,7 @@ async function initDailyCards(today) {
       const cardItem = cardContents[j];
       batch.push({
         date: today,
+        venueId,
         position: j + 1,
         content: cardItem.content,
         prizeType: cardItem.prizeType,
@@ -110,11 +131,18 @@ async function initDailyCards(today) {
 }
 
 exports.main = async (event, context) => {
+  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
+  if (!venueId) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
+
   const today = formatLotteryDate(new Date());
 
   try {
+    await removeLegacyPoolWithoutVenue(today);
+
     let cardsRes = await db.collection('card-status')
-      .where({ date: today })
+      .where({ date: today, venueId })
       .orderBy('position', 'asc')
       .get();
 
@@ -124,41 +152,43 @@ exports.main = async (event, context) => {
     const schemaOk =
       poolDocs.length === 36 &&
       first &&
+      String(first.venueId || '') === venueId &&
       Number(first.schemaVersion) === POOL_SCHEMA_VERSION;
     const incomplete = poolDocs.length > 0 && poolDocs.length < 36;
     const shouldRepairLegacy =
       takenCount === 0 && poolDocs.length > 0 && (!schemaOk || incomplete);
 
     if (event.forceReset) {
-      console.log('强制重置今日卡片数据...');
+      console.log('强制重置今日卡片数据...', { venueId, today });
       await db.collection('card-status')
-        .where({ date: today })
+        .where({ date: today, venueId })
         .remove();
-      await initDailyCards(today);
+      await initDailyCards(venueId, today);
       cardsRes = await db.collection('card-status')
-        .where({ date: today })
+        .where({ date: today, venueId })
         .orderBy('position', 'asc')
         .get();
     } else if (shouldRepairLegacy) {
       console.log('奖池非当前版本或张数不足 36，且无人抽取，自动清空并重建', {
         today,
+        venueId,
         count: poolDocs.length,
         schemaVersion: first && first.schemaVersion,
         incomplete
       });
       await db.collection('card-status')
-        .where({ date: today })
+        .where({ date: today, venueId })
         .remove();
-      await initDailyCards(today);
+      await initDailyCards(venueId, today);
       cardsRes = await db.collection('card-status')
-        .where({ date: today })
+        .where({ date: today, venueId })
         .orderBy('position', 'asc')
         .get();
     } else if (poolDocs.length === 0) {
-      console.log('今日卡片数据不存在，自动初始化...');
-      await initDailyCards(today);
+      console.log('今日卡片数据不存在，自动初始化...', { venueId, today });
+      await initDailyCards(venueId, today);
       cardsRes = await db.collection('card-status')
-        .where({ date: today })
+        .where({ date: today, venueId })
         .orderBy('position', 'asc')
         .get();
     }

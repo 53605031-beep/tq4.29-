@@ -22,11 +22,21 @@ function formatLotteryDate(date = new Date()) {
 
 const SAME_DAY_VOUCHER_TYPES = ['grand', 'mid', 'discount', 'drink'];
 
-function filterActiveSameDayVouchers(vouchers, todayStr) {
+function filterActiveSameDayVouchers(vouchers, todayStr, venueId) {
+  const vid = String(venueId).trim();
   return (vouchers || []).filter((v) => {
-    if (!v || !SAME_DAY_VOUCHER_TYPES.includes(v.type)) return true;
-    if (!v.validDate) return true;
-    return v.validDate >= todayStr;
+    if (!v) return false;
+    const sid =
+      v.sourceVenueId != null && String(v.sourceVenueId).trim() !== ''
+        ? String(v.sourceVenueId).trim()
+        : '';
+    if (sid && sid !== vid) return false;
+    if (SAME_DAY_VOUCHER_TYPES.includes(v.type)) {
+      if (!sid) return false;
+      if (!v.validDate) return true;
+      return v.validDate >= todayStr;
+    }
+    return true;
   });
 }
 
@@ -42,7 +52,13 @@ function shanghaiMonthDateRange() {
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
+  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
+  if (!venueId) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
+
   const today = formatLotteryDate(new Date());
+  const COOLDOWN_MS = 8 * 60 * 60 * 1000;
 
   try {
     // 获取用户信息（碎片数量、券包、积分）
@@ -56,7 +72,7 @@ exports.main = async (event, context) => {
     if (userRes.data.length > 0) {
       const user = userRes.data[0];
       lotteryFragments = user.lotteryFragments || 0;
-      vouchers = filterActiveSameDayVouchers(user.vouchers || [], today);
+      vouchers = filterActiveSameDayVouchers(user.vouchers || [], today, venueId);
       totalScore = user.totalScore || 0;
       const globalBeans = user.mintBeans || 0;
       const venueBeansTotal = user.mintBeansByVenue
@@ -71,6 +87,7 @@ exports.main = async (event, context) => {
         .collection('draw-records')
         .where({
           userId: OPENID,
+          venueId,
           prizeType: 'mint',
           date: _.gte(monthStart).and(_.lte(monthEnd))
         })
@@ -84,6 +101,7 @@ exports.main = async (event, context) => {
     const recordsRes = await db.collection('draw-records')
       .where({
         userId: OPENID,
+        venueId,
         date: today
       })
       .orderBy('drawTime', 'desc')
@@ -93,10 +111,9 @@ exports.main = async (event, context) => {
     const records = recordsRes.data;
     const lastDrawTime = records.length > 0 ? records[0].drawTime : null;
 
-    // 计算下次可抽时间（2秒后 - 测试用）
     let nextDrawTime = null;
     if (lastDrawTime) {
-      nextDrawTime = new Date(new Date(lastDrawTime).getTime() + 2 * 1000).toISOString();
+      nextDrawTime = new Date(new Date(lastDrawTime).getTime() + COOLDOWN_MS).toISOString();
     }
 
     return {

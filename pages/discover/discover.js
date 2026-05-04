@@ -25,34 +25,28 @@ Page({
   async checkLotteryStatus() {
     try {
       const result = await lotteryApi.fetchMyWins();
-      if (result.success && result.data) {
-        const canDraw = result.data.canDraw !== false;
-        const lastDrawTime = result.data.lastDrawTime;
-        
-        if (!lastDrawTime) {
-          this.setData({ showLotteryBadge: true });
-          return;
-        }
-        
-        const now = new Date().getTime();
-        const lastDraw = new Date(lastDrawTime).getTime();
-        const cooldownMs = 2 * 1000;
-        
-        if (now - lastDraw >= cooldownMs) {
-          this.setData({ showLotteryBadge: true });
-        } else {
-          this.setData({ showLotteryBadge: false });
-        }
+      if (!result.success || !result.data) {
+        this.setData({ showLotteryBadge: false });
+        return;
+      }
+      const lastDrawTime = result.data.lastDrawTime;
+      const nextDrawTime = result.data.nextDrawTime;
+
+      if (!lastDrawTime || !nextDrawTime) {
+        this.setData({ showLotteryBadge: true });
+        return;
+      }
+
+      const now = Date.now();
+      const nextTs = new Date(nextDrawTime).getTime();
+      if (now >= nextTs) {
+        this.setData({ showLotteryBadge: true });
+      } else {
+        this.setData({ showLotteryBadge: false });
       }
     } catch (err) {
       console.error('检查抽奖状态失败', err);
     }
-  },
-
-  onDailyLottery() {
-    wx.navigateTo({
-      url: '/pages/lottery/lottery'
-    });
   },
 
   onTrainingCamp() {
@@ -67,6 +61,20 @@ Page({
   },
 
   onDailyGame() {
+    let vid = (app.globalData.currentVenueId || '').trim();
+    try {
+      if (!vid) vid = (wx.getStorageSync('currentVenueId') || '').trim();
+    } catch (e) {
+      console.warn('discover onDailyGame read venue', e);
+    }
+    if (vid && !app.globalData.currentVenueId) {
+      app.globalData.currentVenueId = vid;
+      try {
+        app.globalData.currentVenueName = wx.getStorageSync('currentVenueName') || '';
+      } catch (e2) {
+        app.globalData.currentVenueName = '';
+      }
+    }
     wx.navigateTo({
       url: '/pages/new-tu/new-tu'
     });

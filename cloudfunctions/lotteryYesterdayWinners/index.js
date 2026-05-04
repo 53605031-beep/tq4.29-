@@ -27,12 +27,18 @@ function addLotteryCalendarDays(ymd, deltaDays) {
 }
 
 exports.main = async (event, context) => {
+  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
+  if (!venueId) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
+
   const todaySh = formatLotteryDate(new Date());
   const yesterdayStr = addLotteryCalendarDays(todaySh, -1);
 
   try {
     const winnersRes = await db.collection('draw-records')
       .where({
+        venueId,
         date: yesterdayStr,
         content: db.command.in(['楚秉杰', '郑宇伯'])
       })

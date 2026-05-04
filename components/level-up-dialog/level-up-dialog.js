@@ -83,7 +83,7 @@ Component({
     _playSound() {
       try {
         const audio = wx.createInnerAudioContext();
-        audio.src = '/sounds/card-flip.mp3';
+        audio.src = '/sounds/card-flip.wav';
         audio.volume = 0.6;
         audio.play();
         

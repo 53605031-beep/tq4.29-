@@ -16,6 +16,14 @@
     <view class="search-bar">
       <view class="search-input-wrap">
         <image class="search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+        <input
+          class="search-input"
+          type="text"
+          placeholder="搜索球房名称或地址"
+          value="{{venueSearchKeyword}}"
+          bindinput="onVenueSearchInput"
+          confirm-type="search"
+        />
       </view>
     </view>
 
@@ -39,8 +47,11 @@
 
     <!-- 球房列表 -->
     <view class="venue-list">
+      <view wx:if="{{filteredVenues.length === 0 && venueSearchKeyword}}" class="venue-list-empty">
+        <text class="venue-list-empty-text">未找到匹配的球房</text>
+      </view>
       <view 
-        wx:for="{{venues}}" 
+        wx:for="{{filteredVenues}}" 
         wx:key="id"
         class="venue-card {{selectedIndex === index ? 'venue-card-selected' : ''}}"
         bindtap="onSelectVenue"

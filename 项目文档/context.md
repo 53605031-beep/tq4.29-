@@ -113,7 +113,7 @@
     ├── 特权权益（全局商品 global-products 集合）
     └── 薄荷豆兑换（exchangeProduct 云函数）
 
-抽奖 (lottery) → 中奖展示 → new-tu 页面
+抽奖：`pages/new-tu/new-tu`（发现页「击打楚秉杰」；原 `pages/lottery` 已移除）
 ```
 
 **页面清单**：
