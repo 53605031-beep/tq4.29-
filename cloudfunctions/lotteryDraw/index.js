@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
@@ -28,6 +29,10 @@ function ladderPointsDelta(prizeType) {
 
 const COOLDOWN_MS = 8 * 60 * 60 * 1000;
 
+function newVoucherId() {
+  return 'v_' + crypto.randomBytes(12).toString('hex');
+}
+
 /** 楚秉杰/郑宇伯/6折/饮料：北京日历「当日」有效，写入 validDate 供定时清理 */
 function buildSameDayVoucher(venueId, type, labelText, db) {
   const validDate = formatLotteryDate(new Date());
@@ -35,7 +40,14 @@ function buildSameDayVoucher(venueId, type, labelText, db) {
   if (label && !label.includes('当日有效')) {
     label = `${label}（当日有效）`;
   }
-  return { type, label, validDate, obtainedAt: db.serverDate(), sourceVenueId: venueId };
+  return {
+    voucherId: newVoucherId(),
+    type,
+    label,
+    validDate,
+    obtainedAt: db.serverDate(),
+    sourceVenueId: venueId
+  };
 }
 
 function formatCooldownMessage(remainingMs) {
@@ -236,6 +248,7 @@ exports.main = async (event, context) => {
         if (newFragments >= 6) {
           updateFields.lotteryFragments = newFragments - 6;
           currentVouchers.push({
+            voucherId: newVoucherId(),
             type: 'hour',
             label: '免1小时台费券',
             obtainedAt: db.serverDate(),

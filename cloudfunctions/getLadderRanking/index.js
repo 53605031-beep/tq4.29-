@@ -4,6 +4,30 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 
+const LOTTERY_TZ = 'Asia/Shanghai';
+
+function formatLotteryDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: LOTTERY_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const y = parts.find((p) => p.type === 'year').value;
+  const m = parts.find((p) => p.type === 'month').value;
+  const d = parts.find((p) => p.type === 'day').value;
+  return `${y}-${m}-${d}`;
+}
+
+function shanghaiMonthDateRange() {
+  const todayStr = formatLotteryDate(new Date());
+  const [y, mo] = todayStr.split('-').map(Number);
+  const start = `${y}-${String(mo).padStart(2, '0')}-01`;
+  const lastDay = new Date(y, mo, 0).getDate();
+  const end = `${y}-${String(mo).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+  return { start, end };
+}
+
 const MAX_LEVEL = 30;
 const MAX_POINTS = 70;
 
@@ -41,99 +65,151 @@ function calcLevel(points) {
   return 1;
 }
 
-exports.main = async (event, context) => {
+function ladderPointsFromDraw(prizeType) {
+  const pt = prizeType || 'point';
+  if (pt === 'point' || pt === 'grand' || pt === 'mid') return 1;
+  return 0;
+}
+
+exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
   const { type = 'score' } = event;
+  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
+  if (!venueId) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
 
   try {
-    const usersCollection = db.collection('users');
+    const { start: monthStart, end: monthEnd } = shanghaiMonthDateRange();
+    const recRes = await db
+      .collection('draw-records')
+      .where({
+        venueId,
+        date: _.gte(monthStart).and(_.lte(monthEnd))
+      })
+      .limit(2000)
+      .get();
 
-    const query = usersCollection.where({
-      currentMonthPoints: _.gt(0)
-    });
+    const stats = {};
+    for (const r of recRes.data) {
+      const uid = r.userId;
+      if (!uid) continue;
+      if (!stats[uid]) {
+        stats[uid] = { draws: 0, wins: 0, ladderPts: 0 };
+      }
+      stats[uid].draws += 1;
+      if (r.isWinner) stats[uid].wins += 1;
+      stats[uid].ladderPts += ladderPointsFromDraw(r.prizeType);
+    }
 
-    let orderByField = 'currentMonthPoints';
+    const rows = Object.keys(stats).map((userId) => ({
+      userId,
+      draws: stats[userId].draws,
+      wins: stats[userId].wins,
+      ladderPts: stats[userId].ladderPts,
+      winRateValue: stats[userId].draws > 0 ? stats[userId].wins / stats[userId].draws : 0
+    }));
+
+    let sorted = rows.slice();
     if (type === 'winRate') {
-      orderByField = 'totalMatches';
+      sorted = sorted
+        .filter((s) => s.draws >= 10)
+        .sort((a, b) => b.winRateValue - a.winRateValue || b.draws - a.draws);
     } else if (type === 'matchCount') {
-      orderByField = 'totalMatches';
+      sorted.sort((a, b) => b.draws - a.draws || b.ladderPts - a.ladderPts);
+    } else {
+      sorted.sort((a, b) => b.ladderPts - a.ladderPts || b.draws - a.draws);
     }
 
-    const res = await query.orderBy(orderByField, 'desc').limit(50).get();
+    const fullOrder = sorted.map((s) => s.userId);
+    const myIdx = fullOrder.indexOf(OPENID);
+    const currentUserRank = myIdx >= 0 ? myIdx + 1 : fullOrder.length + 1;
 
-    const allUsers = res.data;
-
-    let currentUserData = null;
-    let currentUserRank = null;
-
-    const currentUserRes = await usersCollection.where({ userId: OPENID }).get();
-    if (currentUserRes.data.length > 0) {
-      currentUserData = currentUserRes.data[0];
-
-      const rankWithWinRate = allUsers
-        .map(user => {
-          const totalMatches = user.totalMatches || 0;
-          const winMatches = user.winMatches || 0;
-          return {
-            ...user,
-            winRateValue: totalMatches > 0 ? (winMatches / totalMatches) : 0
-          };
-        })
-        .sort((a, b) => b.winRateValue - a.winRateValue);
-
-      const foundUser = rankWithWinRate.find(u => u.userId === OPENID);
-      currentUserRank = foundUser ? rankWithWinRate.indexOf(foundUser) + 1 : (rankWithWinRate.length + 1);
-    }
-
-    let sortedUsers = allUsers;
-    if (type === 'winRate') {
-      sortedUsers = allUsers
-        .map(user => {
-          const totalMatches = user.totalMatches || 0;
-          const winMatches = user.winMatches || 0;
-          return {
-            ...user,
-            winRateValue: totalMatches > 0 ? (winMatches / totalMatches) : 0
-          };
-        })
-        .filter(u => u.totalMatches >= 10)
-        .sort((a, b) => b.winRateValue - a.winRateValue)
-        .slice(0, 20);
-    }
-
-    const users = sortedUsers.map((user, index) => {
-      const totalMatches = user.totalMatches || 0;
-      const winMatches = user.winMatches || 0;
-      const loseMatches = totalMatches - winMatches;
-      const winRate = totalMatches > 0 ? ((winMatches / totalMatches * 100)).toFixed(1) + '%' : '0%';
-      const currentMonthPoints = user.currentMonthPoints || 0;
-
+    const topIds = sorted.slice(0, 50).map((s) => s.userId);
+    if (topIds.length === 0) {
+      const currentUserRes = await db.collection('users').where({ userId: OPENID }).get();
+      let currentUser = null;
+      if (currentUserRes.data.length > 0) {
+        const u = currentUserRes.data[0];
+        currentUser = {
+          rank: currentUserRank,
+          nickName: u.nickName || '未知用户',
+          avatarUrl: u.avatarUrl || '',
+          totalScore: 0,
+          currentMonthPoints: 0,
+          currentLevel: calcLevel(0),
+          historicalMaxPoints: u.historicalMaxPoints || 0,
+          historicalMaxMonth: u.historicalMaxMonth || '',
+          winRate: '0%'
+        };
+      }
       return {
-        userId: user.userId,
-        nickName: user.nickName || '未知用户',
-        avatarUrl: user.avatarUrl || '',
+        success: true,
+        data: {
+          users: [],
+          currentUser,
+          venueId,
+          ladderSource: 'draw-records'
+        }
+      };
+    }
+
+    const userMap = {};
+    const chunkSize = 10;
+    for (let i = 0; i < topIds.length; i += chunkSize) {
+      const slice = topIds.slice(i, i + chunkSize);
+      const userRes = await db
+        .collection('users')
+        .where({
+          userId: _.in(slice)
+        })
+        .get();
+      userRes.data.forEach((u) => {
+        userMap[u.userId] = u;
+      });
+    }
+
+    const users = sorted.slice(0, 50).map((s) => {
+      const u = userMap[s.userId] || {};
+      const totalMatches = s.draws;
+      const winMatches = s.wins;
+      const loseMatches = Math.max(0, totalMatches - winMatches);
+      const winRate = totalMatches > 0 ? ((winMatches / totalMatches) * 100).toFixed(1) + '%' : '0%';
+      const currentMonthPoints = s.ladderPts;
+      return {
+        userId: s.userId,
+        nickName: u.nickName || '未知用户',
+        avatarUrl: u.avatarUrl || '',
         totalScore: currentMonthPoints,
         winCount: winMatches,
         loseCount: loseMatches,
         matchCount: totalMatches,
-        winRate: winRate
+        winRate
       };
     });
 
-    const currentUser = currentUserData ? {
-      rank: currentUserRank,
-      nickName: currentUserData.nickName || '未知用户',
-      avatarUrl: currentUserData.avatarUrl || '',
-      totalScore: currentUserData.currentMonthPoints || 0,
-      currentMonthPoints: currentUserData.currentMonthPoints || 0,
-      currentLevel: calcLevel(currentUserData.currentMonthPoints || 0),
-      historicalMaxPoints: currentUserData.historicalMaxPoints || 0,
-      historicalMaxMonth: currentUserData.historicalMaxMonth || '',
-      winRate: currentUserData.totalMatches > 0 ? ((currentUserData.winMatches / currentUserData.totalMatches * 100)).toFixed(1) + '%' : '0%'
-    } : null;
+    const usersCollection = db.collection('users');
+    const currentUserRes = await usersCollection.where({ userId: OPENID }).get();
+    let currentUser = null;
+    if (currentUserRes.data.length > 0) {
+      const u = currentUserRes.data[0];
+      const mine = stats[OPENID] || { draws: 0, wins: 0, ladderPts: 0 };
+      const wr = mine.draws > 0 ? ((mine.wins / mine.draws) * 100).toFixed(1) + '%' : '0%';
+      currentUser = {
+        rank: currentUserRank,
+        nickName: u.nickName || '未知用户',
+        avatarUrl: u.avatarUrl || '',
+        totalScore: mine.ladderPts,
+        currentMonthPoints: mine.ladderPts,
+        currentLevel: calcLevel(mine.ladderPts || 0),
+        historicalMaxPoints: u.historicalMaxPoints || 0,
+        historicalMaxMonth: u.historicalMaxMonth || '',
+        winRate: wr
+      };
+    }
 
     const avatarCloudIds = [];
-    users.forEach(u => {
+    users.forEach((u) => {
       if (u.avatarUrl && u.avatarUrl.startsWith('cloud:')) avatarCloudIds.push(u.avatarUrl);
     });
     if (currentUser && currentUser.avatarUrl && currentUser.avatarUrl.startsWith('cloud:')) {
@@ -144,69 +220,33 @@ exports.main = async (event, context) => {
     if (avatarCloudIds.length > 0) {
       try {
         const uniqueIds = [...new Set(avatarCloudIds)];
-        console.log('[getLadderRanking] 开始转换头像URL，数量:', uniqueIds.length);
         const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds });
         if (urlRes && urlRes.fileList) {
-          urlRes.fileList.forEach(item => {
+          urlRes.fileList.forEach((item) => {
             cloudIdToUrl[item.fileID] = item.tempFileURL || item.download_url || item.fileID;
           });
-          console.log('[getLadderRanking] 转换成功:', Object.keys(cloudIdToUrl).length, '个');
         }
       } catch (urlErr) {
-        console.error('[getLadderRanking] 批量转换头像URL失败:', urlErr);
+        console.error('[getLadderRanking] 头像 URL 转换失败:', urlErr);
       }
     }
 
-    users.forEach(u => {
+    users.forEach((u) => {
       if (u.avatarUrl && cloudIdToUrl[u.avatarUrl]) {
         u.avatarUrl = cloudIdToUrl[u.avatarUrl];
       }
     });
-
     if (currentUser && currentUser.avatarUrl && cloudIdToUrl[currentUser.avatarUrl]) {
       currentUser.avatarUrl = cloudIdToUrl[currentUser.avatarUrl];
     }
 
-    // 计算排名变化
-    const usersWithTrend = users.map((user, index) => {
-      const currentRank = index + 1;
-      const lastRank = user.lastRank || null;
-      
-      let rankTrend = 'new';
-      if (lastRank !== null && lastRank !== undefined) {
-        const change = lastRank - currentRank;
-        if (change > 0) {
-          rankTrend = { type: 'up', value: change };
-        } else if (change < 0) {
-          rankTrend = { type: 'down', value: Math.abs(change) };
-        } else {
-          rankTrend = { type: 'same', value: 0 };
-        }
-      }
-      
-      return {
-        ...user,
-        rankTrend
-      };
-    });
-    
-    // 更新所有上榜用户的 lastRank 为当前排名
-    const updatePromises = usersWithTrend.map((user, index) => {
-      const newRank = index + 1;
-      return usersCollection.where({ userId: user.userId }).update({
-        data: {
-          lastRank: newRank
-        }
-      });
-    });
-    
-    await Promise.all(updatePromises);
-    
     return {
       success: true,
       data: {
-        users: usersWithTrend,
-        currentUser
+        users,
+        currentUser,
+        venueId,
+        ladderSource: 'draw-records'
       }
     };
   } catch (error) {

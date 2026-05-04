@@ -1,29 +1,49 @@
 /**
- * 天梯相关接口
+ * 天梯相关接口（按店：须传 venueId，与 globalData / 缓存一致）
  */
 
-let _cloudReady = false;
-
 function callCloudFunction(name, data = {}) {
-  if (!_cloudReady) {
-    wx.cloud.init({ env: 'cloud1-8g68z6qh2f1ad65e', traceUser: true });
-    _cloudReady = true;
-  }
   return wx.cloud.callFunction({
-    name: name,
-    data: data
+    name,
+    data
   });
 }
 
-/**
- * 获取天梯排名
- * @param {string} type - 排序类型: score(积分)/winRate(胜率)/matchCount(参赛次数)
- */
-async function getLadderRanking(type = "score") {
+function getVenueIdOrEmpty() {
   try {
-    const res = await callCloudFunction('getLadderRanking', { type });
+    const app = getApp();
+    const fromGlobal = app && app.globalData && app.globalData.currentVenueId;
+    const fromStorage = wx.getStorageSync('currentVenueId');
+    const raw = fromGlobal || fromStorage || '';
+    return raw ? String(raw).trim() : '';
+  } catch (e) {
+    console.warn('getVenueIdOrEmpty', e);
+    try {
+      const s = wx.getStorageSync('currentVenueId');
+      return s ? String(s).trim() : '';
+    } catch (e2) {
+      return '';
+    }
+  }
+}
+
+/**
+ * @param {string} type - score | winRate | matchCount
+ * @param {string} [venueId] - 缺省取当前店
+ */
+async function getLadderRanking(type = 'score', venueId) {
+  const vid = venueId != null && String(venueId).trim() !== '' ? String(venueId).trim() : getVenueIdOrEmpty();
+  if (!vid) {
+    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+  }
+  try {
+    const res = await callCloudFunction('getLadderRanking', { type, venueId: vid });
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取天梯排名失败', code: r.code };
+      }
+      return { success: true, data: r.data };
     }
     return { success: false, error: res.errMsg || '获取天梯排名失败' };
   } catch (e) {

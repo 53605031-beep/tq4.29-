@@ -86,10 +86,12 @@ async function drawCard(position) {
 
 /**
  * 获取我的中奖记录
+ * @param {{ voucherScope?: 'venue' | 'all' }} [opts] voucherScope=all 时券包为全部门店；仍须已选店用于今日记录等
  */
-async function fetchMyWins() {
+async function fetchMyWins(opts = {}) {
+  const voucherScope = opts.voucherScope === 'all' ? 'all' : 'venue';
   try {
-    const res = await callCloudFunction('lotteryMyWins', withVenue({}));
+    const res = await callCloudFunction('lotteryMyWins', withVenue({ voucherScope }));
     if (res.errMsg && res.errMsg.includes('ok')) {
       const r = res.result || {};
       if (r.success === false) {

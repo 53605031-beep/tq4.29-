@@ -1,0 +1,10 @@
+{
+  "name": "issue-redeem-token",
+  "version": "1.0.0",
+  "description": "签发短时核销展示凭证（宝库「去使用」）",
+  "main": "index.js",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "wx-server-sdk": "~2.6.3"
+  }
+}

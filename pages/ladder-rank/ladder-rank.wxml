@@ -126,6 +126,13 @@
     </view>
   </view>
 
+  <view class="ladder-venue-strip" bindtap="openVenuePicker" hover-class="ladder-venue-press">
+    <text class="ladder-venue-label">当前球房</text>
+    <text class="ladder-venue-name">{{currentVenueName || (currentVenueId ? '已选择' : '未选择')}}</text>
+    <text class="ladder-venue-action">切换</text>
+  </view>
+  <text class="ladder-footnote">{{ladderFootnote}}</text>
+
   <scroll-view class="main-scroll" scroll-y refresher-enabled refresher-triggered="{{isRefreshing}}" bindrefresherrefresh="onPullDownRefresh">
     <view class="main-inner">
 
@@ -135,13 +142,23 @@
         <text class="loading-text">加载中...</text>
       </view>
 
+      <!-- 未选店 -->
+      <view class="empty-container" wx:elif="{{ladderNoVenue}}">
+        <image class="empty-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
+        <text class="empty-title">请先选择球房</text>
+        <text class="empty-desc">天梯榜按单店统计，与福利社选店一致</text>
+        <view class="empty-btn" bindtap="openVenuePicker">
+          <text class="empty-btn-text">去选择球房</text>
+        </view>
+      </view>
+
       <!-- 空状态 -->
       <view class="empty-container" wx:elif="{{!hasData}}">
         <image class="empty-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
-        <text class="empty-title">暂无排名数据</text>
-        <text class="empty-desc">完成第一场天梯赛后即可查看排名</text>
+        <text class="empty-title">本店暂无排名数据</text>
+        <text class="empty-desc">在本店参与每日小游戏抽奖后将出现在榜单中</text>
         <view class="empty-btn" bindtap="onBack">
-          <text class="empty-btn-text">返回首页</text>
+          <text class="empty-btn-text">返回</text>
         </view>
       </view>
 
@@ -398,6 +415,52 @@
           <text class="opponent-progress-text">{{selectedOpponent.currentMonthPoints}} / {{selectedOpponent.maxPoints}} ({{selectedOpponent.progressPercent}}%)</text>
         </view>
       </view>
+    </view>
+  </view>
+
+  <view class="venue-picker-modal" wx:if="{{showVenuePicker}}">
+    <view class="venue-picker-modal-upper-mask" catchtap="onCloseVenuePicker" />
+    <view class="venue-picker-modal-content">
+      <view class="venue-picker-modal-header">
+        <text class="venue-picker-modal-title">选择球房</text>
+        <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
+          <text class="venue-picker-modal-close-icon">✕</text>
+        </view>
+      </view>
+      <view class="venue-picker-search-wrap">
+        <view class="venue-picker-search-input-wrap">
+          <image class="venue-picker-search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input
+            class="venue-picker-search-input"
+            type="text"
+            placeholder="搜索球房名称或地址"
+            value="{{venueSearchKeyword}}"
+            adjust-position="{{true}}"
+            bindinput="onVenueSearchInput"
+            confirm-type="search"
+          />
+        </view>
+      </view>
+      <scroll-view class="venue-picker-list" scroll-y enhanced>
+        <view wx:if="{{filteredVenues.length === 0}}" class="venue-picker-empty">
+          <text class="venue-picker-empty-text">未找到匹配的球房</text>
+        </view>
+        <block wx:for="{{filteredVenues}}" wx:key="id">
+          <view
+            class="venue-picker-item {{currentVenueId === item.id ? 'venue-picker-item-active' : ''}}"
+            catchtap="onVenuePickerItemTap"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            data-address="{{item.address}}"
+          >
+            <view class="venue-picker-item-left">
+              <image class="venue-picker-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+              <text class="venue-picker-item-name">{{item.name}}</text>
+            </view>
+            <text class="venue-picker-item-address">{{item.address}}</text>
+          </view>
+        </block>
+      </scroll-view>
     </view>
   </view>
 </view>

@@ -23,6 +23,7 @@
     "pages/join-match-detail/join-match-detail",
     "pages/chat-dialog/chat-dialog",
     "pages/my-treasure/my-treasure",
+    "pages/voucher-redeem/voucher-redeem",
     "pages/new-tu/new-tu",
     "pages/product-add/product-add",
     "pages/product-edit/product-edit",
@@ -60,5 +61,6 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": []
 }

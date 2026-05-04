@@ -1,7 +1,7 @@
 const { getNavLayout } = require("../../utils/system.js");
 
 const { getLadderRanking } = require("../../apis/ladder.js");
-const { getOtherInfo } = require("../../apis/user.js");
+const { getOtherInfo, getVenueList } = require("../../apis/user.js");
 
 const DEFAULT_AVATAR = "/images/profile-avatar-placeholder.svg";
 
@@ -47,7 +47,11 @@ Page({
     statusBarHeight: 20,
     showRuleModal: true,
     currentTab: 0,
-    tabs: ["球房霸榜", "胜率榜", "参赛榜"],
+    tabs: ["本店积分", "本店胜率", "本店抽奖"],
+    currentVenueId: "",
+    currentVenueName: "",
+    ladderFootnote: "按当前球房本月小游戏抽奖记录统计，不做全站总榜",
+    ladderNoVenue: false,
     isLoading: false,
     isRefreshing: false,
     podium: [],
@@ -55,17 +59,129 @@ Page({
     myRank: null,
     hasData: false,
     showOpponentModal: false,
-    selectedOpponent: null
+    selectedOpponent: null,
+    showVenuePicker: false,
+    venueList: [],
+    filteredVenues: [],
+    venueSearchKeyword: ""
   },
 
   onLoad(options) {
     const nav = getNavLayout();
     this.setData({ statusBarHeight: nav.statusBarHeight });
+    this.syncVenueBar();
     this.fetchLadderData();
   },
 
   onShow() {
+    this.syncVenueBar();
     this.fetchLadderData();
+  },
+
+  syncVenueBar() {
+    let vid = "";
+    let name = "";
+    try {
+      const app = getApp();
+      vid = (app.globalData && app.globalData.currentVenueId) || "";
+      name = (app.globalData && app.globalData.currentVenueName) || "";
+    } catch (e) {
+      console.warn("ladder syncVenue", e);
+    }
+    try {
+      if (!vid) vid = wx.getStorageSync("currentVenueId") || "";
+      if (!name) name = wx.getStorageSync("currentVenueName") || "";
+    } catch (e2) {
+      console.warn("ladder storage", e2);
+    }
+    vid = vid ? String(vid).trim() : "";
+    name = name ? String(name).trim() : "";
+    if (vid && !name) name = "当前球房";
+    this.setData({ currentVenueId: vid, currentVenueName: name });
+  },
+
+  async openVenuePicker() {
+    if (this._openingVenuePicker) return;
+    this._openingVenuePicker = true;
+    wx.showLoading({ title: "加载中...", mask: true });
+    try {
+      const res = await getVenueList({ page: 1, pageSize: 100 });
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this._fullVenueList = venues.slice();
+        this.setData({
+          venueList: venues,
+          filteredVenues: venues,
+          venueSearchKeyword: "",
+          showVenuePicker: true
+        });
+      } else {
+        wx.showToast({ title: "加载球房列表失败", icon: "none" });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error("ladder openVenuePicker", e);
+      wx.showToast({ title: "加载失败", icon: "none" });
+    } finally {
+      this._openingVenuePicker = false;
+    }
+  },
+
+  onVenueSearchInput(e) {
+    const raw = e.detail.value != null ? String(e.detail.value) : "";
+    const keyword = raw.trim().toLowerCase();
+    const list =
+      this._fullVenueList && this._fullVenueList.length
+        ? this._fullVenueList
+        : this.data.venueList || [];
+    if (!keyword) {
+      this.setData({ venueSearchKeyword: raw, filteredVenues: list });
+      return;
+    }
+    const filtered = list.filter(
+      (v) =>
+        (v.name || "").toLowerCase().includes(keyword) ||
+        (v.address || "").toLowerCase().includes(keyword)
+    );
+    this.setData({ venueSearchKeyword: raw, filteredVenues: filtered });
+  },
+
+  onVenuePickerItemTap(e) {
+    const { id, name } = e.currentTarget.dataset;
+    if (!id) return;
+    const app = getApp();
+    app.globalData.currentVenueId = id;
+    app.globalData.currentVenueName = name || "";
+    try {
+      wx.setStorageSync("currentVenueId", id);
+      wx.setStorageSync("currentVenueName", name || "");
+    } catch (err) {
+      console.warn("ladder persist venue", err);
+    }
+    this.setData({
+      showVenuePicker: false,
+      venueSearchKeyword: "",
+      isLoading: true
+    });
+    this.syncVenueBar();
+    this.fetchLadderData();
+  },
+
+  onCloseVenuePicker() {
+    const app = getApp();
+    let id = (app.globalData && app.globalData.currentVenueId) || "";
+    try {
+      if (!id) id = wx.getStorageSync("currentVenueId") || "";
+    } catch (e) {
+      console.warn("ladder onCloseVenuePicker read venue", e);
+    }
+    id = id ? String(id).trim() : "";
+    if (!id) {
+      wx.navigateBack();
+      return;
+    }
+    this.setData({ showVenuePicker: false, venueSearchKeyword: "" });
   },
 
   onPullDownRefresh() {
@@ -149,9 +265,26 @@ Page({
     this.setData({ isLoading: true });
 
     const tabType = this.data.currentTab === 0 ? "score" : this.data.currentTab === 1 ? "winRate" : "matchCount";
+    const venueId = this.data.currentVenueId || "";
 
     try {
-      const res = await getLadderRanking(tabType);
+      if (!venueId) {
+        this.setData({
+          isLoading: false,
+          hasData: false,
+          ladderNoVenue: true,
+          podium: [],
+          list: [],
+          myRank: null
+        });
+        wx.showToast({ title: "请先选择球房", icon: "none" });
+        if (callback) callback();
+        return;
+      }
+
+      this.setData({ ladderNoVenue: false });
+
+      const res = await getLadderRanking(tabType, venueId);
 
       if (!res || !res.success) {
         throw new Error(res?.error || "获取天梯排名失败");
@@ -161,6 +294,7 @@ Page({
 
       this.setData({
         isLoading: false,
+        ladderNoVenue: false,
         podium,
         list,
         myRank,
@@ -172,7 +306,8 @@ Page({
       console.error("[LadderRank] 获取数据失败:", error);
       this.setData({
         isLoading: false,
-        hasData: false
+        hasData: false,
+        ladderNoVenue: false
       });
       wx.showToast({ title: "加载失败，请重试", icon: "none" });
       if (callback) callback();
@@ -225,7 +360,7 @@ Page({
       rankType: this.getRankType(item.totalScore || 0),
       frameType: this.getFrameType(item.totalScore || 0),
       userId: item.userId || "",
-      rankTrend: item.rankTrend || null
+      rankTrend: item.rankTrend && typeof item.rankTrend === "object" ? item.rankTrend : null
     }));
 
     const myRank = currentUser ? {

@@ -1,0 +1,31 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="state-block">
+    <text class="state-text">正在生成短时核销凭证…</text>
+  </view>
+
+  <view wx:elif="{{errorMsg}}" class="state-block">
+    <text class="state-err">{{errorMsg}}</text>
+    <button class="btn-primary" bindtap="onDone">返回</button>
+  </view>
+
+  <view wx:else class="content">
+    <text class="hint-title">请向发放门店店员出示</text>
+    <text wx:if="{{labelSnapshot}}" class="voucher-label">{{labelSnapshot}}</text>
+
+    <view wx:if="{{qrImageSrc}}" class="qr-wrap">
+      <image class="qr-img" src="{{qrImageSrc}}" mode="aspectFit" />
+    </view>
+
+    <view class="short-block">
+      <text class="short-label">备用短码（可手输）</text>
+      <text class="short-code" selectable>{{shortCode}}</text>
+      <button class="btn-ghost" size="mini" bindtap="onCopyShortCode">复制短码</button>
+    </view>
+
+    <text wx:if="{{expiresAtText}}" class="exp-text">本凭证 {{expiresAtText}}，请勿截屏长期使用</text>
+
+    <button class="btn-ghost btn-margin" size="mini" bindtap="onCopyPayload" wx:if="{{qrPayload}}">复制核销串（扫码备用）</button>
+
+    <button class="btn-primary btn-done" bindtap="onDone">完成</button>
+  </view>
+</view>

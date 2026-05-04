@@ -56,9 +56,42 @@
       <view class="voucher-section">
         <view class="section-title">我的券包</view>
 
-        <block wx:if="{{vouchers.length > 0}}">
+        <view wx:if="{{!noVenueHint}}" class="treasure-venue-card">
+          <view class="treasure-venue-row" bindtap="openVenuePicker" hover-class="treasure-venue-press">
+            <image class="treasure-venue-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+            <view class="treasure-venue-texts">
+              <text class="treasure-venue-kicker">我的主场</text>
+              <text class="treasure-venue-name">{{currentVenueName || '未命名球房'}}</text>
+              <text class="treasure-venue-hint">小游戏、天梯、福利等按此店计算；点右侧可更换</text>
+            </view>
+            <text class="treasure-venue-action">切换主场</text>
+          </view>
+        </view>
+
+        <view wx:if="{{noVenueHint}}" class="venue-hint-card">
+          <text class="venue-hint-text">请先设置你的主场，便于按店查看券包；小游戏、天梯等也会跟主场走。</text>
+          <view class="venue-hint-btn" bindtap="onGoSelectVenue" hover-class="venue-hint-press">
+            <text>去选择主场</text>
+          </view>
+        </view>
+
+        <picker
+          wx:else
+          mode="selector"
+          range="{{voucherScopeLabels}}"
+          value="{{voucherScopeIndex}}"
+          bindchange="onVoucherScopeChange"
+        >
+          <view class="voucher-scope-picker" hover-class="voucher-scope-press">
+            <text class="voucher-scope-label">券包范围</text>
+            <text class="voucher-scope-value">{{voucherScopeLabels[voucherScopeIndex]}}</text>
+            <text class="voucher-scope-arrow">▼</text>
+          </view>
+        </picker>
+
+        <block wx:if="{{!noVenueHint && vouchers.length > 0}}">
           <view class="voucher-list">
-            <view class="voucher-item" wx:for="{{vouchers}}" wx:key="index">
+            <view class="voucher-item" wx:for="{{vouchers}}" wx:key="_key">
               <view class="voucher-icon-wrap {{item.type === 'grand' ? 'icon-grand' : item.type === 'mid' ? 'icon-mid' : 'icon-hour'}}">
                 <image wx:if="{{item.type === 'grand'}}" src="/images/icons/icon-trophy-gold.svg" mode="aspectFit" />
                 <image wx:elif="{{item.type === 'mid'}}" src="/images/icons/icon-local-mall.svg" mode="aspectFit" />
@@ -66,26 +99,78 @@
               </view>
               <view class="voucher-info">
                 <text class="voucher-name">{{item.label}}</text>
+                <text wx:if="{{item.sourceLine}}" class="voucher-source">{{item.sourceLine}}</text>
                 <text
                   class="voucher-same-day"
                   wx:if="{{item.type === 'grand' || item.type === 'mid' || item.type === 'discount' || item.type === 'drink'}}"
                 >当日有效 · 未使用次日 0 点自动失效</text>
-                <text class="voucher-time">{{item.obtainedAt}}</text>
+                <text class="voucher-time">{{item.obtainedAtText}}</text>
               </view>
-              <view class="voucher-btn">
+              <view class="voucher-btn" bindtap="onUseVoucher" data-voucher-id="{{item.voucherId}}" hover-class="voucher-btn-press">
                 <text>去使用</text>
               </view>
             </view>
           </view>
         </block>
 
-        <view wx:else class="empty-state">
+        <view wx:elif="{{!noVenueHint}}" class="empty-state">
           <image class="empty-icon" src="/images/icons/icon-empty.svg" mode="aspectFit" />
-          <text class="empty-text">还没有券包哦</text>
-          <text class="empty-hint">去击打邪恶土拨鼠试试手气吧~</text>
+          <text class="empty-text" wx:if="{{voucherScopeIndex === 0}}">主场暂无可用券</text>
+          <text class="empty-text" wx:else>暂无可用券</text>
+          <text class="empty-hint" wx:if="{{voucherScopeIndex === 0}}">可在「券包范围」里选「全部门店」，或去每日小游戏试试手气</text>
+          <text class="empty-hint" wx:else>去每日小游戏试试手气吧~</text>
+          <view wx:if="{{voucherScopeIndex === 0}}" class="empty-link" bindtap="onGoLottery" hover-class="empty-link-press">
+            <text>去每日小游戏</text>
+          </view>
         </view>
       </view>
     </view>
     <view class="scroll-bottom-spacer"></view>
   </scroll-view>
+
+  <view class="venue-picker-modal" wx:if="{{showVenuePicker}}">
+    <view class="venue-picker-modal-upper-mask" catchtap="onCloseVenuePicker" />
+    <view class="venue-picker-modal-content">
+      <view class="venue-picker-modal-header">
+        <text class="venue-picker-modal-title">选择主场球房</text>
+        <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
+          <text class="venue-picker-modal-close-icon">✕</text>
+        </view>
+      </view>
+      <view class="venue-picker-search-wrap">
+        <view class="venue-picker-search-input-wrap">
+          <image class="venue-picker-search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
+          <input
+            class="venue-picker-search-input"
+            type="text"
+            placeholder="搜索球房名称或地址"
+            value="{{venueSearchKeyword}}"
+            adjust-position="{{true}}"
+            bindinput="onVenueSearchInput"
+            confirm-type="search"
+          />
+        </view>
+      </view>
+      <scroll-view class="venue-picker-list" scroll-y enhanced>
+        <view wx:if="{{filteredVenues.length === 0}}" class="venue-picker-empty">
+          <text class="venue-picker-empty-text">未找到匹配的球房</text>
+        </view>
+        <block wx:for="{{filteredVenues}}" wx:key="id">
+          <view
+            class="venue-picker-item {{currentVenueId === item.id ? 'venue-picker-item-active' : ''}}"
+            catchtap="onVenuePickerItemTap"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            data-address="{{item.address}}"
+          >
+            <view class="venue-picker-item-left">
+              <image class="venue-picker-item-icon" src="/images/icons/icon-location.svg" mode="aspectFit" />
+              <text class="venue-picker-item-name">{{item.name}}</text>
+            </view>
+            <text class="venue-picker-item-address">{{item.address}}</text>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
 </view>

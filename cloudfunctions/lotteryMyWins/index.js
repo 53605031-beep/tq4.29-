@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
@@ -22,10 +23,21 @@ function formatLotteryDate(date = new Date()) {
 
 const SAME_DAY_VOUCHER_TYPES = ['grand', 'mid', 'discount', 'drink'];
 
+function newVoucherId() {
+  return 'v_' + crypto.randomBytes(12).toString('hex');
+}
+
+function isVoucherRedeemed(v) {
+  if (!v) return true;
+  if (v.redeemed === true) return true;
+  if (v.status === 'redeemed') return true;
+  return false;
+}
+
 function filterActiveSameDayVouchers(vouchers, todayStr, venueId) {
   const vid = String(venueId).trim();
   return (vouchers || []).filter((v) => {
-    if (!v) return false;
+    if (!v || isVoucherRedeemed(v)) return false;
     const sid =
       v.sourceVenueId != null && String(v.sourceVenueId).trim() !== ''
         ? String(v.sourceVenueId).trim()
@@ -38,6 +50,76 @@ function filterActiveSameDayVouchers(vouchers, todayStr, venueId) {
     }
     return true;
   });
+}
+
+/** 全部门店：仍过滤已核销；当日券按 validDate；非当日券保留 */
+function filterActiveVouchersAllVenues(vouchers, todayStr) {
+  return (vouchers || []).filter((v) => {
+    if (!v || isVoucherRedeemed(v)) return false;
+    if (SAME_DAY_VOUCHER_TYPES.includes(v.type)) {
+      if (!v.validDate) return false;
+      return v.validDate >= todayStr;
+    }
+    return true;
+  });
+}
+
+async function ensureVoucherIdsPersisted(userId, vouchers) {
+  const list = vouchers || [];
+  let changed = false;
+  const next = list.map((v) => {
+    if (!v || v.voucherId) return v;
+    changed = true;
+    return { ...v, voucherId: newVoucherId() };
+  });
+  if (changed) {
+    try {
+      await db.collection('users').where({ userId }).update({
+        data: { vouchers: next }
+      });
+    } catch (e) {
+      console.error('lotteryMyWins ensureVoucherIds update failed', e);
+    }
+  }
+  return next;
+}
+
+async function attachVenueNames(vouchers) {
+  const ids = [
+    ...new Set(
+      (vouchers || [])
+        .map((v) => (v && v.sourceVenueId ? String(v.sourceVenueId).trim() : ''))
+        .filter(Boolean)
+    )
+  ];
+  if (ids.length === 0) {
+    return (vouchers || []).map((v) => ({
+      ...v,
+      sourceVenueName: v.sourceVenueName || ''
+    }));
+  }
+  const nameMap = {};
+  const chunkSize = 10;
+  try {
+    for (let i = 0; i < ids.length; i += chunkSize) {
+      const chunk = ids.slice(i, i + chunkSize);
+      const res = await db
+        .collection('venues')
+        .where({
+          _id: _.in(chunk)
+        })
+        .get();
+      res.data.forEach((doc) => {
+        nameMap[doc._id] = doc.name || '';
+      });
+    }
+  } catch (e) {
+    console.warn('lotteryMyWins attachVenueNames', e);
+  }
+  return (vouchers || []).map((v) => ({
+    ...v,
+    sourceVenueName: v.sourceVenueName || nameMap[v.sourceVenueId] || ''
+  }));
 }
 
 /** 北京时间当前自然月的 yyyy-mm-dd 起止（用于 draw-records.date 区间） */
@@ -57,12 +139,15 @@ exports.main = async (event, context) => {
     return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
   }
 
+  const voucherScope =
+    event && event.voucherScope === 'all' ? 'all' : 'venue';
+
   const today = formatLotteryDate(new Date());
   const COOLDOWN_MS = 8 * 60 * 60 * 1000;
 
   try {
-    // 获取用户信息（碎片数量、券包、积分）
-    const userRes = await db.collection('users').where({ userId: OPENID }).get();
+    const usersCollection = db.collection('users');
+    const userRes = await usersCollection.where({ userId: OPENID }).get();
     let lotteryFragments = 0;
     let vouchers = [];
     let totalScore = 0;
@@ -72,7 +157,13 @@ exports.main = async (event, context) => {
     if (userRes.data.length > 0) {
       const user = userRes.data[0];
       lotteryFragments = user.lotteryFragments || 0;
-      vouchers = filterActiveSameDayVouchers(user.vouchers || [], today, venueId);
+      const rawVouchers = await ensureVoucherIdsPersisted(OPENID, user.vouchers || []);
+      if (voucherScope === 'all') {
+        vouchers = filterActiveVouchersAllVenues(rawVouchers, today);
+      } else {
+        vouchers = filterActiveSameDayVouchers(rawVouchers, today, venueId);
+      }
+      vouchers = await attachVenueNames(vouchers);
       totalScore = user.totalScore || 0;
       const globalBeans = user.mintBeans || 0;
       const venueBeansTotal = user.mintBeansByVenue
@@ -97,8 +188,8 @@ exports.main = async (event, context) => {
       console.warn('lotteryMyWins 统计本月抽奖薄荷豆失败', countErr);
     }
 
-    // 获取今日抽奖记录（最多10条）
-    const recordsRes = await db.collection('draw-records')
+    const recordsRes = await db
+      .collection('draw-records')
       .where({
         userId: OPENID,
         venueId,
@@ -119,7 +210,8 @@ exports.main = async (event, context) => {
     return {
       success: true,
       data: {
-        today: records.map(r => ({
+        voucherScope,
+        today: records.map((r) => ({
           position: r.position,
           content: r.content,
           prizeType: r.prizeType || 'point',
@@ -136,7 +228,6 @@ exports.main = async (event, context) => {
         mintBeansThisMonth
       }
     };
-
   } catch (e) {
     console.error('lotteryMyWins error:', e);
     return { success: false, error: e.message || '获取抽奖记录失败' };
