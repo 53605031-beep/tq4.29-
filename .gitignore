@@ -1,0 +1,20 @@
+# 依赖（云函数与各目录 npm 安装产物；勿再提交进仓库）
+node_modules/
+**/node_modules/
+
+# 微信小程序构建产物（若使用 npm 构建）
+miniprogram_npm/
+
+# 日志与本地环境
+*.log
+.DS_Store
+Thumbs.db
+
+# 微信开发者工具（本地覆盖，勿提交）
+project.private.config.json
+
+# 编辑器（可选）
+.idea/
+.vscode/
+*.swp
+*.swo
