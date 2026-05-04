@@ -1,0 +1,9 @@
+{
+  "name": "list-merchant-redemptions",
+  "version": "1.0.0",
+  "description": "商家查询本店 redemption-records 流水",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

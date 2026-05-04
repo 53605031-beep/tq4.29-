@@ -292,6 +292,18 @@ Page({
     this.loadVenueInfo().finally(() => wx.stopPullDownRefresh());
   },
 
+  onMerchantRedemption() {
+    wx.navigateTo({ url: "/pages/merchant-redemption/merchant-redemption" });
+  },
+
+  onMerchantLotteryConfig() {
+    wx.navigateTo({ url: "/pages/merchant-lottery-config/merchant-lottery-config" });
+  },
+
+  onMerchantStoreStats() {
+    wx.navigateTo({ url: "/pages/merchant-store-stats/merchant-store-stats" });
+  },
+
   formatPrice(val) {
     if (!val && val !== 0) return "0.00";
     return Number(val).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

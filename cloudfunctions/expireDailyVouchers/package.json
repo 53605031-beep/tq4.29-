@@ -1,7 +1,7 @@
 {
   "name": "expire-daily-vouchers",
   "version": "1.0.0",
-  "description": "每日清理当日有效已过期的抽奖券",
+  "description": "每日清理已过期的抽奖券（当日有效 / 领取起 N 自然日）",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

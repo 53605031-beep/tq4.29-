@@ -3,6 +3,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { getLotteryCooldownMs } = require('./lotteryCooldownMs.js');
 const _ = db.command;
 
 /** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
@@ -45,6 +46,14 @@ function filterActiveSameDayVouchers(vouchers, todayStr, venueId) {
     if (sid && sid !== vid) return false;
     if (SAME_DAY_VOUCHER_TYPES.includes(v.type)) {
       if (!sid) return false;
+      const until =
+        v.validUntil != null && String(v.validUntil).length >= 10 ? String(v.validUntil).slice(0, 10) : '';
+      if (until) {
+        const start =
+          v.validDate != null && String(v.validDate).length >= 10 ? String(v.validDate).slice(0, 10) : '';
+        if (start) return todayStr >= start && todayStr <= until;
+        return todayStr <= until;
+      }
       if (!v.validDate) return true;
       return v.validDate >= todayStr;
     }
@@ -52,11 +61,19 @@ function filterActiveSameDayVouchers(vouchers, todayStr, venueId) {
   });
 }
 
-/** 全部门店：仍过滤已核销；当日券按 validDate；非当日券保留 */
+/** 全部门店：仍过滤已核销；发券类按 validDate / validUntil；其它保留 */
 function filterActiveVouchersAllVenues(vouchers, todayStr) {
   return (vouchers || []).filter((v) => {
     if (!v || isVoucherRedeemed(v)) return false;
     if (SAME_DAY_VOUCHER_TYPES.includes(v.type)) {
+      const until =
+        v.validUntil != null && String(v.validUntil).length >= 10 ? String(v.validUntil).slice(0, 10) : '';
+      if (until) {
+        const start =
+          v.validDate != null && String(v.validDate).length >= 10 ? String(v.validDate).slice(0, 10) : '';
+        if (!start) return todayStr <= until;
+        return todayStr >= start && todayStr <= until;
+      }
       if (!v.validDate) return false;
       return v.validDate >= todayStr;
     }
@@ -143,9 +160,9 @@ exports.main = async (event, context) => {
     event && event.voucherScope === 'all' ? 'all' : 'venue';
 
   const today = formatLotteryDate(new Date());
-  const COOLDOWN_MS = 8 * 60 * 60 * 1000;
 
   try {
+    const COOLDOWN_MS = await getLotteryCooldownMs(db);
     const usersCollection = db.collection('users');
     const userRes = await usersCollection.where({ userId: OPENID }).get();
     let lotteryFragments = 0;

@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="head">
+    <text class="hall">{{hallName}}</text>
+    <text class="sub">向顾客索要「去核销」页的二维码或 8 位短码</text>
+  </view>
+
+  <view class="actions">
+    <button class="btn-scan" type="primary" bindtap="onScanTap" disabled="{{redeeming}}">扫码核销</button>
+    <button class="btn-manual" bindtap="onOpenManual" disabled="{{redeeming}}">手输短码</button>
+  </view>
+
+  <view class="section-title">兑奖记录</view>
+
+  <scroll-view class="list-wrap" scroll-y>
+    <view wx:if="{{loading && list.length === 0}}" class="hint">加载中…</view>
+    <view wx:elif="{{list.length === 0}}" class="hint">暂无记录</view>
+    <block wx:else>
+      <view class="row" wx:for="{{list}}" wx:key="_key">
+        <view class="row-main">
+          <text class="row-label">{{item.labelSnapshot || '奖券'}}</text>
+          <text class="row-meta">{{item.timeText}} · {{item.channelText}}</text>
+        </view>
+        <text class="row-code" wx:if="{{item.shortCode}}">短码 {{item.shortCode}}</text>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view class="mask" wx:if="{{showManual}}" catchtap="onCloseManual">
+    <view class="dialog" catchtap="">
+      <text class="dialog-title">输入短码</text>
+      <input
+        class="dialog-input"
+        type="number"
+        maxlength="12"
+        placeholder="8 位数字"
+        value="{{manualCode}}"
+        bindinput="onManualInput"
+        focus="{{showManual}}"
+      />
+      <view class="dialog-actions">
+        <button class="dialog-btn ghost" size="mini" bindtap="onCloseManual">取消</button>
+        <button class="dialog-btn" type="primary" size="mini" bindtap="onConfirmManual">核销</button>
+      </view>
+    </view>
+  </view>
+</view>

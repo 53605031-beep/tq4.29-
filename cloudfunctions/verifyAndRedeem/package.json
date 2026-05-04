@@ -1,0 +1,9 @@
+{
+  "name": "verify-and-redeem",
+  "version": "1.0.0",
+  "description": "店员核销：验 redeem-tokens、同店、改券态、写 redemption-records（幂等）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

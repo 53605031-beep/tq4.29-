@@ -23,6 +23,11 @@ function formatLotteryDate(date = new Date()) {
 function keepVoucher(v, todayStr) {
   if (!v) return false;
   if (!SAME_DAY_TYPES.includes(v.type)) return true;
+  const until =
+    v.validUntil != null && String(v.validUntil).length >= 10 ? String(v.validUntil).slice(0, 10) : '';
+  if (until) {
+    return todayStr <= until;
+  }
   if (!v.validDate) return true;
   return v.validDate >= todayStr;
 }

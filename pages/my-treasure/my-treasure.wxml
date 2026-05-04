@@ -102,8 +102,8 @@
                 <text wx:if="{{item.sourceLine}}" class="voucher-source">{{item.sourceLine}}</text>
                 <text
                   class="voucher-same-day"
-                  wx:if="{{item.type === 'grand' || item.type === 'mid' || item.type === 'discount' || item.type === 'drink'}}"
-                >当日有效 · 未使用次日 0 点自动失效</text>
+                  wx:if="{{item.validityHint}}"
+                >{{item.validityHint}}</text>
                 <text class="voucher-time">{{item.obtainedAtText}}</text>
               </view>
               <view class="voucher-btn" bindtap="onUseVoucher" data-voucher-id="{{item.voucherId}}" hover-class="voucher-btn-press">

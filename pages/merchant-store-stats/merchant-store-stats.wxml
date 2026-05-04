@@ -1,0 +1,35 @@
+<view class="page">
+  <view class="head">
+    <text class="hall">{{hallName}}</text>
+    <text class="sub">以下为只读统计，用于店内核对；与 draw-records / redemption-records / card-status 对齐。</text>
+  </view>
+
+  <view class="hint" wx:if="{{loading}}">加载中…</view>
+
+  <view class="grid" wx:elif="{{stats}}">
+    <view class="cell">
+      <text class="cell-label">业务日</text>
+      <text class="cell-val">{{stats.lotteryDate}}</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">当日抽奖次数</text>
+      <text class="cell-val">{{stats.drawCountToday}}</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">近 7 日抽奖次数</text>
+      <text class="cell-val">{{stats.drawCountLast7Days}}</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">当日核销笔数</text>
+      <text class="cell-val">{{stats.redeemCountToday}}</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">近 7 日核销笔数</text>
+      <text class="cell-val">{{stats.redeemCountLast7Days}}</text>
+    </view>
+    <view class="cell wide">
+      <text class="cell-label">当日奖池是否已生成</text>
+      <text class="cell-val">{{stats.poolExists ? '是（' + stats.poolCardCount + ' 张）' : '否'}}</text>
+    </view>
+  </view>
+</view>

@@ -4,6 +4,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const { getLotteryCooldownMs } = require('./lotteryCooldownMs.js');
 
 /** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
 const LOTTERY_TZ = 'Asia/Shanghai';
@@ -27,24 +28,62 @@ function ladderPointsDelta(prizeType) {
   return 0;
 }
 
-const COOLDOWN_MS = 8 * 60 * 60 * 1000;
-
 function newVoucherId() {
   return 'v_' + crypto.randomBytes(12).toString('hex');
 }
 
-/** 楚秉杰/郑宇伯/6折/饮料：北京日历「当日」有效，写入 validDate 供定时清理 */
-function buildSameDayVoucher(venueId, type, labelText, db) {
+/** 北京日历日 + delta（自然日，可为负） */
+function addLotteryCalendarDays(ymd, deltaDays) {
+  const s = String(ymd || '').slice(0, 10);
+  const t = new Date(`${s}T12:00:00+08:00`);
+  if (Number.isNaN(t.getTime())) return s;
+  t.setDate(t.getDate() + deltaDays);
+  return formatLotteryDate(t);
+}
+
+/**
+ * 发券类：按卡上的 validityPolicy 写入 validDate / validUntil，供核销与定时清理
+ * validity_same_day：仅业务当日；relative：领取当日起 N 个自然日（含领取日）
+ */
+function buildLotteryVoucher(venueId, type, labelText, db, card) {
   const validDate = formatLotteryDate(new Date());
+  const policy =
+    card && card.validityPolicy === 'validity_relative_days' ? 'validity_relative_days' : 'validity_same_day';
   let label = labelText || '';
-  if (label && !label.includes('当日有效')) {
-    label = `${label}（当日有效）`;
+
+  if (policy === 'validity_same_day') {
+    if (label && !label.includes('当日有效')) {
+      label = `${label}（当日有效）`;
+    }
+    return {
+      voucherId: newVoucherId(),
+      type,
+      label,
+      validDate,
+      validityPolicy: 'validity_same_day',
+      obtainedAt: db.serverDate(),
+      sourceVenueId: venueId
+    };
+  }
+
+  let n = parseInt(card && card.validityDays, 10);
+  if (!Number.isFinite(n) || n < 1) n = 7;
+  if (n > 365) n = 365;
+  const validUntil = addLotteryCalendarDays(validDate, n - 1);
+  const hint = `领取起${n}个自然日有效`;
+  if (label && !label.includes('自然日')) {
+    label = `${label}（${hint}，至${validUntil}）`;
+  } else if (!label) {
+    label = `${hint}（至${validUntil}）`;
   }
   return {
     voucherId: newVoucherId(),
     type,
     label,
     validDate,
+    validUntil,
+    validityPolicy: 'validity_relative_days',
+    validityDays: n,
     obtainedAt: db.serverDate(),
     sourceVenueId: venueId
   };
@@ -71,6 +110,8 @@ exports.main = async (event, context) => {
   const today = formatLotteryDate(new Date());
 
   try {
+    const COOLDOWN_MS = await getLotteryCooldownMs(db);
+
     const recentRecords = await db.collection('draw-records')
       .where({
         userId: OPENID,
@@ -150,7 +191,7 @@ exports.main = async (event, context) => {
 
     const drawTime = new Date();
     const nextDrawTime = new Date(drawTime.getTime() + COOLDOWN_MS);
-    const prizeType = card.prizeType || 'point';
+    const prizeType = card.effectType || card.prizeType || 'point';
     const prizeLabel = card.prizeLabel || '+1积分';
 
     // 记录抽奖
@@ -184,11 +225,13 @@ exports.main = async (event, context) => {
       const initialMintBeans = prizeType === 'mint' ? 1 : 0;
       const initialVouchers = [];
       if (prizeType === 'grand' || prizeType === 'mid') {
-        initialVouchers.push(buildSameDayVoucher(venueId, prizeType, prizeLabel, db));
+        initialVouchers.push(buildLotteryVoucher(venueId, prizeType, prizeLabel, db, card));
       } else if (prizeType === 'discount') {
-        initialVouchers.push(buildSameDayVoucher(venueId, 'discount', '当日6折券', db));
+        initialVouchers.push(
+          buildLotteryVoucher(venueId, 'discount', prizeLabel || '当日6折券', db, card)
+        );
       } else if (prizeType === 'drink') {
-        initialVouchers.push(buildSameDayVoucher(venueId, 'drink', '饮料一瓶', db));
+        initialVouchers.push(buildLotteryVoucher(venueId, 'drink', prizeLabel || '饮料一瓶', db, card));
       }
       await db.collection('users').add({
         data: {
@@ -218,9 +261,9 @@ exports.main = async (event, context) => {
       });
       if (prizeType === 'fragment') fragmentsEarned = 1;
       if (ladderDelta > 0) pointsEarned = ladderDelta;
-      if (prizeType === 'discount') vouchersEarned = ['当日6折券'];
+      if (prizeType === 'discount') vouchersEarned = [prizeLabel || '当日6折券'];
       if (prizeType === 'mint') vouchersEarned = ['薄荷豆+1'];
-      if (prizeType === 'drink') vouchersEarned = ['饮料一瓶'];
+      if (prizeType === 'drink') vouchersEarned = [prizeLabel || '饮料一瓶'];
       if (prizeType === 'grand' || prizeType === 'mid') vouchersEarned = [prizeLabel];
     } else {
       const user = userRes.data[0];
@@ -261,20 +304,20 @@ exports.main = async (event, context) => {
         updateFields.totalScore = currentScore + 1;
         pointsEarned = 1;
       } else if (prizeType === 'discount') {
-        currentVouchers.push(buildSameDayVoucher(venueId, 'discount', '当日6折券', db));
+        currentVouchers.push(buildLotteryVoucher(venueId, 'discount', prizeLabel || '当日6折券', db, card));
         updateFields.vouchers = currentVouchers;
-        vouchersEarned.push('当日6折券');
+        vouchersEarned.push(prizeLabel || '当日6折券');
       } else if (prizeType === 'mint') {
         updateFields.mintBeans = (user.mintBeans || 0) + 1;
         vouchersEarned.push('薄荷豆+1');
       } else if (prizeType === 'drink') {
-        currentVouchers.push(buildSameDayVoucher(venueId, 'drink', '饮料一瓶', db));
+        currentVouchers.push(buildLotteryVoucher(venueId, 'drink', prizeLabel || '饮料一瓶', db, card));
         updateFields.vouchers = currentVouchers;
-        vouchersEarned.push('饮料一瓶');
+        vouchersEarned.push(prizeLabel || '饮料一瓶');
       } else if (prizeType === 'none') {
         // 谢谢参与，无奖励
       } else if (prizeType === 'grand' || prizeType === 'mid') {
-        currentVouchers.push(buildSameDayVoucher(venueId, prizeType, prizeLabel, db));
+        currentVouchers.push(buildLotteryVoucher(venueId, prizeType, prizeLabel, db, card));
         updateFields.vouchers = currentVouchers;
         vouchersEarned.push(prizeLabel);
         updateFields.totalScore = currentScore + 1;

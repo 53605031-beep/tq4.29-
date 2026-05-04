@@ -45,6 +45,20 @@ function formatObtainedAt(v) {
   }
 }
 
+const LOTTERY_VOUCHER_TYPES = ['grand', 'mid', 'discount', 'drink'];
+
+function formatVoucherValidityHint(v) {
+  if (!v || !LOTTERY_VOUCHER_TYPES.includes(v.type)) return '';
+  const until =
+    v.validUntil != null && String(v.validUntil).length >= 10 ? String(v.validUntil).slice(0, 10) : '';
+  if (until) {
+    const n = v.validityDays != null && v.validityDays !== '' ? String(v.validityDays) : '';
+    const nPart = n ? `领取起 ${n} 个自然日` : '领取起多自然日';
+    return `${nPart}内有效 · 最晚 ${until}（过期自动失效）`;
+  }
+  return '当日有效 · 未使用次日 0 点自动失效';
+}
+
 Page({
   data: {
     statusBarHeight: 20,
@@ -134,6 +148,7 @@ Page({
           ...v,
           _key: v.voucherId ? String(v.voucherId) : `v-${index}`,
           obtainedAtText: formatObtainedAt(v),
+          validityHint: formatVoucherValidityHint(v),
           sourceLine:
             v.sourceVenueName && String(v.sourceVenueName).trim()
               ? `来源：${v.sourceVenueName}`

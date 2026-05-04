@@ -1,0 +1,9 @@
+{
+  "name": "manage-lottery-template",
+  "version": "1.0.0",
+  "description": "商家奖池模板：读/写 lottery-pool-templates",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

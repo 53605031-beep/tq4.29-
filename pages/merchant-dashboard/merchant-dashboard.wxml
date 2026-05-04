@@ -53,6 +53,42 @@
           <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
         </view>
 
+        <view class="stat-card stat-card-white stat-card-redeem" bindtap="onMerchantRedemption">
+          <view class="stat-body">
+            <text class="stat-label">兑奖核销</text>
+            <text class="stat-value">扫码 / 短码</text>
+            <view class="stat-tags">
+              <text class="tag tag-primary">兑奖记录</text>
+              <text class="tag tag-secondary">店员</text>
+            </view>
+          </view>
+          <image class="stat-watermark" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+        </view>
+
+        <view class="stat-card stat-card-white" bindtap="onMerchantLotteryConfig">
+          <view class="stat-body">
+            <text class="stat-label">每日小游戏</text>
+            <text class="stat-value">奖池配置</text>
+            <view class="stat-tags">
+              <text class="tag tag-primary">20～100 张</text>
+              <text class="tag tag-secondary">按店模板</text>
+            </view>
+          </view>
+          <image class="stat-watermark" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+        </view>
+
+        <view class="stat-card stat-card-white" bindtap="onMerchantStoreStats">
+          <view class="stat-body">
+            <text class="stat-label">店内数据</text>
+            <text class="stat-value">只读统计</text>
+            <view class="stat-tags">
+              <text class="tag tag-primary">抽奖 / 核销</text>
+              <text class="tag tag-secondary">奖池状态</text>
+            </view>
+          </view>
+          <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
+        </view>
+
         <view class="stat-card stat-card-gradient">
           <image class="stat-star-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
           <view class="stat-body-light">
