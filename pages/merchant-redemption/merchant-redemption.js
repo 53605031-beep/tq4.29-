@@ -37,6 +37,11 @@ function parseRedeemedAtToDate(t) {
   return null;
 }
 
+function formatDrawTime(iso) {
+  if (!iso || typeof iso !== 'string') return '';
+  return iso.slice(0, 16).replace('T', ' ');
+}
+
 function formatRedeemedAt(row) {
   const d = parseRedeemedAtToDate(row && row.redeemedAt);
   if (!d) return '';
@@ -52,11 +57,19 @@ function formatRedeemedAt(row) {
   }
 }
 
+const DRAW_PAGE_SIZE = 20;
+
 Page({
   data: {
     hallName: '',
+    recordTab: 1,
     list: [],
     loading: false,
+    drawList: [],
+    drawLoading: false,
+    drawLoadingMore: false,
+    drawHasMore: false,
+    drawNextPage: 1,
     showManual: false,
     manualCode: '',
     redeeming: false
@@ -74,7 +87,72 @@ Page({
       return;
     }
     this.setData({ hallName: v.data.name || '本店' });
-    await this.loadList();
+    if (this.data.recordTab === 0) {
+      await this.loadDrawList();
+    } else {
+      await this.loadList();
+    }
+  },
+
+  onSwitchRecordTab(e) {
+    const t = Number(e.currentTarget.dataset.tab);
+    if (t !== 0 && t !== 1) return;
+    if (t === this.data.recordTab) return;
+    this.setData({ recordTab: t });
+    if (t === 0) {
+      this.loadDrawList();
+    } else {
+      this.loadList();
+    }
+  },
+
+  /**
+   * @param {boolean} reload true 首屏/下拉刷新；false 触底追加
+   */
+  async loadDrawList(reload = true) {
+    if (!reload) {
+      if (!this.data.drawHasMore || this.data.drawLoadingMore || this.data.drawLoading) {
+        return;
+      }
+    }
+    const page = reload ? 1 : this.data.drawNextPage;
+    if (reload) {
+      this.setData({ drawLoading: true, drawHasMore: false, drawNextPage: 1 });
+    } else {
+      this.setData({ drawLoadingMore: true });
+    }
+    try {
+      const res = await merchantApi.listMerchantDrawRecords(page, DRAW_PAGE_SIZE);
+      if (!res.success) {
+        throw new Error(res.error || '加载失败');
+      }
+      const raw = (res.data && res.data.list) || [];
+      const hasMore = !!(res.data && res.data.hasMore);
+      const mapped = raw.map((row, i) => ({
+        ...row,
+        _key: row._key || row._id || `d-${page}-${i}`,
+        timeText: formatDrawTime(row.drawTime)
+      }));
+      const drawList = reload ? mapped : (this.data.drawList || []).concat(mapped);
+      this.setData({
+        drawList,
+        drawHasMore: hasMore,
+        drawNextPage: hasMore ? page + 1 : page
+      });
+    } catch (e) {
+      console.error('[merchant-redemption] draw list', e);
+      wx.showToast({ title: e.message || '加载失败', icon: 'none' });
+      if (reload) {
+        this.setData({ drawList: [], drawHasMore: false, drawNextPage: 1 });
+      }
+    } finally {
+      this.setData({ drawLoading: false, drawLoadingMore: false });
+    }
+  },
+
+  onDrawScrollToLower() {
+    if (this.data.recordTab !== 0) return;
+    this.loadDrawList(false);
   },
 
   async loadList() {
@@ -192,6 +270,8 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadList().finally(() => wx.stopPullDownRefresh());
+    const p =
+      this.data.recordTab === 0 ? this.loadDrawList(true) : this.loadList();
+    p.finally(() => wx.stopPullDownRefresh());
   }
 });

@@ -5,6 +5,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 const { getLotteryCooldownMs } = require('./lotteryCooldownMs.js');
+const { accountingPrizeType } = require('./prizeEffectMap.js');
 
 /** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
 const LOTTERY_TZ = 'Asia/Shanghai';
@@ -191,8 +192,13 @@ exports.main = async (event, context) => {
 
     const drawTime = new Date();
     const nextDrawTime = new Date(drawTime.getTime() + COOLDOWN_MS);
-    const prizeType = card.effectType || card.prizeType || 'point';
+    const prizeType = accountingPrizeType(card);
     const prizeLabel = card.prizeLabel || '+1积分';
+    const effectTypeRaw = String(
+      card.effectType != null ? card.effectType : card.prizeType || 'none'
+    )
+      .trim()
+      .toLowerCase();
 
     // 记录抽奖
     await db.collection('draw-records').add({
@@ -203,6 +209,7 @@ exports.main = async (event, context) => {
         position: position,
         content: card.content,
         prizeType: prizeType,
+        effectType: effectTypeRaw,
         prizeLabel: prizeLabel,
         isWinner: card.isWinner,
         drawTime: drawTime.toISOString(),

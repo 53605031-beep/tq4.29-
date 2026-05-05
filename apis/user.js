@@ -206,6 +206,81 @@ async function getVenueList(options = {}) {
   }
 }
 
+/** 换店弹层等与规格对齐：单页 100 条；无 keyword 时自动翻页合并（上限 40 页） */
+const VENUE_LIST_PICKER_PAGE_SIZE = 100;
+const VENUE_LIST_MAX_FETCH_PAGES = 40;
+
+async function getVenueListMerged(options = {}) {
+  const kw =
+    options && options.keyword != null ? String(options.keyword).trim() : '';
+  if (kw) {
+    return getVenueList({
+      ...options,
+      page: 1,
+      pageSize: VENUE_LIST_PICKER_PAGE_SIZE,
+      keyword: kw
+    });
+  }
+
+  const merged = [];
+  const seen = new Set();
+  let page = 1;
+  let hasMore = true;
+  while (hasMore && page <= VENUE_LIST_MAX_FETCH_PAGES) {
+    const res = await getVenueList({
+      ...options,
+      page,
+      pageSize: VENUE_LIST_PICKER_PAGE_SIZE
+    });
+    if (!res.success) return res;
+    const list = (res.data && res.data.list) || [];
+    for (const v of list) {
+      const id = v.id || v._id;
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        merged.push(v);
+      }
+    }
+    hasMore = !!(res.data && res.data.hasMore);
+    page += 1;
+  }
+  return {
+    success: true,
+    data: {
+      list: merged,
+      page: 1,
+      pageSize: merged.length,
+      hasMore: false
+    }
+  };
+}
+
+/**
+ * 换店弹层 / 选店页统一加载（产品规则 B）：
+ * - 有关键字：云 `venueList`，page=1、pageSize=100，keyword 原样透传；
+ * - 无关键字：`getVenueListMerged`（多页合并至上限）。
+ * 可选 `longitude` + `latitude`（与 `venueList` 一致，用于距离排序）。
+ * @param {{ keyword?: string, longitude?: number, latitude?: number }} [options]
+ */
+async function loadVenuePickerList(options = {}) {
+  const opt = options && typeof options === 'object' ? options : {};
+  const kw = opt.keyword != null ? String(opt.keyword).trim() : '';
+  const extra = {};
+  if (opt.longitude != null && opt.latitude != null) {
+    extra.longitude = opt.longitude;
+    extra.latitude = opt.latitude;
+  }
+  if (kw) {
+    return getVenueList({
+      ...extra,
+      page: 1,
+      pageSize: VENUE_LIST_PICKER_PAGE_SIZE,
+      keyword: kw
+    });
+  }
+  return getVenueListMerged(extra);
+}
+
 /**
  * 提交商家入驻申请
  * @param {Object} data - { hallName, address, contactName, phone, location, photoUrls, licenseUrl, agreementVersion, agreementAcceptedAt }
@@ -443,6 +518,8 @@ module.exports = {
   getOtherInfo,
   dailyCheckIn,
   getVenueList,
+  getVenueListMerged,
+  loadVenuePickerList,
   submitMerchantApplication,
   getMerchantApplications,
   approveVenue,

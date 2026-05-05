@@ -2,6 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
 
 /** 抽奖业务日：按北京时间自然日，每天 0:00（北京时间）切换 */
 const LOTTERY_TZ = 'Asia/Shanghai';
@@ -36,12 +37,16 @@ exports.main = async (event, context) => {
   const yesterdayStr = addLotteryCalendarDays(todaySh, -1);
 
   try {
-    const winnersRes = await db.collection('draw-records')
-      .where({
-        venueId,
-        date: yesterdayStr,
-        content: db.command.in(['楚秉杰', '郑宇伯'])
-      })
+    const legacyNames = ['楚秉杰', '郑宇伯'];
+    const winnersRes = await db
+      .collection('draw-records')
+      .where(
+        _.and([
+          { venueId },
+          { date: yesterdayStr },
+          _.or([{ isWinner: true }, { content: _.in(legacyNames) }])
+        ])
+      )
       .orderBy('drawTime', 'asc')
       .get();
 
@@ -58,6 +63,10 @@ exports.main = async (event, context) => {
         console.error('获取击打用户信息失败:', e);
       }
 
+      const pl =
+        (w.prizeLabel && String(w.prizeLabel).trim()) ||
+        (w.content ? `击打「${w.content}」` : '中奖击打');
+
       return {
         rank: idx + 1,
         userId: w.userId,
@@ -66,7 +75,7 @@ exports.main = async (event, context) => {
         position: w.position,
         content: w.content,
         drawTime: w.drawTime,
-        prizeLabel: w.content === '楚秉杰' ? '击打楚秉杰' : '击打郑宇伯'
+        prizeLabel: pl
       };
     }));
 

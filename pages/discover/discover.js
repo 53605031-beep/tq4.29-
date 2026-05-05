@@ -67,6 +67,12 @@ Page({
     } catch (e) {
       console.warn('discover onDailyGame read venue', e);
     }
+    if (!vid) {
+      wx.navigateTo({
+        url: '/pages/venue-select/venue-select?scene=newtu'
+      });
+      return;
+    }
     if (vid && !app.globalData.currentVenueId) {
       app.globalData.currentVenueId = vid;
       try {

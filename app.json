@@ -7,6 +7,7 @@
     "pages/discover/discover",
     "pages/merchant-dashboard/merchant-dashboard",
     "pages/merchant-redemption/merchant-redemption",
+    "pages/merchant-partner-config/merchant-partner-config",
     "pages/merchant-lottery-config/merchant-lottery-config",
     "pages/merchant-store-stats/merchant-store-stats",
     "pages/benefits/benefits",

@@ -1,0 +1,8 @@
+{
+  "name": "getVenueEntryWxacode",
+  "version": "1.0.0",
+  "description": "商家生成本店进店小程序码（scene=venueId）",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

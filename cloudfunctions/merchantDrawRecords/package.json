@@ -1,0 +1,9 @@
+{
+  "name": "merchant-draw-records",
+  "version": "1.0.0",
+  "description": "商家查询本店 draw-records 抽奖流水",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

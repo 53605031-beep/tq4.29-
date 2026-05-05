@@ -99,7 +99,23 @@ exports.main = async () => {
     ]);
 
     const poolExists = (poolCount.total || 0) > 0;
-    const poolFirstCreatedAt = null;
+    let poolFirstCreatedAt = null;
+    if (poolExists) {
+      try {
+        const firstRes = await db
+          .collection('card-status')
+          .where({ venueId, date: todayStr })
+          .orderBy('position', 'asc')
+          .limit(1)
+          .get();
+        const doc = firstRes.data && firstRes.data[0];
+        if (doc && doc.createdAt != null) {
+          poolFirstCreatedAt = doc.createdAt;
+        }
+      } catch (e0) {
+        console.warn('[getMerchantStoreStats] poolFirstCreatedAt', e0);
+      }
+    }
 
     return {
       success: true,

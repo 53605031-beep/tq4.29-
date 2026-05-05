@@ -3,12 +3,13 @@
  * 一张一张 抽奖系统
  * 
  * 核心规则：
- * - 每天36张卡片，2张中奖（楚秉杰、郑宇伯）
+ * - 卡片张数由商家奖池模板决定（20～100）；无模板时沿用内置 36 张经典配置
  * - 业务日按北京时间（Asia/Shanghai）每天 0:00 切换奖池
- * - 每天最多抽取1次（以云函数 lotteryDraw 实际配置为准）
- * - 每次抽奖后冷却时间以云函数 lotteryDraw 为准（当前为按店 **8 小时**）
- * - 昨日中奖名单按北京日历日的「昨天」统计
- * - 抽奖排行（lotteryRanking）按当前店 `draw-records` 聚合，不传 `venueId` 时由 `withVenue` 从全局/缓存补全
+ * - 每用户每店每日可抽次数与冷却以云函数 lotteryDraw / 运行时配置为准（常见为 **8 小时** 冷却）
+ * - 昨日击打榜按北京日历日「昨天」与本店 `draw-records`（中奖档 / 兼容历史牌面）统计
+ * - 抽奖相关请求不传 `venueId` 时由 `withVenue` 从全局/缓存补全当前店
+ * - 云侧 effectType 白名单与等价类型见 `cloudfunctions/lotteryDraw/prizeEffectMap.js`，须与
+ *   `manageLotteryTemplate/prizeEffectMap.js` 同步修改并分别部署（详见该文件头注释）
  */
 
 // ========== 工具函数 ==========
@@ -67,6 +68,18 @@ async function fetchTodayCards() {
   }
 }
 
+/** 将云调用底层英文失败信息转成用户可读中文 */
+function friendlyCloudCallError(errMsg, fallback) {
+  const raw = errMsg != null ? String(errMsg) : '';
+  if (raw.includes('-404012') || raw.toLowerCase().includes('polling exceed')) {
+    return '网络不稳定或请求超时，请检查网络后重试';
+  }
+  if (raw.includes('-504002') || raw.includes('functions execute fail')) {
+    return '服务暂时不可用，请稍后再试';
+  }
+  return raw || fallback || '操作失败';
+}
+
 /**
  * 用户抽奖
  * @param {number} position - 卡片位置（1-36）
@@ -77,10 +90,12 @@ async function drawCard(position) {
     if (res.errMsg && res.errMsg.includes('ok')) {
       return res.result;
     }
-    return { success: false, error: res.result?.error || res.errMsg || '抽奖失败' };
+    const bizErr = res.result && res.result.error;
+    const raw = bizErr || res.errMsg || '';
+    return { success: false, error: friendlyCloudCallError(raw, '抽奖失败') };
   } catch (e) {
     console.error('drawCard error:', e);
-    return { success: false, error: e.message || '网络错误' };
+    return { success: false, error: friendlyCloudCallError(e.message, '网络错误') };
   }
 }
 

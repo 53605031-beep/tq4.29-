@@ -1,0 +1,9 @@
+{
+  "name": "manage-venue-redemption-config",
+  "version": "1.0.0",
+  "description": "门店合作方核销 Webhook 配置（venue-redemption-config）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

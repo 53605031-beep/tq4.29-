@@ -11,7 +11,7 @@
   </view>
 
   <!-- 主内容 -->
-  <view class="main-content">
+  <view class="main-content" style="padding-bottom: {{venuePickerKbPad}}px;">
     <!-- 搜索区域 -->
     <view class="search-bar">
       <view class="search-input-wrap">
@@ -21,6 +21,10 @@
           type="text"
           placeholder="搜索球房名称或地址"
           value="{{venueSearchKeyword}}"
+          adjust-position="{{false}}"
+          cursor-spacing="32"
+          bindfocus="onVenuePickerSearchFocus"
+          bindblur="onVenuePickerSearchBlur"
           bindinput="onVenueSearchInput"
           confirm-type="search"
         />

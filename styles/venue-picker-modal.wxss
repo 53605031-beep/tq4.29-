@@ -98,8 +98,8 @@
 
 .venue-picker-list {
   flex: 1;
-  min-height: 0;
-  height: 55vh;
+  min-height: 180rpx;
+  max-height: 50vh;
   padding: 0 48rpx 48rpx;
   box-sizing: border-box;
 }

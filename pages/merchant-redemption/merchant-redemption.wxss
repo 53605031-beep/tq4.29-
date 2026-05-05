@@ -24,6 +24,38 @@
   line-height: 1.4;
 }
 
+.tabs {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 16rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #64748b;
+  background: #e8edf3;
+}
+
+.tab-active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #135da0 0%, #75aef7 100%);
+}
+
+.partner-nav {
+  display: block;
+  text-align: center;
+  margin-top: 24rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+  color: #2b66c4;
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   gap: 20rpx;
@@ -53,7 +85,7 @@
 }
 
 .list-wrap {
-  height: calc(100vh - 320rpx);
+  height: calc(100vh - 380rpx);
 }
 
 .hint {
@@ -61,6 +93,11 @@
   color: #94a3b8;
   padding: 48rpx 0;
   font-size: 26rpx;
+}
+
+.hint-foot {
+  padding: 24rpx 0 32rpx;
+  font-size: 24rpx;
 }
 
 .row {

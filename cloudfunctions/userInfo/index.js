@@ -135,7 +135,9 @@ async function getUserInfo(openId) {
     totalMintBeans: globalBeans + venueBeansTotal,
     maxLevel: MAX_LEVEL,
     maxPoints: MAX_POINTS,
-    lastCheckInDate: user.lastCheckInDate || ''
+    lastCheckInDate: user.lastCheckInDate || '',
+    lastSelectedVenueId: user.lastSelectedVenueId || '',
+    lastSelectedVenueName: user.lastSelectedVenueName || ''
   };
 }
 
@@ -154,6 +156,29 @@ async function updateUserInfo(openId, updateData) {
     .update({ data });
     
   return { success: true };
+}
+
+/**
+ * 持久化用户「上次明确选择的门店」（与客户端 currentVenueId 对齐，供 lotteryMyWins 等兜底）
+ */
+async function setLastSelectedVenue(openId, venueId, venueName) {
+  const id = venueId != null ? String(venueId).trim() : '';
+  if (!id) {
+    return { success: false, error: 'venueId 不能为空', code: 'BAD_REQUEST' };
+  }
+  const name = venueName != null ? String(venueName).trim() : '';
+  const data = {
+    lastSelectedVenueId: id,
+    lastSelectedVenueName: name,
+    lastSelectedVenueAt: db.serverDate(),
+    updatedAt: db.serverDate()
+  };
+  const userRes = await db.collection('users').where({ userId: openId }).limit(1).get();
+  if (!userRes.data.length) {
+    return { success: false, error: '用户不存在', code: 'NO_USER' };
+  }
+  await db.collection('users').where({ userId: openId }).update({ data });
+  return { success: true, data: { lastSelectedVenueId: id } };
 }
 
 /**
@@ -197,6 +222,12 @@ exports.main = async (event, context) => {
         await updateUserInfo(OPENID, updateData || {});
         const updatedInfo = await getUserInfo(OPENID);
         return { success: true, data: updatedInfo };
+
+      case 'setLastSelectedVenue': {
+        const vid = event && event.venueId != null ? String(event.venueId).trim() : '';
+        const vname = event && event.venueName != null ? String(event.venueName) : '';
+        return await setLastSelectedVenue(OPENID, vid, vname);
+      }
         
       case 'getOther':
         // 获取他人信息

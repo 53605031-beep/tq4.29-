@@ -1,7 +1,18 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { bumpProfileAfterLotteryDraw } = require("../../utils/bumpProfileAfterLotteryDraw.js");
 const lotteryApi = require("../../apis/lottery.js");
-const { getVenueList } = require("../../apis/user.js");
+/** 勿解构 user.js：部分工具链/enhance 编译下 `const { getVenueListMerged } = require(...)` 会得到 undefined */
+const userApi = require("../../apis/user.js");
+const { persistCurrentVenue } = require("../../utils/persistCurrentVenue.js");
+const { resolveVenuePickerSelection } = require("../../utils/venuePickerSelection.js");
+const venuePickerKb = require("../../utils/venuePickerKeyboard.js");
+
+function gridColsForCardCount(n) {
+  const c = Math.max(1, Math.min(100, Number(n) || 0));
+  if (!c) return 6;
+  const cols = Math.round(Math.sqrt(c));
+  return Math.min(10, Math.max(4, cols));
+}
 
 Page({
   data: {
@@ -35,7 +46,9 @@ Page({
     showVenuePicker: false,
     venueList: [],
     filteredVenues: [],
-    venueSearchKeyword: ''
+    venueSearchKeyword: '',
+    venuePickerKbPad: 0,
+    cardGridColumns: 6
   },
 
   _isDrawing: false,
@@ -74,11 +87,54 @@ Page({
     this.startCountdownTimer();
 
     if (vid) {
+      await this.hydrateVenueNameFromListIfMissing();
+      this.syncVenueTitle();
+      const nameOk = !!(this.data.currentVenueName || '').trim();
+      if (!nameOk) {
+        this.setData({ isLoading: false });
+        await this.openVenuePicker();
+        return;
+      }
+      this.setData({ isLoading: true });
       this.initLottery();
       this.startCardPolling();
     } else {
       this.setData({ isLoading: false });
       await this.openVenuePicker();
+    }
+  },
+
+  /**
+   * 仅有 venueId、无店名时（编译模式只带 venueId、云库 lastSelectedVenueName 为空等），从门店列表补全并写回持久化。
+   */
+  async hydrateVenueNameFromListIfMissing() {
+    const app = getApp();
+    let id = (app.globalData && app.globalData.currentVenueId) || '';
+    try {
+      if (!id) id = wx.getStorageSync('currentVenueId') || '';
+    } catch (e) {
+      console.warn('hydrate read id', e);
+    }
+    id = id ? String(id).trim() : '';
+    if (!id) return;
+    let name = (app.globalData && app.globalData.currentVenueName) || '';
+    try {
+      if (!name) name = wx.getStorageSync('currentVenueName') || '';
+    } catch (e2) {
+      name = '';
+    }
+    name = name ? String(name).trim() : '';
+    if (name) return;
+    try {
+      const res = await userApi.loadVenuePickerList({});
+      if (!res.success || !res.data) return;
+      const list = res.data.list || [];
+      const hit = list.find((v) => String(v.id || v._id || '').trim() === id);
+      if (hit && (hit.name || '').trim()) {
+        await persistCurrentVenue(id, String(hit.name).trim());
+      }
+    } catch (err) {
+      console.warn('hydrateVenueNameFromListIfMissing', err);
     }
   },
 
@@ -96,7 +152,12 @@ Page({
       console.warn('new-tu onShow read venue', e);
     }
     const idTrim = id ? String(id).trim() : '';
-    if (!idTrim) {
+    if (idTrim && !(this.data.currentVenueName || '').trim()) {
+      await this.hydrateVenueNameFromListIfMissing();
+      this.syncVenueTitle();
+    }
+    const needVenuePicker = !idTrim || !(this.data.currentVenueName || '').trim();
+    if (needVenuePicker) {
       this.stopCardPolling();
       if (!this.data.showVenuePicker && !this._openingVenuePicker) {
         await this.openVenuePicker();
@@ -145,15 +206,15 @@ Page({
     this._openingVenuePicker = true;
     wx.showLoading({ title: '加载中...', mask: true });
     try {
-      const res = await getVenueList({ page: 1, pageSize: 100 });
+      const res = await userApi.loadVenuePickerList({});
       wx.hideLoading();
       if (res.success && res.data) {
         const venues = res.data.list || [];
-        this._fullVenueList = venues.slice();
         this.setData({
           venueList: venues,
           filteredVenues: venues,
           venueSearchKeyword: '',
+          venuePickerKbPad: 0,
           showVenuePicker: true
         });
       } else {
@@ -168,37 +229,51 @@ Page({
     }
   },
 
-  onVenueSearchInput(e) {
-    const raw = e.detail.value != null ? String(e.detail.value) : '';
-    const keyword = raw.trim().toLowerCase();
-    const list =
-      this._fullVenueList && this._fullVenueList.length
-        ? this._fullVenueList
-        : this.data.venueList || [];
-    if (!keyword) {
-      this.setData({ venueSearchKeyword: raw, filteredVenues: list });
-      return;
-    }
-    const filtered = list.filter(
-      (v) =>
-        (v.name || '').toLowerCase().includes(keyword) ||
-        (v.address || '').toLowerCase().includes(keyword)
-    );
-    this.setData({ venueSearchKeyword: raw, filteredVenues: filtered });
+  onVenuePickerSearchFocus() {
+    venuePickerKb.onVenuePickerSearchFocus(this);
   },
 
-  onVenuePickerItemTap(e) {
-    const { id, name } = e.currentTarget.dataset;
-    if (!id) return;
-    const app = getApp();
-    app.globalData.currentVenueId = id;
-    app.globalData.currentVenueName = name || '';
+  onVenuePickerSearchBlur() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
+  },
+
+  onVenueSearchInput(e) {
+    const raw = e.detail.value != null ? String(e.detail.value) : '';
+    this.setData({ venueSearchKeyword: raw });
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    this._venueSearchTimer = setTimeout(() => {
+      this.reloadVenuePickerListFromSearch();
+    }, 320);
+  },
+
+  /** 换店弹层：有关键字走云端 keyword，无关键字走合并全量（与 venue-select 一致） */
+  async reloadVenuePickerListFromSearch() {
+    if (!this.data.showVenuePicker) return;
+    const kw = (this.data.venueSearchKeyword || '').trim();
     try {
-      wx.setStorageSync('currentVenueId', id);
-      wx.setStorageSync('currentVenueName', name || '');
+      wx.showLoading({ title: '加载中...', mask: true });
+      const res = await userApi.loadVenuePickerList({ keyword: kw });
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this.setData({ venueList: venues, filteredVenues: venues });
+      } else {
+        wx.showToast({ title: res.error || '加载失败', icon: 'none' });
+        this.setData({ venueList: [], filteredVenues: [] });
+      }
     } catch (err) {
-      console.warn('new-tu persist venue', err);
+      wx.hideLoading();
+      console.error('reloadVenuePickerListFromSearch', err);
+      wx.showToast({ title: '加载失败', icon: 'none' });
     }
+  },
+
+  async onVenuePickerItemTap(e) {
+    const { id, name } = resolveVenuePickerSelection(e, this.data.filteredVenues);
+    if (!id) return;
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
+    await persistCurrentVenue(id, name || '');
     const skipIntro = !!this._hadInitializedLottery;
     this._lastVenueId = id;
     this.setData({
@@ -227,11 +302,15 @@ Page({
       wx.navigateBack();
       return;
     }
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
     this.setData({ showVenuePicker: false, venueSearchKeyword: '' });
   },
 
   onUnload() {
     this._isDestroyed = true;
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
     this.stopCardPolling();
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
@@ -345,7 +424,10 @@ Page({
         const newCards = result.data.cards || [];
         const oldCards = this.data.cards;
         if (!oldCards || oldCards.length === 0) {
-          this.setData({ cards: newCards });
+          this.setData({
+            cards: newCards,
+            cardGridColumns: gridColsForCardCount(newCards.length)
+          });
           return;
         }
         const mergedCards = oldCards.map(oldCard => {
@@ -360,7 +442,10 @@ Page({
         });
         const hasChanged = JSON.stringify(mergedCards) !== JSON.stringify(oldCards);
         if (hasChanged) {
-          this.setData({ cards: mergedCards });
+          this.setData({
+            cards: mergedCards,
+            cardGridColumns: gridColsForCardCount(mergedCards.length)
+          });
         }
       }
     } catch (err) {
@@ -446,7 +531,10 @@ Page({
       if (this._isDestroyed) return;
       if (result.success && result.data) {
         const cards = result.data.cards || [];
-        this.setData({ cards });
+        this.setData({
+          cards,
+          cardGridColumns: gridColsForCardCount(cards.length)
+        });
       } else {
         wx.showToast({ title: result.error || '获取卡片失败', icon: 'none' });
       }
@@ -602,7 +690,10 @@ Page({
           }
           return c;
         });
-        this.setData({ cards });
+        this.setData({
+          cards,
+          cardGridColumns: gridColsForCardCount(cards.length)
+        });
 
         this.showCardResult(drawResult, false, result.data);
       } else {

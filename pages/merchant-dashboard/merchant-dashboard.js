@@ -1,5 +1,11 @@
 const { getNavLayout, resolveCloudFileIds } = require("../../utils/system.js");
-const { getMyVenue, getProductList, updateProduct, deleteProduct } = require("../../apis/merchant.js");
+const {
+  getMyVenue,
+  getProductList,
+  updateProduct,
+  deleteProduct,
+  getVenueEntryWxacode
+} = require("../../apis/merchant.js");
 
 const PRODUCT_ICONS = {
   poolCue:
@@ -37,7 +43,10 @@ Page({
     isAddressExpanded: false,
 
     userAvatar:
-      "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png"
+      "https://pic.imgdb.cn/item/64f1a1b994daga9d3a2e6a8f.png",
+
+    showVenueWxacode: false,
+    venueWxacodeSrc: ""
   },
 
   onLoad() {
@@ -224,8 +233,49 @@ Page({
     }
   },
 
-  onNotifyTap() {
-    wx.showToast({ title: "暂无新通知", icon: "none" });
+  async onVenueEntryWxacodeTap() {
+    const { venue } = this.data;
+    if (!venue || !venue.id) {
+      wx.showToast({ title: "请先等待球房信息加载完成", icon: "none" });
+      return;
+    }
+    wx.showLoading({ title: "生成中...", mask: true });
+    try {
+      // 与当前运行环境一致：体验版/开发工具 → trial 码（否则未上架会提示「未正式上线」）；正式版微信打开 → release 码
+      let envVersion = "trial";
+      try {
+        const ev = wx.getAccountInfoSync().miniProgram.envVersion;
+        if (ev === "release") envVersion = "release";
+      } catch (e0) {
+        console.warn("getAccountInfoSync", e0);
+      }
+      const res = await getVenueEntryWxacode({
+        envVersion,
+        page: "pages/discover/discover"
+      });
+      wx.hideLoading();
+      if (!res.success || !res.data || !res.data.imageBase64) {
+        wx.showToast({
+          title: res.error || "生成失败，请确认已上传云函数 getVenueEntryWxacode",
+          icon: "none",
+          duration: 3200
+        });
+        return;
+      }
+      const mime = res.data.mimeType || "image/jpeg";
+      this.setData({
+        venueWxacodeSrc: `data:${mime};base64,${res.data.imageBase64}`,
+        showVenueWxacode: true
+      });
+    } catch (e) {
+      wx.hideLoading();
+      console.error("onVenueEntryWxacodeTap", e);
+      wx.showToast({ title: e.message || "生成失败", icon: "none" });
+    }
+  },
+
+  onCloseVenueWxacode() {
+    this.setData({ showVenueWxacode: false, venueWxacodeSrc: "" });
   },
 
   onNavHome() {

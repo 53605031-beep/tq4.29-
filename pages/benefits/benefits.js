@@ -1,5 +1,8 @@
 const app = getApp();
-const { getVenueList } = require("../../apis/user.js");
+const userApi = require("../../apis/user.js");
+const { persistCurrentVenue } = require("../../utils/persistCurrentVenue.js");
+const { resolveVenuePickerSelection } = require("../../utils/venuePickerSelection.js");
+const venuePickerKb = require("../../utils/venuePickerKeyboard.js");
 
 Page({
   data: {
@@ -33,6 +36,7 @@ Page({
     showVenuePicker: false,
     venueList: [],
     venueSearchKeyword: '',
+    venuePickerKbPad: 0,
     filteredVenues: []
   },
 
@@ -41,8 +45,10 @@ Page({
     const navHeight = statusBarHeight + 96;
     this.setData({ statusBarHeight, topBarHeight: navHeight });
 
-    const venueId = options.venueId || app.globalData.currentVenueId || "";
+    const fromQuery = options.venueId ? String(options.venueId).trim() : "";
+    const venueId = fromQuery || app.globalData.currentVenueId || "";
     if (venueId) {
+      // 禁止 persistCurrentVenue(id, "")：会把 Storage / globalData / 云库店名清空，导致宝库、小游戏显示「未命名球房」
       this.setData({ venueId });
       this.loadData();
     } else {
@@ -62,11 +68,18 @@ Page({
     }
   },
 
-  async loadData() {
-    if (!this.data.venueId) return;
+  /**
+   * @param {{ fromExchange?: boolean }} [opts]
+   * @returns {Promise<boolean>} 是否拉取并写入成功
+   */
+  async loadData(opts = {}) {
+    const fromExchange = opts.fromExchange === true;
+    if (!this.data.venueId) return false;
 
     this.setData({ isLoading: true });
-    wx.showLoading({ title: "加载中..." });
+    if (!fromExchange) {
+      wx.showLoading({ title: "加载中..." });
+    }
 
     try {
       const res = await wx.cloud.callFunction({
@@ -74,15 +87,19 @@ Page({
         data: { venueId: this.data.venueId }
       });
 
-      wx.hideLoading();
+      if (!fromExchange) {
+        wx.hideLoading();
+      }
       if (!res.result) {
         throw new Error("云函数返回为空");
       }
       const result = res.result;
       if (!result.success) {
-        wx.showToast({ title: result.error || "加载失败", icon: "none" });
+        if (!fromExchange) {
+          wx.showToast({ title: result.error || "加载失败", icon: "none" });
+        }
         this.setData({ isLoading: false });
-        return;
+        return false;
       }
 
       const data = result.data;
@@ -94,11 +111,14 @@ Page({
       categories[2].count = privileges.length;
       categories[0].count = products.length + privileges.length;
 
-      const layoutRows = this._buildLayoutRows(products, privileges);
+      const layoutRows = this._layoutRowsForCategory(this.data.activeCategory, products, privileges);
 
       const cached = wx.getStorageSync('userInfo') || {};
+      const resolvedName = (data.venueName != null && String(data.venueName).trim())
+        ? String(data.venueName).trim()
+        : this.data.venueName || '';
       this.setData({
-        venueName: data.venueName || this.data.venueName,
+        venueName: resolvedName || this.data.venueName,
         venuePoints: data.venueBeans,
         globalBeans: data.globalBeans,
         totalAvailable: data.totalAvailable,
@@ -111,12 +131,31 @@ Page({
         userAvatar: cached.avatarUrl || '',
         isLoading: false
       });
+      const vid = this.data.venueId;
+      if (vid && resolvedName) {
+        persistCurrentVenue(vid, resolvedName).catch(() => {});
+      }
+      return true;
     } catch (err) {
-      wx.hideLoading();
+      if (!fromExchange) {
+        wx.hideLoading();
+        wx.showToast({ title: "网络异常，请重试", icon: "none" });
+      }
       console.error("加载福利站数据失败:", err);
-      wx.showToast({ title: "网络异常，请重试", icon: "none" });
       this.setData({ isLoading: false });
+      return false;
     }
+  },
+
+  _layoutRowsForCategory(activeCategory, products, privileges) {
+    let filteredProducts = products;
+    let filteredPrivileges = privileges;
+    if (activeCategory === 1) {
+      filteredPrivileges = [];
+    } else if (activeCategory === 2) {
+      filteredProducts = [];
+    }
+    return this._buildLayoutRows(filteredProducts, filteredPrivileges);
   },
 
   _buildLayoutRows(products, privileges) {
@@ -165,7 +204,7 @@ Page({
   async openVenuePicker() {
     wx.showLoading({ title: '加载中...', mask: true });
     try {
-      const res = await getVenueList({});
+      const res = await userApi.loadVenuePickerList({});
       wx.hideLoading();
       if (res.success && res.data) {
         const venues = res.data.list || [];
@@ -173,6 +212,7 @@ Page({
           venueList: venues,
           filteredVenues: venues,
           venueSearchKeyword: '',
+          venuePickerKbPad: 0,
           showVenuePicker: true
         });
       } else {
@@ -185,22 +225,50 @@ Page({
     }
   },
 
+  onVenuePickerSearchFocus() {
+    venuePickerKb.onVenuePickerSearchFocus(this);
+  },
+
+  onVenuePickerSearchBlur() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
+  },
+
   onVenueSearchInput(e) {
-    const keyword = e.detail.value.trim().toLowerCase();
-    const { venueList } = this.data;
-    if (!keyword) {
-      this.setData({ venueSearchKeyword: '', filteredVenues: venueList });
-    } else {
-      const filtered = venueList.filter(v =>
-        (v.name || '').toLowerCase().includes(keyword) ||
-        (v.address || '').toLowerCase().includes(keyword)
-      );
-      this.setData({ venueSearchKeyword: keyword, filteredVenues: filtered });
+    const raw = e.detail.value != null ? String(e.detail.value) : '';
+    this.setData({ venueSearchKeyword: raw });
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    this._venueSearchTimer = setTimeout(() => {
+      this.reloadBenefitsVenuePickerList();
+    }, 320);
+  },
+
+  async reloadBenefitsVenuePickerList() {
+    if (!this.data.showVenuePicker) return;
+    const kw = (this.data.venueSearchKeyword || '').trim();
+    try {
+      wx.showLoading({ title: '加载中...', mask: true });
+      const res = await userApi.loadVenuePickerList({ keyword: kw });
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this.setData({ venueList: venues, filteredVenues: venues });
+      } else {
+        wx.showToast({ title: res.error || '加载失败', icon: 'none' });
+        this.setData({ venueList: [], filteredVenues: [] });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('reloadBenefitsVenuePickerList', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
     }
   },
 
-  onVenuePickerItemTap(e) {
-    const { id, name, address } = e.currentTarget.dataset;
+  async onVenuePickerItemTap(e) {
+    const { id, name } = resolveVenuePickerSelection(e, this.data.filteredVenues);
+    if (!id) return;
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
+    await persistCurrentVenue(id, name || "");
     this.setData({
       venueId: id,
       venueName: name,
@@ -210,6 +278,8 @@ Page({
   },
 
   onCloseVenuePicker() {
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
     this.setData({ showVenuePicker: false });
   },
 
@@ -225,19 +295,11 @@ Page({
   onCategoryTap(e) {
     const { index } = e.currentTarget.dataset;
     const activeCategory = Number(index);
-    const products = this.data.productList;
-    const privileges = this.data.privilegeList;
-    
-    let filteredProducts = products;
-    let filteredPrivileges = privileges;
-    
-    if (activeCategory === 1) {
-      filteredPrivileges = [];
-    } else if (activeCategory === 2) {
-      filteredProducts = [];
-    }
-    
-    const layoutRows = this._buildLayoutRows(filteredProducts, filteredPrivileges);
+    const layoutRows = this._layoutRowsForCategory(
+      activeCategory,
+      this.data.productList,
+      this.data.privilegeList
+    );
     this.setData({ activeCategory, layoutRows });
   },
 
@@ -298,10 +360,13 @@ Page({
 
   confirmExchange(type, item) {
     const name = item.name || item.title;
+    const cost = item.points || item.price;
     wx.showModal({
-      title: "确认兑换",
-      content: `确定消耗 ${item.points || item.price} 薄荷豆兑换「${name}」吗？`,
+      title: "兑换前必读",
+      content:
+        `【重要】兑换前务必先与店长确认：商品是否仍有库存、是否可兑、以及到店领取方式。请勿在未与店长沟通的情况下直接兑换。\n\n将消耗 ${cost} 薄荷豆兑换「${name}」。点击下方「确认兑换」即表示您已与店长沟通完毕。`,
       confirmText: "确认兑换",
+      cancelText: "稍后再说",
       confirmColor: "#2b66c4",
       success: (res) => {
         if (res.confirm) {
@@ -332,52 +397,20 @@ Page({
         throw new Error("云函数返回为空");
       }
       if (res.result.success) {
-        const data = res.result.data;
-        this.setData({
-          venuePoints: data.newVenueBeans,
-          globalBeans: data.newGlobalBeans,
-          totalAvailable: data.newTotalBeans,
-          totalEarned: data.totalEarned || this.data.totalEarned
-        });
-
-        if (type === "privilege") {
-          const privilegeList = this.data.privilegeList.map(p => {
-            if (p.id === item.id) {
-              return { ...p, canExchange: false };
-            }
-            return p;
+        const refreshed = await this.loadData({ fromExchange: true });
+        if (!refreshed && res.result.data) {
+          const d = res.result.data;
+          this.setData({
+            venuePoints: d.newVenueBeans,
+            globalBeans: d.newGlobalBeans,
+            totalAvailable: d.newTotalBeans,
+            totalEarned: d.totalEarned || this.data.totalEarned
           });
-          this.setData({ privilegeList });
-          const layoutRows = this._buildLayoutRows(this.data.productList, privilegeList);
-          this.setData({ layoutRows });
-        } else if (type === "frame") {
-          const frameList = this.data.frameList.map(f => {
-            if (f.id === item.id) {
-              return { ...f, uniqueOwned: true, stock: f.stock - 1 };
-            }
-            return f;
-          });
-          this.setData({ frameList });
-        } else {
-          const layoutRows = this.data.layoutRows.map(row => {
-            if (row.type === "pair") {
-              const items = row.items.map(p => {
-                if (p.id === item.id) {
-                  return { ...p, canExchange: false };
-                }
-                return p;
-              });
-              return { ...row, items };
-            }
-            if (row.type === "featured" && row.item.id === item.id) {
-              return { ...row, item: { ...row.item, canExchange: false } };
-            }
-            return row;
-          });
-          this.setData({ layoutRows });
         }
-
-        wx.showToast({ title: "兑换成功！", icon: "success" });
+        wx.showToast({
+          title: refreshed ? "兑换成功！" : "兑换成功，列表未刷新，请稍后重新进入本页",
+          icon: refreshed ? "success" : "none"
+        });
       } else {
         wx.showToast({ title: res.result.error || "兑换失败", icon: "none" });
       }

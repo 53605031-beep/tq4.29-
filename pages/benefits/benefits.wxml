@@ -137,7 +137,7 @@
   <beans-detail-modal id="beansModal" visible="{{showBeansDetail}}" bind:close="onCloseBeansDetail" />
 
   <view class="venue-picker-modal" wx:if="{{showVenuePicker}}" catchtap="onCloseVenuePicker">
-    <view class="venue-picker-modal-content" catchtap="">
+    <view class="venue-picker-modal-content" catchtap="" style="padding-bottom: {{venuePickerKbPad}}px;">
       <view class="venue-picker-modal-header">
         <text class="venue-picker-modal-title">选择球房</text>
         <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
@@ -147,7 +147,17 @@
       <view class="venue-picker-search-wrap">
         <view class="venue-picker-search-input-wrap">
           <image class="venue-picker-search-icon" src="/images/icons/icon-search.svg" mode="aspectFit" />
-          <input class="venue-picker-search-input" placeholder="搜索球房名称或地址" value="{{venueSearchKeyword}}" bindinput="onVenueSearchInput" confirm-type="search" />
+          <input
+            class="venue-picker-search-input"
+            placeholder="搜索球房名称或地址"
+            value="{{venueSearchKeyword}}"
+            adjust-position="{{false}}"
+            cursor-spacing="32"
+            bindfocus="onVenuePickerSearchFocus"
+            bindblur="onVenuePickerSearchBlur"
+            bindinput="onVenueSearchInput"
+            confirm-type="search"
+          />
         </view>
       </view>
       <scroll-view class="venue-picker-list" scroll-y enhanced>

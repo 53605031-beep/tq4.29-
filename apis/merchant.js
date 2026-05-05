@@ -181,6 +181,26 @@ async function listMerchantRedemptions(page = 1, pageSize = 20) {
 }
 
 /**
+ * 本店抽奖流水（draw-records）
+ */
+async function listMerchantDrawRecords(page = 1, pageSize = 20) {
+  try {
+    const res = await callCloud('merchantDrawRecords', { page, pageSize });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '查询失败', code: r.code };
+      }
+      return { success: true, data: r.data };
+    }
+    return { success: false, error: res.errMsg || '查询失败' };
+  } catch (e) {
+    console.error('listMerchantDrawRecords error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
  * 奖池模板：读
  */
 async function getLotteryTemplate() {
@@ -240,6 +260,77 @@ async function getMerchantStoreStats() {
   }
 }
 
+/**
+ * 生成本店「进店」无限小程序码（scene 为 venueId，与 app 启动解析一致）
+ * @param {{ envVersion?: 'release'|'trial'|'develop', page?: string }} [opts]
+ */
+/**
+ * 合作方核销：读配置（不返回 webhookSecret 明文）
+ */
+async function getVenueRedemptionPartnerConfig() {
+  try {
+    const res = await callCloud('manageVenueRedemptionConfig', { action: 'get' });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '获取失败', code: r.code };
+      }
+      return { success: true, data: r.data };
+    }
+    return { success: false, error: res.errMsg || '获取失败' };
+  } catch (e) {
+    console.error('getVenueRedemptionPartnerConfig error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+/**
+ * 合作方核销：保存配置
+ * @param {{ partnerEnabled?: boolean, webhookUrl?: string, webhookSecret?: string, clearWebhookSecret?: boolean }} data
+ */
+async function saveVenueRedemptionPartnerConfig(data = {}) {
+  try {
+    const res = await callCloud('manageVenueRedemptionConfig', {
+      action: 'save',
+      partnerEnabled: data.partnerEnabled,
+      webhookUrl: data.webhookUrl,
+      webhookSecret: data.webhookSecret,
+      clearWebhookSecret: data.clearWebhookSecret
+    });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '保存失败', code: r.code };
+      }
+      return { success: true, data: r.data };
+    }
+    return { success: false, error: res.errMsg || '保存失败' };
+  } catch (e) {
+    console.error('saveVenueRedemptionPartnerConfig error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
+async function getVenueEntryWxacode(opts = {}) {
+  try {
+    const res = await callCloud('getVenueEntryWxacode', {
+      envVersion: opts.envVersion,
+      page: opts.page
+    });
+    if (res.errMsg && res.errMsg.includes('ok')) {
+      const r = res.result || {};
+      if (r.success === false) {
+        return { success: false, error: r.error || '生成失败', code: r.code };
+      }
+      return { success: true, data: r.data };
+    }
+    return { success: false, error: res.errMsg || '生成失败' };
+  } catch (e) {
+    console.error('getVenueEntryWxacode error:', e);
+    return { success: false, error: e.message || '网络错误' };
+  }
+}
+
 module.exports = {
   getMyVenue,
   updateVenue,
@@ -250,7 +341,11 @@ module.exports = {
   deleteProduct,
   verifyAndRedeem,
   listMerchantRedemptions,
+  listMerchantDrawRecords,
   getLotteryTemplate,
   saveLotteryTemplate,
-  getMerchantStoreStats
+  getMerchantStoreStats,
+  getVenueRedemptionPartnerConfig,
+  saveVenueRedemptionPartnerConfig,
+  getVenueEntryWxacode
 };

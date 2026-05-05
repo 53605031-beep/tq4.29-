@@ -1,29 +1,76 @@
 <view class="page">
   <view class="head">
     <text class="hall">{{hallName}}</text>
-    <text class="sub">向顾客索要「去核销」页的二维码或 8 位短码</text>
+    <text class="sub" wx:if="{{recordTab === 1}}">向顾客索要「去核销」页的二维码或 8 位短码</text>
+    <text class="sub" wx:else>本店每日小游戏抽奖流水（只读）</text>
   </view>
 
-  <view class="actions">
-    <button class="btn-scan" type="primary" bindtap="onScanTap" disabled="{{redeeming}}">扫码核销</button>
-    <button class="btn-manual" bindtap="onOpenManual" disabled="{{redeeming}}">手输短码</button>
+  <view class="tabs">
+    <view
+      class="tab {{recordTab === 0 ? 'tab-active' : ''}}"
+      data-tab="{{0}}"
+      bindtap="onSwitchRecordTab"
+    >
+      抽奖记录
+    </view>
+    <view
+      class="tab {{recordTab === 1 ? 'tab-active' : ''}}"
+      data-tab="{{1}}"
+      bindtap="onSwitchRecordTab"
+    >
+      兑奖核销
+    </view>
   </view>
 
-  <view class="section-title">兑奖记录</view>
-
-  <scroll-view class="list-wrap" scroll-y>
-    <view wx:if="{{loading && list.length === 0}}" class="hint">加载中…</view>
-    <view wx:elif="{{list.length === 0}}" class="hint">暂无记录</view>
-    <block wx:else>
-      <view class="row" wx:for="{{list}}" wx:key="_key">
-        <view class="row-main">
-          <text class="row-label">{{item.labelSnapshot || '奖券'}}</text>
-          <text class="row-meta">{{item.timeText}} · {{item.channelText}}</text>
+  <block wx:if="{{recordTab === 0}}">
+    <scroll-view
+      class="list-wrap"
+      scroll-y
+      lower-threshold="120"
+      bindscrolltolower="onDrawScrollToLower"
+    >
+      <view wx:if="{{drawLoading && drawList.length === 0}}" class="hint">加载中…</view>
+      <view wx:elif="{{drawList.length === 0}}" class="hint">暂无抽奖记录</view>
+      <block wx:else>
+        <view class="row" wx:for="{{drawList}}" wx:key="_key">
+          <view class="row-main">
+            <text class="row-label">第 {{item.position}} 张 · {{item.content}}</text>
+            <text class="row-meta">{{item.timeText}} · {{item.userNick || '匿名'}}</text>
+          </view>
+          <text class="row-code">{{item.prizeLabel}}</text>
         </view>
-        <text class="row-code" wx:if="{{item.shortCode}}">短码 {{item.shortCode}}</text>
-      </view>
-    </block>
-  </scroll-view>
+        <view class="hint hint-foot" wx:if="{{drawLoadingMore}}">加载更多…</view>
+        <view class="hint hint-foot" wx:elif="{{!drawHasMore && drawList.length > 0}}">已加载全部</view>
+      </block>
+    </scroll-view>
+  </block>
+
+  <block wx:else>
+    <view class="actions">
+      <button class="btn-scan" type="primary" bindtap="onScanTap" disabled="{{redeeming}}">扫码核销</button>
+      <button class="btn-manual" bindtap="onOpenManual" disabled="{{redeeming}}">手输短码</button>
+    </view>
+
+    <view class="section-title">兑奖记录</view>
+
+    <scroll-view class="list-wrap" scroll-y>
+      <view wx:if="{{loading && list.length === 0}}" class="hint">加载中…</view>
+      <view wx:elif="{{list.length === 0}}" class="hint">暂无记录</view>
+      <block wx:else>
+        <view class="row" wx:for="{{list}}" wx:key="_key">
+          <view class="row-main">
+            <text class="row-label">{{item.labelSnapshot || '奖券'}}</text>
+            <text class="row-meta">{{item.timeText}} · {{item.channelText}}</text>
+          </view>
+          <text class="row-code" wx:if="{{item.shortCode}}">短码 {{item.shortCode}}</text>
+        </view>
+      </block>
+    </scroll-view>
+
+    <navigator class="partner-nav" url="/pages/merchant-partner-config/merchant-partner-config" hover-class="none">
+      合作方 Webhook 设置
+    </navigator>
+  </block>
 
   <view class="mask" wx:if="{{showManual}}" catchtap="onCloseManual">
     <view class="dialog" catchtap="">

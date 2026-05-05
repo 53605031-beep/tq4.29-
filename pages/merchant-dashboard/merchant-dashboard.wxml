@@ -21,8 +21,8 @@
       </view>
     </view>
     <view class="top-bar-right">
-      <view class="icon-btn icon-btn-bell" bindtap="onNotifyTap">
-        <image class="icon-img" src="/images/icons/icon-bell.svg" mode="aspectFit" />
+      <view class="icon-btn icon-btn-qr" bindtap="onVenueEntryWxacodeTap">
+        <image class="icon-img" src="/images/icons/icon-qrcode.svg" mode="aspectFit" />
       </view>
       <view class="icon-btn" bindtap="onCheckProducts" style="margin-right: 10rpx;">
         <text style="font-size: 24rpx;">检查</text>
@@ -39,7 +39,7 @@
       <!-- 消息通知横幅 -->
       <notification-bar />
 
-      <!-- 统计卡片区 -->
+      <!-- 统计卡片区：运营对比 + 商品概览 -->
       <view class="stats-grid">
         <view class="stat-card stat-card-white" bindtap="onUserQuery">
           <view class="stat-body">
@@ -53,47 +53,56 @@
           <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
         </view>
 
-        <view class="stat-card stat-card-white stat-card-redeem" bindtap="onMerchantRedemption">
-          <view class="stat-body">
-            <text class="stat-label">兑奖核销</text>
-            <text class="stat-value">扫码 / 短码</text>
-            <view class="stat-tags">
-              <text class="tag tag-primary">兑奖记录</text>
-              <text class="tag tag-secondary">店员</text>
-            </view>
-          </view>
-          <image class="stat-watermark" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
-        </view>
-
-        <view class="stat-card stat-card-white" bindtap="onMerchantLotteryConfig">
-          <view class="stat-body">
-            <text class="stat-label">每日小游戏</text>
-            <text class="stat-value">奖池配置</text>
-            <view class="stat-tags">
-              <text class="tag tag-primary">20～100 张</text>
-              <text class="tag tag-secondary">按店模板</text>
-            </view>
-          </view>
-          <image class="stat-watermark" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
-        </view>
-
-        <view class="stat-card stat-card-white" bindtap="onMerchantStoreStats">
-          <view class="stat-body">
-            <text class="stat-label">店内数据</text>
-            <text class="stat-value">只读统计</text>
-            <view class="stat-tags">
-              <text class="tag tag-primary">抽奖 / 核销</text>
-              <text class="tag tag-secondary">奖池状态</text>
-            </view>
-          </view>
-          <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
-        </view>
-
         <view class="stat-card stat-card-gradient">
           <image class="stat-star-icon" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
           <view class="stat-body-light">
             <text class="stat-hint-light">当前上架商品</text>
             <text class="stat-count-light">{{productCount}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 门店运营：抽奖 / 奖池 / 店内数据（2+1） -->
+      <view class="venue-ops-section">
+        <view class="venue-ops-head">
+          <text class="venue-ops-title">门店运营</text>
+          <text class="venue-ops-sub">VENUE OPS</text>
+        </view>
+        <view class="venue-ops-grid">
+          <view class="stat-card stat-card-white stat-card-redeem" bindtap="onMerchantRedemption">
+            <view class="stat-body">
+              <text class="stat-label">兑奖核销</text>
+              <text class="stat-value">扫码 / 短码</text>
+              <view class="stat-tags">
+                <text class="tag tag-primary">抽奖记录</text>
+                <text class="tag tag-secondary">兑奖记录</text>
+              </view>
+            </view>
+            <image class="stat-watermark" src="/images/icons/icon-trophy.svg" mode="aspectFit" />
+          </view>
+
+          <view class="stat-card stat-card-white" bindtap="onMerchantLotteryConfig">
+            <view class="stat-body">
+              <text class="stat-label">每日小游戏</text>
+              <text class="stat-value">奖池配置</text>
+              <view class="stat-tags">
+                <text class="tag tag-primary">20～100 张</text>
+                <text class="tag tag-secondary">按店模板</text>
+              </view>
+            </view>
+            <image class="stat-watermark" src="/images/icons/icon-schedule.svg" mode="aspectFit" />
+          </view>
+
+          <view class="stat-card stat-card-white venue-ops-wide" bindtap="onMerchantStoreStats">
+            <view class="stat-body">
+              <text class="stat-label">店内数据</text>
+              <text class="stat-value">只读统计</text>
+              <view class="stat-tags">
+                <text class="tag tag-primary">抽奖 / 核销</text>
+                <text class="tag tag-secondary">奖池状态</text>
+              </view>
+            </view>
+            <image class="stat-watermark" src="/images/icons/icon-person.svg" mode="aspectFit" />
           </view>
         </view>
       </view>
@@ -184,6 +193,23 @@
         <image class="nav-icon" src="/images/icons/icon-person.svg" mode="aspectFit" />
         <text class="nav-label">我的</text>
       </view>
+    </view>
+  </view>
+
+  <!-- 本店进店小程序码（原通知铃铛位） -->
+  <view class="venue-wxacode-mask" wx:if="{{showVenueWxacode}}" catchtap="onCloseVenueWxacode">
+    <view class="venue-wxacode-panel" catchtap="">
+      <text class="venue-wxacode-title">本店进店码</text>
+      <text class="venue-wxacode-sub">{{hallName}}</text>
+      <image
+        wx:if="{{venueWxacodeSrc}}"
+        class="venue-wxacode-img"
+        src="{{venueWxacodeSrc}}"
+        mode="widthFix"
+        show-menu-by-longpress="{{true}}"
+      />
+      <text class="venue-wxacode-hint">长按图片可保存或转发。本码与当前小程序环境一致：体验版/开发版生成的是「体验版」码，扫码人需为公众平台里的体验成员；全量上线后请用「正式版」微信打开本页再生成，顾客即可正常扫码进店。</text>
+      <button class="venue-wxacode-btn" bindtap="onCloseVenueWxacode" hover-class="none">关闭</button>
     </view>
   </view>
 </view>

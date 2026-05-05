@@ -151,10 +151,7 @@ function shanghaiMonthDateRange() {
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
-  const venueId = event && event.venueId ? String(event.venueId).trim() : '';
-  if (!venueId) {
-    return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
-  }
+  let venueId = event && event.venueId ? String(event.venueId).trim() : '';
 
   const voucherScope =
     event && event.voucherScope === 'all' ? 'all' : 'venue';
@@ -162,9 +159,20 @@ exports.main = async (event, context) => {
   const today = formatLotteryDate(new Date());
 
   try {
-    const COOLDOWN_MS = await getLotteryCooldownMs(db);
     const usersCollection = db.collection('users');
     const userRes = await usersCollection.where({ userId: OPENID }).get();
+
+    if (!venueId && userRes.data.length > 0) {
+      const p = userRes.data[0].lastSelectedVenueId;
+      if (p != null && String(p).trim() !== '') {
+        venueId = String(p).trim();
+      }
+    }
+    if (!venueId) {
+      return { success: false, error: '请先选择球房', code: 'NO_VENUE' };
+    }
+
+    const COOLDOWN_MS = await getLotteryCooldownMs(db);
     let lotteryFragments = 0;
     let vouchers = [];
     let totalScore = 0;

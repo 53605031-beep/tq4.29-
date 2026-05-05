@@ -29,7 +29,7 @@
     </view>
     <view class="cell wide">
       <text class="cell-label">当日奖池是否已生成</text>
-      <text class="cell-val">{{stats.poolExists ? '是（' + stats.poolCardCount + ' 张）' : '否'}}</text>
+      <text class="cell-val">{{stats.poolExists ? '是（' + stats.poolCardCount + ' 张）' : '否'}}{{stats.poolFirstCreatedText ? ' · 首张生成 ' + stats.poolFirstCreatedText : ''}}</text>
     </view>
   </view>
 </view>

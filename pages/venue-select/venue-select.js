@@ -1,5 +1,7 @@
 const { getNavLayout } = require("../../utils/system.js");
-const { getVenueList } = require("../../apis/user.js");
+const userApi = require("../../apis/user.js");
+const { persistCurrentVenue } = require("../../utils/persistCurrentVenue.js");
+const venuePickerKb = require("../../utils/venuePickerKeyboard.js");
 const app = getApp();
 
 Page({
@@ -11,6 +13,7 @@ Page({
     venues: [],
     filteredVenues: [],
     venueSearchKeyword: '',
+    venuePickerKbPad: 0,
     isLoading: true,
     scene: ''
   },
@@ -26,19 +29,13 @@ Page({
   },
 
   async loadVenues() {
+    const kw = (this.data.venueSearchKeyword || '').trim();
     this.setData({ isLoading: true });
     wx.showLoading({ title: '加载中...', mask: true });
-    const res = await getVenueList({ page: 1, pageSize: 100 });
+    const res = await userApi.loadVenuePickerList({ keyword: kw });
     wx.hideLoading();
-    const venues = res.success && res.data ? (res.data.list || []) : [];
-    const keyword = (this.data.venueSearchKeyword || '').trim().toLowerCase();
-    const filteredVenues = !keyword
-      ? venues
-      : venues.filter(
-          (v) =>
-            (v.name || '').toLowerCase().includes(keyword) ||
-            (v.address || '').toLowerCase().includes(keyword)
-        );
+    const venues = res.success && res.data ? res.data.list || [] : [];
+    const filteredVenues = venues;
     this.setData({ venues, filteredVenues, isLoading: false });
 
     if (res.success && res.data) {
@@ -56,24 +53,30 @@ Page({
     }
   },
 
+  onVenuePickerSearchFocus() {
+    venuePickerKb.onVenuePickerSearchFocus(this);
+  },
+
+  onVenuePickerSearchBlur() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
+  },
+
   onVenueSearchInput(e) {
-    const raw = (e.detail.value || '').trim();
-    const keyword = raw.toLowerCase();
-    const { venues } = this.data;
-    if (!keyword) {
-      this.setData({ venueSearchKeyword: '', filteredVenues: venues, selectedIndex: -1 });
-      return;
-    }
-    const filtered = venues.filter(
-      (v) =>
-        (v.name || '').toLowerCase().includes(keyword) ||
-        (v.address || '').toLowerCase().includes(keyword)
-    );
-    this.setData({ venueSearchKeyword: raw, filteredVenues: filtered, selectedIndex: -1 });
+    const raw = e.detail.value != null ? String(e.detail.value) : '';
+    this.setData({ venueSearchKeyword: raw, selectedIndex: -1 });
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    this._venueSearchTimer = setTimeout(() => {
+      this.loadVenues();
+    }, 320);
   },
 
   onBack() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
     wx.navigateBack();
+  },
+
+  onUnload() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
   },
 
   onSwitchTab(e) {
@@ -86,7 +89,8 @@ Page({
     this.setData({ selectedIndex: index });
   },
 
-  onConfirm() {
+  async onConfirm() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
     const { selectedIndex, filteredVenues, scene } = this.data;
     const list = filteredVenues && filteredVenues.length ? filteredVenues : this.data.venues;
     if (selectedIndex < 0) {
@@ -97,10 +101,7 @@ Page({
     const venueId = venue.id || venue._id || '';
     const venueName = venue.name || '';
 
-    app.globalData.currentVenueId = venueId;
-    app.globalData.currentVenueName = venueName;
-    wx.setStorageSync('currentVenueId', venueId);
-    wx.setStorageSync('currentVenueName', venueName);
+    await persistCurrentVenue(venueId, venueName);
 
     if (scene === 'benefits') {
       wx.redirectTo({

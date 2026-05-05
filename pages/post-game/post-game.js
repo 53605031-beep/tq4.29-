@@ -1,6 +1,6 @@
 const { getNavLayout } = require("../../utils/system.js");
 const { createMatch } = require("../../apis/game.js");
-const { getVenueList } = require("../../apis/user.js");
+const { getVenueListMerged } = require("../../apis/user.js");
 
 // 预加载球房列表（静默后台加载，用户点"选择球房"时已缓存好）
 async function preloadVenueCache() {
@@ -10,7 +10,7 @@ async function preloadVenueCache() {
     return;
   }
   try {
-    const res = await getVenueList({});
+    const res = await getVenueListMerged({});
     if (res.success && res.data) {
       wx.setStorageSync('venueListCache', {
         list: res.data.list || [],
@@ -67,7 +67,7 @@ Page({
 
   async validateCachedVenue(venueId) {
     try {
-      const res = await getVenueList({});
+      const res = await getVenueListMerged({});
       if (res.success && res.data && res.data.list) {
         return res.data.list.some(v => (v.id || v._id) === venueId);
       }

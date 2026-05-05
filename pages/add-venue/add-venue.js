@@ -63,9 +63,9 @@ Page({
     if (cached && cached.list && now - cached.timestamp < 5 * 60 * 1000) {
       venueList = cached.list;
     } else {
-      const { getVenueList } = require("../../apis/user.js");
+      const { getVenueListMerged } = require("../../apis/user.js");
       try {
-        const res = await getVenueList({});
+        const res = await getVenueListMerged({});
         if (res.success && res.data) {
           venueList = res.data.list || [];
           wx.setStorageSync('venueListCache', { list: venueList, timestamp: now });

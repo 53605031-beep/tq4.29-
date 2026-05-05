@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 const QRCode = require('qrcode');
+const { signRedeemTokenPayload } = require('./redeemTokenCrypto.js');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
@@ -21,6 +22,10 @@ function isCollectionMissingError(err) {
 
 function randomTokenId() {
   return crypto.randomBytes(16).toString('hex');
+}
+
+function randomNonce() {
+  return crypto.randomBytes(12).toString('hex');
 }
 
 async function invalidatePreviousTokens(userId, voucherId) {
@@ -134,16 +139,29 @@ exports.main = async (event) => {
 
     const now = Date.now();
     const expiresAt = new Date(now + TOKEN_TTL_MS);
+    const expiresAtMs = expiresAt.getTime();
 
     await invalidatePreviousTokens(OPENID, voucherId);
 
     const tokenId = randomTokenId();
+    const nonce = randomNonce();
     const shortCode = await genUniqueShortCode();
     const qrPayload = `redeem:${tokenId}`;
+    const { payloadSig, sigVersion } = signRedeemTokenPayload({
+      tokenId,
+      voucherId,
+      sourceVenueId,
+      expiresAtMs,
+      nonce
+    });
 
     await db.collection('redeem-tokens').add({
       data: {
         tokenId,
+        nonce,
+        expiresAtMs,
+        payloadSig,
+        sigVersion,
         userId: OPENID,
         voucherId,
         sourceVenueId,

@@ -1,7 +1,32 @@
 const { login, recordAppLaunch } = require('./apis/user.js');
 
+const { parseVenueIdFromLaunchOptions, persistCurrentVenue } = require('./utils/persistCurrentVenue.js');
+
+/**
+ * 从启动 / 扫码唤起参数解析 venueId 并写入 globalData + Storage。
+ * 冷启动在 onLaunch，从后台再次被「小程序码」唤起时微信多在 onShow 带上 scene，故两处都要处理（§四.1 最近一次有效扫码覆盖）。
+ * @returns {string} 解析到的 venueId，无则返回 ''
+ */
+function applyScanOrLaunchVenue(app, options) {
+  if (!options) return '';
+  const launchVid = parseVenueIdFromLaunchOptions(options);
+  if (!launchVid) return '';
+  const prevId = (app.globalData.currentVenueId || '').trim();
+  app.globalData.currentVenueId = launchVid;
+  try {
+    wx.setStorageSync('currentVenueId', launchVid);
+    if (prevId && prevId !== launchVid) {
+      app.globalData.currentVenueName = '';
+      wx.setStorageSync('currentVenueName', '');
+    }
+  } catch (e2) {
+    console.warn('applyScanOrLaunchVenue storage', e2);
+  }
+  return launchVid;
+}
+
 App({
-  onLaunch() {
+  onLaunch(options) {
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
     } else {
@@ -23,8 +48,26 @@ App({
       this.globalData.currentVenueName = '';
     }
 
-    this.autoLogin();
+    const launchVid = applyScanOrLaunchVenue(this, options);
+
     this.recordLaunch();
+    this.autoLogin().finally(() => {
+      if (launchVid) {
+        persistCurrentVenue(launchVid, this.globalData.currentVenueName || '').catch(() => {});
+      }
+      this.hydrateVenueNameFromUserIfNeeded();
+    });
+  },
+
+  /**
+   * 小程序已在运行或从后台被再次唤起时，若本次入口带 scene / query.venueId，须再次覆盖当前店（否则会停留在上次手动换店）。
+   */
+  onShow(options) {
+    const launchVid = applyScanOrLaunchVenue(this, options);
+    if (!launchVid) return;
+    // 不在此重复 autoLogin：冷启动时 onLaunch 已会登录并 persist；此处仅处理「已在运行/从后台被新码唤起」
+    const id = (this.globalData.currentVenueId || '').trim() || launchVid;
+    persistCurrentVenue(id, this.globalData.currentVenueName || '').catch(() => {});
   },
 
   /**
@@ -106,6 +149,38 @@ App({
     recordAppLaunch().catch(e => {
       console.error('记录启动失败:', e);
     });
+  },
+
+  /**
+   * 本地已有 currentVenueId 但店名为空时，从云 users 上次选店字段补全（避免杀进程重进显示「未命名」）。
+   */
+  async hydrateVenueNameFromUserIfNeeded() {
+    let id = (this.globalData.currentVenueId || '').trim();
+    let name = (this.globalData.currentVenueName || '').trim();
+    try {
+      if (!id) id = (wx.getStorageSync('currentVenueId') || '').trim();
+      if (!name) name = (wx.getStorageSync('currentVenueName') || '').trim();
+    } catch (e) {
+      console.warn('hydrateVenueNameFromUserIfNeeded read storage', e);
+    }
+    if (!id || name) return;
+    try {
+      const { getMyInfo } = require('./apis/user.js');
+      const r = await getMyInfo();
+      if (!r.success || !r.data) return;
+      const cid = String(r.data.lastSelectedVenueId || '').trim();
+      const cname = String(r.data.lastSelectedVenueName || '').trim();
+      if (cid === id && cname) {
+        this.globalData.currentVenueName = cname;
+        try {
+          wx.setStorageSync('currentVenueName', cname);
+        } catch (e2) {
+          console.warn('hydrateVenueNameFromUserIfNeeded write', e2);
+        }
+      }
+    } catch (e) {
+      console.warn('hydrateVenueNameFromUserIfNeeded', e);
+    }
   },
 
   globalData: {}

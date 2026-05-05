@@ -1,6 +1,9 @@
 const { getNavLayout } = require('../../utils/system.js');
+const { persistCurrentVenue } = require('../../utils/persistCurrentVenue.js');
 const lotteryApi = require('../../apis/lottery.js');
-const { getVenueList } = require('../../apis/user.js');
+const userApi = require('../../apis/user.js');
+const { resolveVenuePickerSelection } = require('../../utils/venuePickerSelection.js');
+const venuePickerKb = require('../../utils/venuePickerKeyboard.js');
 
 function getVenueId() {
   try {
@@ -75,7 +78,8 @@ Page({
     showVenuePicker: false,
     venueList: [],
     filteredVenues: [],
-    venueSearchKeyword: ''
+    venueSearchKeyword: '',
+    venuePickerKbPad: 0
   },
 
   onLoad() {
@@ -177,7 +181,12 @@ Page({
   },
 
   onBack() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
     wx.navigateBack();
+  },
+
+  onUnload() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
   },
 
   onGoSelectVenue() {
@@ -189,15 +198,15 @@ Page({
     this._openingVenuePicker = true;
     wx.showLoading({ title: '加载中...', mask: true });
     try {
-      const res = await getVenueList({ page: 1, pageSize: 100 });
+      const res = await userApi.loadVenuePickerList({});
       wx.hideLoading();
       if (res.success && res.data) {
         const venues = res.data.list || [];
-        this._fullVenueList = venues.slice();
         this.setData({
           venueList: venues,
           filteredVenues: venues,
           venueSearchKeyword: '',
+          venuePickerKbPad: 0,
           showVenuePicker: true
         });
       } else {
@@ -212,37 +221,50 @@ Page({
     }
   },
 
-  onVenueSearchInput(e) {
-    const raw = e.detail.value != null ? String(e.detail.value) : '';
-    const keyword = raw.trim().toLowerCase();
-    const list =
-      this._fullVenueList && this._fullVenueList.length
-        ? this._fullVenueList
-        : this.data.venueList || [];
-    if (!keyword) {
-      this.setData({ venueSearchKeyword: raw, filteredVenues: list });
-      return;
-    }
-    const filtered = list.filter(
-      (v) =>
-        (v.name || '').toLowerCase().includes(keyword) ||
-        (v.address || '').toLowerCase().includes(keyword)
-    );
-    this.setData({ venueSearchKeyword: raw, filteredVenues: filtered });
+  onVenuePickerSearchFocus() {
+    venuePickerKb.onVenuePickerSearchFocus(this);
   },
 
-  onVenuePickerItemTap(e) {
-    const { id, name } = e.currentTarget.dataset;
-    if (!id) return;
-    const app = getApp();
-    app.globalData.currentVenueId = id;
-    app.globalData.currentVenueName = name || '';
+  onVenuePickerSearchBlur() {
+    venuePickerKb.onVenuePickerSearchBlur(this);
+  },
+
+  onVenueSearchInput(e) {
+    const raw = e.detail.value != null ? String(e.detail.value) : '';
+    this.setData({ venueSearchKeyword: raw });
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    this._venueSearchTimer = setTimeout(() => {
+      this.reloadTreasureVenuePickerList();
+    }, 320);
+  },
+
+  async reloadTreasureVenuePickerList() {
+    if (!this.data.showVenuePicker) return;
+    const kw = (this.data.venueSearchKeyword || '').trim();
     try {
-      wx.setStorageSync('currentVenueId', id);
-      wx.setStorageSync('currentVenueName', name || '');
-    } catch (err) {
-      console.warn('my-treasure persist venue', err);
+      wx.showLoading({ title: '加载中...', mask: true });
+      const res = await userApi.loadVenuePickerList({ keyword: kw });
+      wx.hideLoading();
+      if (res.success && res.data) {
+        const venues = res.data.list || [];
+        this.setData({ venueList: venues, filteredVenues: venues });
+      } else {
+        wx.showToast({ title: res.error || '加载失败', icon: 'none' });
+        this.setData({ venueList: [], filteredVenues: [] });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      console.error('reloadTreasureVenuePickerList', e);
+      wx.showToast({ title: '加载失败', icon: 'none' });
     }
+  },
+
+  async onVenuePickerItemTap(e) {
+    const { id, name } = resolveVenuePickerSelection(e, this.data.filteredVenues);
+    if (!id) return;
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
+    await persistCurrentVenue(id, name || '');
     this.setData({
       showVenuePicker: false,
       venueSearchKeyword: ''
@@ -252,6 +274,8 @@ Page({
   },
 
   onCloseVenuePicker() {
+    if (this._venueSearchTimer) clearTimeout(this._venueSearchTimer);
+    venuePickerKb.onVenuePickerSearchBlur(this);
     this.setData({ showVenuePicker: false, venueSearchKeyword: '' });
   },
 

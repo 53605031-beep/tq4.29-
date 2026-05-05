@@ -5,11 +5,15 @@
  *
  * 云库索引建议（控制台）：redemption-records — venueId + redeemedAt；redeem-tokens — tokenId、shortCode（可选）
  */
+const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const _ = db.command;
+const { verifyRedeemTokenPayload } = require('./redeemTokenCrypto.js');
+const { writeRedemptionAudit } = require('./redemptionAudit.js');
+const { httpsPostJson } = require('./httpsPostJson.js');
 
 const LOTTERY_TZ = 'Asia/Shanghai';
 
@@ -57,6 +61,68 @@ async function getMerchantVenueId(OPENID) {
     return { error: '非商家账号或未绑定球房', code: 'NOT_MERCHANT' };
   }
   return { venueId: String(vid).trim() };
+}
+
+async function audit(OPENID, venueId, action, code, extra = {}) {
+  await writeRedemptionAudit(db, {
+    merchantOpenId: OPENID,
+    venueId: venueId || '',
+    action,
+    code,
+    voucherId: extra.voucherId != null ? String(extra.voucherId).trim() : '',
+    tokenId: extra.tokenId != null ? String(extra.tokenId).trim() : '',
+    channel: extra.channel || '',
+    detail: extra.detail != null ? String(extra.detail).slice(0, 500) : ''
+  });
+}
+
+async function loadPartnerRedemptionConfig(venueId) {
+  try {
+    const res = await db
+      .collection('venue-redemption-config')
+      .where({ venueId })
+      .limit(1)
+      .get();
+    return res.data[0] || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function postPartnerWebhook(OPENID, venueId, cfg, payload) {
+  const url = String(cfg.webhookUrl || '').trim();
+  if (!url || !/^https?:\/\//i.test(url)) return;
+  const secret = String(cfg.webhookSecret || '').trim();
+  const body = {
+    event: 'voucher.redeemed',
+    venueId,
+    at: new Date().toISOString(),
+    voucherId: payload.voucherId,
+    userId: payload.userId,
+    labelSnapshot: payload.labelSnapshot || '',
+    typeSnapshot: payload.typeSnapshot || '',
+    tokenId: payload.tokenId || ''
+  };
+  const raw = JSON.stringify(body);
+  const headers = {};
+  if (secret) {
+    headers['X-Webhook-Signature'] = crypto.createHmac('sha256', secret).update(raw).digest('hex');
+  }
+  try {
+    const r = await httpsPostJson(url, raw, headers);
+    const ok = r.statusCode >= 200 && r.statusCode < 300;
+    await audit(OPENID, venueId, ok ? 'partner_webhook_ok' : 'partner_webhook_http', String(r.statusCode), {
+      voucherId: payload.voucherId,
+      tokenId: payload.tokenId,
+      detail: (r.body || '').slice(0, 400)
+    });
+  } catch (e) {
+    await audit(OPENID, venueId, 'partner_webhook_fail', 'WEBHOOK_ERROR', {
+      voucherId: payload.voucherId,
+      tokenId: payload.tokenId,
+      detail: String(e.message || e).slice(0, 400)
+    });
+  }
 }
 
 function parseRedeemRaw(rawInput) {
@@ -157,11 +223,25 @@ exports.main = async (event) => {
           }
         };
       }
+      await audit(OPENID, venueId, 'redeem_fail', 'TOKEN_NOT_FOUND', { detail: raw.slice(0, 120) });
       return { success: false, error: '无效或已使用的核销凭证', code: 'TOKEN_NOT_FOUND' };
+    }
+
+    if (!verifyRedeemTokenPayload(tokenDoc)) {
+      await audit(OPENID, venueId, 'redeem_fail', 'TOKEN_SIGNATURE_INVALID', {
+        tokenId: tokenDoc.tokenId,
+        voucherId: tokenDoc.voucherId
+      });
+      return { success: false, error: '凭证校验失败', code: 'TOKEN_SIGNATURE_INVALID' };
     }
 
     const tokenVenue = tokenDoc.sourceVenueId != null ? String(tokenDoc.sourceVenueId).trim() : '';
     if (!tokenVenue || tokenVenue !== venueId) {
+      await audit(OPENID, venueId, 'redeem_fail', 'VENUE_MISMATCH', {
+        tokenId: tokenDoc.tokenId,
+        voucherId: tokenDoc.voucherId,
+        detail: `tokenVenue=${tokenVenue}`
+      });
       return {
         success: false,
         error: '该券不属于本店，无法在此核销',
@@ -171,12 +251,17 @@ exports.main = async (event) => {
 
     const exp = tokenDoc.expiresAt ? new Date(tokenDoc.expiresAt) : null;
     if (exp && exp.getTime() < Date.now()) {
+      await audit(OPENID, venueId, 'redeem_fail', 'TOKEN_EXPIRED', {
+        tokenId: tokenDoc.tokenId,
+        voucherId: tokenDoc.voucherId
+      });
       return { success: false, error: '凭证已过期，请让用户重新出示', code: 'TOKEN_EXPIRED' };
     }
 
     const customerId = tokenDoc.userId;
     const voucherId = tokenDoc.voucherId != null ? String(tokenDoc.voucherId).trim() : '';
     if (!customerId || !voucherId) {
+      await audit(OPENID, venueId, 'redeem_fail', 'BAD_TOKEN', { tokenId: tokenDoc.tokenId });
       return { success: false, error: '凭证数据不完整', code: 'BAD_TOKEN' };
     }
 
@@ -195,12 +280,22 @@ exports.main = async (event) => {
 
     const custRes = await db.collection('users').where({ userId: customerId }).limit(1).get();
     if (!custRes.data.length) {
+      await audit(OPENID, venueId, 'redeem_fail', 'CUSTOMER_NOT_FOUND', {
+        voucherId,
+        tokenId: tokenDoc.tokenId,
+        userId: customerId
+      });
       return { success: false, error: '用户不存在', code: 'CUSTOMER_NOT_FOUND' };
     }
     const customer = custRes.data[0];
     const vouchers = customer.vouchers || [];
     const vIdx = vouchers.findIndex((v) => v && String(v.voucherId).trim() === voucherId);
     if (vIdx < 0) {
+      await audit(OPENID, venueId, 'redeem_fail', 'VOUCHER_NOT_FOUND', {
+        voucherId,
+        tokenId: tokenDoc.tokenId,
+        userId: customerId
+      });
       return { success: false, error: '未找到对应奖券', code: 'VOUCHER_NOT_FOUND' };
     }
     const voucher = vouchers[vIdx];
@@ -212,11 +307,17 @@ exports.main = async (event) => {
       };
     }
     if (voucherExpired(voucher, todayStr)) {
+      await audit(OPENID, venueId, 'redeem_fail', 'VOUCHER_EXPIRED', { voucherId, tokenId: tokenDoc.tokenId });
       return { success: false, error: '奖券已过期', code: 'VOUCHER_EXPIRED' };
     }
     const vSource =
       voucher.sourceVenueId != null ? String(voucher.sourceVenueId).trim() : '';
     if (vSource && vSource !== venueId) {
+      await audit(OPENID, venueId, 'redeem_fail', 'SOURCE_VENUE_MISMATCH', {
+        voucherId,
+        tokenId: tokenDoc.tokenId,
+        detail: `vSource=${vSource}`
+      });
       return {
         success: false,
         error: '奖券发放门店与本店不一致，无法核销',
@@ -237,6 +338,7 @@ exports.main = async (event) => {
       });
 
     if (!claim.stats || claim.stats.updated !== 1) {
+      await audit(OPENID, venueId, 'redeem_fail', 'TOKEN_CONSUMED', { voucherId, tokenId: tokenDoc.tokenId });
       return { success: false, error: '凭证已被使用', code: 'TOKEN_CONSUMED' };
     }
 
@@ -273,6 +375,24 @@ exports.main = async (event) => {
           shortCode: tokenDoc.shortCode || ''
         }
       });
+
+      await audit(OPENID, venueId, 'redeem_success', 'OK', {
+        voucherId,
+        tokenId: tokenDoc.tokenId,
+        userId: customerId,
+        channel
+      });
+
+      const partnerCfg = await loadPartnerRedemptionConfig(venueId);
+      if (partnerCfg && partnerCfg.partnerEnabled) {
+        await postPartnerWebhook(OPENID, venueId, partnerCfg, {
+          voucherId,
+          userId: customerId,
+          labelSnapshot: tokenDoc.labelSnapshot || voucher.label || '',
+          typeSnapshot: tokenDoc.typeSnapshot || voucher.type || '',
+          tokenId: tokenDoc.tokenId || ''
+        });
+      }
     } catch (innerErr) {
       console.error('[verifyAndRedeem] post-claim failed, try revert user+token', innerErr);
       if (vouchersPersisted) {

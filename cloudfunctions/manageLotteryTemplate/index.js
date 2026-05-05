@@ -6,6 +6,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const { ALLOWED_EFFECT } = require('./prizeEffectMap.js');
 
 function isCollectionMissingError(err) {
   if (!err) return false;
@@ -19,17 +20,6 @@ function isCollectionMissingError(err) {
     msg.includes('Db or Table not exist')
   );
 }
-
-const ALLOWED_EFFECT = new Set([
-  'none',
-  'point',
-  'mint',
-  'fragment',
-  'discount',
-  'drink',
-  'grand',
-  'mid'
-]);
 
 const MAX_DISPLAY = 40;
 const MAX_LABEL = 80;
@@ -125,7 +115,9 @@ function sanitizeCards(raw) {
       .trim()
       .toLowerCase();
     if (!ALLOWED_EFFECT.has(effectType)) {
-      return { error: `第 ${i + 1} 张 effectType 不合法，可选：${[...ALLOWED_EFFECT].join('、')}` };
+      return {
+        error: `第 ${i + 1} 张 effectType 不合法，可选：${[...ALLOWED_EFFECT].sort().join('、')}`
+      };
     }
     let displayContent = String(c.displayContent != null ? c.displayContent : '').trim();
     if (!displayContent) displayContent = '谢谢参与';

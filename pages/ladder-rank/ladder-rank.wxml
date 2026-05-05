@@ -420,7 +420,7 @@
 
   <view class="venue-picker-modal" wx:if="{{showVenuePicker}}">
     <view class="venue-picker-modal-upper-mask" catchtap="onCloseVenuePicker" />
-    <view class="venue-picker-modal-content">
+    <view class="venue-picker-modal-content" style="padding-bottom: {{venuePickerKbPad}}px;">
       <view class="venue-picker-modal-header">
         <text class="venue-picker-modal-title">选择球房</text>
         <view class="venue-picker-modal-close" catchtap="onCloseVenuePicker">
@@ -435,7 +435,10 @@
             type="text"
             placeholder="搜索球房名称或地址"
             value="{{venueSearchKeyword}}"
-            adjust-position="{{true}}"
+            adjust-position="{{false}}"
+            cursor-spacing="32"
+            bindfocus="onVenuePickerSearchFocus"
+            bindblur="onVenuePickerSearchBlur"
             bindinput="onVenueSearchInput"
             confirm-type="search"
           />

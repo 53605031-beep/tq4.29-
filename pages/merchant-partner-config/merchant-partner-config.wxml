@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="head">
+    <text class="title">Webhook 通知</text>
+    <text class="sub">核销成功后向合作方系统 POST JSON（事件名 voucher.redeemed）。签名校验见云函数注释。</text>
+  </view>
+
+  <view class="card">
+    <view class="row">
+      <text class="label">启用合作方通知</text>
+      <switch checked="{{partnerEnabled}}" bindchange="onPartnerSwitch" />
+    </view>
+    <view class="field">
+      <text class="label">Webhook URL</text>
+      <input class="input" placeholder="https://example.com/hook" value="{{webhookUrl}}" bindinput="onUrlInput" />
+    </view>
+    <view class="field">
+      <text class="label">Webhook 密钥（可选）</text>
+      <input class="input" password placeholder="{{hasWebhookSecret ? '已配置，留空不改' : '用于 X-Webhook-Signature'}}" value="{{webhookSecretInput}}" bindinput="onSecretInput" />
+    </view>
+    <view class="row">
+      <text class="hint">清除已存密钥</text>
+      <switch checked="{{clearSecret}}" bindchange="onClearSwitch" />
+    </view>
+  </view>
+
+  <button class="btn-save" type="primary" loading="{{saving}}" bindtap="onSave">保存</button>
+</view>
