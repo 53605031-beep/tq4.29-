@@ -108,6 +108,13 @@ Page({
         this.fetchMyHostedMatch()
       ]);
 
+      const hostedOk =
+        hostedRes.status === 'fulfilled' &&
+        hostedRes.value.success &&
+        hostedRes.value.data &&
+        hostedRes.value.data.id;
+      const hostedData = hostedOk ? hostedRes.value.data : null;
+
       if (ongoingRes.status === 'fulfilled' && ongoingRes.value.success && ongoingRes.value.data?.id) {
         if (ongoingRes.value.data.status === 'completed' || ongoingRes.value.data.status === 'cancelled') {
           console.log('球局已结束，清除显示');
@@ -120,11 +127,12 @@ Page({
           return;
         }
         console.log('进行中球局响应:', JSON.stringify(ongoingRes.value));
+        // 方案 B：主卡片点击进 currentMatch（云侧已优先「加入的局」）；仍保留招募中的「我发起的」作弱提示
         this.setData({
           cardStatus: 'ongoing',
           hasOngoingMatch: true,
           currentMatch: ongoingRes.value.data,
-          myHostedMatch: null
+          myHostedMatch: hostedData
         });
         return;
       }

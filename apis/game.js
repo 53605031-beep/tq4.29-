@@ -313,7 +313,17 @@ async function submitResult(matchId, result) {
     });
 
     if (res.errMsg && res.errMsg.includes('ok')) {
-      return { success: true, data: res.result.data };
+      const cloudResult = res.result;
+      if (!cloudResult) {
+        return { success: false, error: '云函数无返回，请稍后重试' };
+      }
+      if (cloudResult.success === false) {
+        return { success: false, error: cloudResult.error || '提交失败' };
+      }
+      if (!cloudResult.data || !cloudResult.data.result) {
+        return { success: false, error: '返回数据异常，请重试' };
+      }
+      return { success: true, data: cloudResult.data };
     }
     return { success: false, error: res.errMsg || '提交失败' };
   } catch (e) {

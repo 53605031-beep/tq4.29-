@@ -141,6 +141,7 @@ exports.main = async (event, context) => {
       await db.collection('matches').doc(matchId).update({
         data: {
           status: 'playing',
+          startTime: db.serverDate(),
           updatedAt: db.serverDate()
         }
       });

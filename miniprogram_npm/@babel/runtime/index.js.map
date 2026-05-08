@@ -1,1 +1,0 @@
-{"version":3,"sources":["identity.js"],"names":[],"mappings":";;;;;;;AAAA;AACA;AACA;AACA","file":"index.js","sourcesContent":["function _identity(x) {\n  return x;\n}\nmodule.exports = _identity, module.exports.__esModule = true, module.exports[\"default\"] = module.exports;"]}

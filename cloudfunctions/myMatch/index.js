@@ -44,10 +44,34 @@ function applyCloudMapping(obj, mapping) {
 }
 
 /**
+ * 多场并存时：优先「加入的局」（非房主），其次才是自己发起且已进入后续状态的局；
+ * 同侧再按 playing > waiting > recruiting。
+ */
+function pickPrimaryOngoingMatch(openId, rows) {
+  const isHostRecruitingOrWaiting = (m) =>
+    m.hostId === openId && (m.status === 'recruiting' || m.status === 'waiting');
+
+  const candidates = (rows || []).filter((m) => !isHostRecruitingOrWaiting(m));
+  if (candidates.length === 0) {
+    return null;
+  }
+
+  const statusRank = { playing: 3, waiting: 2, recruiting: 1 };
+  candidates.sort((a, b) => {
+    const aJoined = a.hostId !== openId ? 1 : 0;
+    const bJoined = b.hostId !== openId ? 1 : 0;
+    if (bJoined !== aJoined) {
+      return bJoined - aJoined;
+    }
+    return (statusRank[b.status] || 0) - (statusRank[a.status] || 0);
+  });
+  return candidates[0];
+}
+
+/**
  * 获取当前用户进行中的球局
  */
 async function getOngoingMatch(openId) {
-  // 查找状态为 recruiting、waiting 或 playing 的球局
   const matchRes = await db.collection('matches')
     .where({
       players: db.command.elemMatch({
@@ -55,20 +79,14 @@ async function getOngoingMatch(openId) {
       }),
       status: db.command.in(['recruiting', 'waiting', 'playing'])
     })
-    .limit(1)
+    .limit(20)
     .get();
 
-  if (matchRes.data.length === 0) {
+  const match = pickPrimaryOngoingMatch(openId, matchRes.data);
+  if (!match) {
     return { success: true, data: null };
   }
 
-  const match = matchRes.data[0];
-
-  // 如果是发起人且球局还在招募/等待中，不算进行中
-  if (match.hostId === openId && (match.status === 'recruiting' || match.status === 'waiting')) {
-    return { success: true, data: null };
-  }
-  
   // 获取其他玩家信息
   const otherPlayers = (match.players || [])
     .filter(p => p.userId !== openId);

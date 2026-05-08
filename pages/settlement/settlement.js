@@ -66,8 +66,21 @@ Page({
     this._clearDurationTimer();
   },
 
+  onShow() {
+    if (this.data.matchId && this.data.matchStartTime && !this.data.scoreSubmitted) {
+      this._startDurationTimer();
+    }
+  },
+
   onHide() {
     this._clearDurationTimer();
+  },
+
+  _parseTimeToMs(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number' && !Number.isNaN(v)) return v;
+    const n = new Date(v).getTime();
+    return Number.isNaN(n) ? null : n;
   },
 
   _clearDurationTimer() {
@@ -83,7 +96,7 @@ Page({
     if (!matchStartTime) return;
 
     const updateDuration = () => {
-      const elapsed = Date.now() - matchStartTime;
+      const elapsed = Math.max(0, Date.now() - matchStartTime);
       this.setData({ duration: this.formatDuration(elapsed) });
     };
 
@@ -138,10 +151,19 @@ Page({
         frameType: this.getFrameType(players[1].totalScore || 0)
       } : this.data.playerB;
 
+      const durationAnchorMs = this._parseTimeToMs(detail.durationStartMs);
+      const fallbackMs = this._parseTimeToMs(detail.matchStartTime);
+      const matchStartTime =
+        durationAnchorMs != null
+          ? durationAnchorMs
+          : fallbackMs != null
+            ? fallbackMs
+            : Date.now();
+
       this.setData({
         venue: detail.venueName || '未知场馆',
         matchDetail: detail,
-        matchStartTime: detail.matchStartTime || Date.now(),
+        matchStartTime,
         maxScore: detail.gameFormat || 7,
         playerA: playerAData,
         playerB: playerBData
@@ -381,6 +403,13 @@ Page({
       });
 
       if (result.success) {
+        const resData = result.data && result.data.result;
+        if (!resData) {
+          console.error('submitResult success but missing result.data.result', result);
+          wx.showToast({ title: '返回数据异常，请重试', icon: 'none' });
+          return;
+        }
+
         this._clearDurationTimer();
 
         this.setData({
@@ -388,8 +417,6 @@ Page({
           playerA: { ...playerA, isWinner: playerAWin },
           playerB: { ...playerB, isWinner: !playerAWin }
         });
-
-        const resData = result.data.result;
         const currentUserId = this.getCurrentUserId();
         let isLevelUp = false;
         let levelUpData = {};
@@ -524,7 +551,7 @@ Page({
   },
 
   formatDuration(ms) {
-    if (!ms || ms <= 0) return '--:--';
+    if (ms == null || Number.isNaN(ms) || ms < 0) return '--:--';
     const totalSeconds = Math.floor(ms / 1000);
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);

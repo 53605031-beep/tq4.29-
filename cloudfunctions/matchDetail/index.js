@@ -3,6 +3,16 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 
+/** 数据库中的 Date / ServerDate 等转为毫秒时间戳 */
+function timeFieldToMillis(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number' && !Number.isNaN(v)) return v;
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === 'object' && typeof v.getTime === 'function') return v.getTime();
+  const n = new Date(v).getTime();
+  return Number.isNaN(n) ? null : n;
+}
+
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const { matchId } = event;
@@ -83,6 +93,15 @@ exports.main = async (event, context) => {
     const matchDate = new Date(match.matchTime);
     const startTime = `${matchDate.getHours().toString().padStart(2, '0')}:${matchDate.getMinutes().toString().padStart(2, '0')} 开始`;
 
+    // 本局实际开始（进入 playing 时写入的 startTime），用于结算页「本局时长」；与展示用 startTime 字符串无关
+    const playingStartedAtMs = timeFieldToMillis(match.startTime);
+    const durationStartMs =
+      playingStartedAtMs != null
+        ? playingStartedAtMs
+        : match.matchTime
+          ? new Date(match.matchTime).getTime()
+          : null;
+
     const payModeMap = {
       'aa': 'AA制',
       'loser_pays': '负方付费',
@@ -127,6 +146,7 @@ exports.main = async (event, context) => {
         location: match.venueLocation || match.location || null,
         matchTime: match.matchTime,
         matchStartTime: match.matchTime ? new Date(match.matchTime).getTime() : Date.now(),
+        durationStartMs,
         startTime: startTime,
         gameType: match.sportType || '台球',
         sportType: match.sportType || '台球',

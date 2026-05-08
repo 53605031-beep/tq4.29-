@@ -54,6 +54,7 @@
               <text class="quick-primary-sub">点击\n进入结算</text>
               <image class="quick-arrow" src="/images/icons/icon-arrow-forward.svg" mode="aspectFit" />
             </view>
+            <text wx:if="{{myHostedMatch}}" class="quick-primary-hint">你还有一场发起的球局在等待加入，本卡片进入当前这场</text>
           </block>
           
           <!-- 状态二：发起的没人进 -->
