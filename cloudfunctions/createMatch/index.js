@@ -2,14 +2,34 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
 const { cancelStaleRecruitingForOpenId } = require('./matchExpiry');
+
+const ACTIVE_MATCH_STATUSES = ['recruiting', 'playing', 'waiting'];
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const { venueId, venueName, venueAddress, venueLocation, sportType, gameFormat, matchTime, payType, notes } = event;
 
   try {
+    let resolvedFormat = 5;
+    if (gameFormat !== undefined && gameFormat !== null && gameFormat !== '') {
+      const n = parseInt(String(gameFormat), 10);
+      if (Number.isNaN(n) || n < 2 || n > 7) {
+        return { success: false, error: '局数须在 2～7 之间' };
+      }
+      resolvedFormat = n;
+    }
+
     await cancelStaleRecruitingForOpenId(db, OPENID);
+
+    const hostedRes = await db.collection('matches').where({
+      hostId: OPENID,
+      status: _.in(ACTIVE_MATCH_STATUSES)
+    }).limit(1).get();
+    if (hostedRes.data.length > 0) {
+      return { success: false, error: '您已有发布的球局，请先结束或取消后再发布' };
+    }
 
     // 验证场地是否存在且状态正常
     if (venueId) {
@@ -22,17 +42,6 @@ exports.main = async (event, context) => {
         const statusText = statusMap[venueRes.data.status] || '状态异常';
         return { success: false, error: `该球房${statusText}，请选择其他球房` };
       }
-    }
-
-    // 检查用户是否已有参与中的球局（只能同时参与一个）
-    const existingMatchRes = await db.collection('matches').where({
-      players: db.command.elemMatch({
-        userId: OPENID
-      }),
-      status: db.command.in(['recruiting', 'playing', 'waiting'])
-    }).limit(1).get();
-    if (existingMatchRes.data.length > 0) {
-      return { success: false, error: '您已有参与中的球局，请先结束当前球局' };
     }
 
     // 获取当前用户信息
@@ -58,7 +67,7 @@ exports.main = async (event, context) => {
       venueAddress: venueAddress || '',
       venueLocation: venueLocation || null,
       sportType: sportType || '台球',
-      gameFormat: gameFormat || 5,
+      gameFormat: resolvedFormat,
       matchTime: matchTime || new Date().toISOString(),
       payType: payType || 'aa',
       notes: notes || '',

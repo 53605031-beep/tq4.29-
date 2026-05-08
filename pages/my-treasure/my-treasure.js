@@ -280,7 +280,7 @@ Page({
   },
 
   onGoLottery() {
-    wx.navigateTo({ url: '/pages/new-tu/new-tu' });
+    wx.navigateTo({ url: '/package-lottery/new-tu/new-tu' });
   },
 
   onUseVoucher(e) {

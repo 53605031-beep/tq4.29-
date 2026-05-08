@@ -281,6 +281,20 @@
   gap: 32rpx;
 }
 
+/* 2～7 一行六格：缩小卡片均分宽度 */
+.format-grid-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.format-grid-row.format-grid {
+  grid-template-columns: unset;
+}
+
 .format-card {
   background-color: #ffffff;
   border-radius: 24rpx;
@@ -292,6 +306,28 @@
   box-shadow: 0 20rpx 80rpx -20rpx rgba(19, 93, 160, 0.08);
   transition: all 0.2s ease;
   border: 4rpx solid transparent;
+}
+
+.format-card-compact {
+  flex: 1;
+  min-width: 0;
+  padding: 20rpx 6rpx;
+  border-radius: 16rpx;
+  gap: 6rpx;
+  box-sizing: border-box;
+}
+
+.format-num-compact {
+  font-size: 36rpx;
+  line-height: 1.1;
+}
+
+.format-label-compact {
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .format-card:active {

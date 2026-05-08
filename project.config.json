@@ -1,7 +1,10 @@
 {
   "description": "爱好兴趣信息分享助手",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "glob", "value": "项目文档/**" },
+      { "type": "glob", "value": ".cursor/**" }
+    ],
     "include": []
   },
   "setting": {
@@ -19,7 +22,7 @@
     "autoAudits": false,
     "newFeature": false,
     "uglifyFileName": false,
-    "uploadWithSourceMap": true,
+    "uploadWithSourceMap": false,
     "useIsolateContext": true,
     "nodeModules": false,
     "enhance": true,

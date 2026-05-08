@@ -343,15 +343,15 @@ Page({
   },
 
   onMerchantRedemption() {
-    wx.navigateTo({ url: "/pages/merchant-redemption/merchant-redemption" });
+    wx.navigateTo({ url: "/package-merchant/merchant-redemption/merchant-redemption" });
   },
 
   onMerchantLotteryConfig() {
-    wx.navigateTo({ url: "/pages/merchant-lottery-config/merchant-lottery-config" });
+    wx.navigateTo({ url: "/package-merchant/merchant-lottery-config/merchant-lottery-config" });
   },
 
   onMerchantStoreStats() {
-    wx.navigateTo({ url: "/pages/merchant-store-stats/merchant-store-stats" });
+    wx.navigateTo({ url: "/package-merchant/merchant-store-stats/merchant-store-stats" });
   },
 
   formatPrice(val) {

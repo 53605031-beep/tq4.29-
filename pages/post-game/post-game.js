@@ -37,6 +37,8 @@ Page({
     selectedTimeText: "",
     selectedMatchTime: "",
     currentGameType: 1,
+    /** 可选局数：抢 2～7 局 */
+    formatOptions: [2, 3, 4, 5, 6, 7],
     currentFormat: 5,
     currentPayType: 1,
     canSubmit: false,

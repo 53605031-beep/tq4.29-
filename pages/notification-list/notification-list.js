@@ -182,7 +182,7 @@ Page({
     if (item.type === 'review_approve') {
       if (item.relatedType === 'merchant_application' || item.relatedType === 'venue_application') {
         wx.navigateTo({
-          url: `/pages/merchant-dashboard/merchant-dashboard`
+          url: `/package-merchant/merchant-dashboard/merchant-dashboard`
         });
       }
     } else if (item.type === 'review_reject') {

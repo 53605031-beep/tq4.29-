@@ -119,7 +119,7 @@ Page({
   onViewDetail(e) {
     const { key, type } = e.currentTarget.dataset;
     wx.navigateTo({
-      url: `/pages/application-detail/application-detail?id=${key}&type=${type}`
+      url: `/package-admin/application-detail/application-detail?id=${key}&type=${type}`
     });
   },
 

@@ -471,7 +471,7 @@ Page({
       success: (res) => {
         if (res.tapIndex === 0) {
           wx.navigateTo({
-            url: `/pages/application-detail/application-detail?id=${id}&type=${appType}`
+            url: `/package-admin/application-detail/application-detail?id=${id}&type=${appType}`
           });
         } else if (res.tapIndex === 1) {
           if (application.phone) {
@@ -509,7 +509,7 @@ Page({
         const idx = res.tapIndex;
         if (idx === 0) {
           wx.navigateTo({
-            url: `/pages/application-detail/application-detail?id=${id}&type=venue_detail`
+            url: `/package-admin/application-detail/application-detail?id=${id}&type=venue_detail`
           });
           return;
         }

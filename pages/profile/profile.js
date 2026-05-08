@@ -334,7 +334,7 @@ Page({
         wx.showToast({ title: "无权限访问，请联系管理员", icon: "none" });
         return;
       }
-      wx.navigateTo({ url: "/pages/admin-dashboard/admin-dashboard" });
+      wx.navigateTo({ url: "/package-admin/admin-dashboard/admin-dashboard" });
       return;
     }
 
@@ -344,13 +344,13 @@ Page({
         const res = await getMyInfo();
         wx.hideLoading();
         if (res.success && res.data && res.data.isMerchant && res.data.merchantVenueId) {
-          wx.navigateTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
+          wx.navigateTo({ url: "/package-merchant/merchant-dashboard/merchant-dashboard" });
         } else {
-          wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+          wx.navigateTo({ url: "/package-merchant/merchant-entry/merchant-entry" });
         }
       } catch (e) {
         wx.hideLoading();
-        wx.navigateTo({ url: "/pages/merchant-entry/merchant-entry" });
+        wx.navigateTo({ url: "/package-merchant/merchant-entry/merchant-entry" });
       }
       return;
     }

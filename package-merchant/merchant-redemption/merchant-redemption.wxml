@@ -67,7 +67,7 @@
       </block>
     </scroll-view>
 
-    <navigator class="partner-nav" url="/pages/merchant-partner-config/merchant-partner-config" hover-class="none">
+    <navigator class="partner-nav" url="/package-merchant/merchant-partner-config/merchant-partner-config" hover-class="none">
       合作方 Webhook 设置
     </navigator>
   </block>

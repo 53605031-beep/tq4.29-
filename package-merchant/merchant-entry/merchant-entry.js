@@ -36,7 +36,7 @@ Page({
 
       if (infoRes.success && infoRes.data) {
         if (infoRes.data.isMerchant) {
-          wx.redirectTo({ url: "/pages/merchant-dashboard/merchant-dashboard" });
+          wx.redirectTo({ url: "/package-merchant/merchant-dashboard/merchant-dashboard" });
           return;
         }
       }
@@ -100,7 +100,7 @@ Page({
   },
 
   onOpenAgreement() {
-    wx.navigateTo({ url: "/pages/merchant-agreement/merchant-agreement" });
+    wx.navigateTo({ url: "/package-merchant/merchant-agreement/merchant-agreement" });
   },
 
   onChooseLocation() {

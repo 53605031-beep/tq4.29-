@@ -9,9 +9,11 @@ const {
   markStaleRecruitingCancelled
 } = require('./matchExpiry');
 
+const ACTIVE_MATCH_STATUSES = ['recruiting', 'playing', 'waiting'];
+
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
-  const { matchId } = event;
+  const { matchId, acknowledgeHostInOtherMatch } = event;
 
   if (!matchId) {
     return { success: false, error: '缺少球局ID' };
@@ -67,15 +69,43 @@ exports.main = async (event, context) => {
       return { success: false, error: '您已加入该球局' };
     }
 
-    // 检查用户是否已有参与中的球局（只能同时参与一个）
-    const existingMatchRes = await db.collection('matches').where({
-      players: db.command.elemMatch({
-        userId: OPENID
-      }),
-      status: db.command.in(['recruiting', 'playing', 'waiting'])
-    }).limit(1).get();
-    if (existingMatchRes.data.length > 0) {
-      return { success: false, error: '您已有参与中的球局，请先结束当前球局' };
+    const hostId = match.hostId;
+    if (hostId && hostId !== OPENID) {
+      const joinedOthersRes = await db.collection('matches').where({
+        players: db.command.elemMatch({ userId: OPENID }),
+        status: _.in(ACTIVE_MATCH_STATUSES)
+      }).get();
+      const alreadyInOtherHosted = (joinedOthersRes.data || []).some(
+        (m) =>
+          m._id !== matchId &&
+          m.hostId &&
+          m.hostId !== OPENID
+      );
+      if (alreadyInOtherHosted) {
+        return { success: false, error: '您已在他人球局中，请先退出后再加入其他球局' };
+      }
+    }
+
+    if (
+      !acknowledgeHostInOtherMatch &&
+      hostId &&
+      hostId !== OPENID
+    ) {
+      const hostOtherRes = await db.collection('matches').where({
+        players: db.command.elemMatch({ userId: hostId }),
+        status: _.in(ACTIVE_MATCH_STATUSES)
+      }).get();
+      const hostInOther = (hostOtherRes.data || []).some((m) => m._id !== matchId);
+      if (hostInOther) {
+        return {
+          success: false,
+          code: 'HOST_IN_OTHER_MATCH',
+          error: '房主已在其他球局中',
+          tipTitle: '温馨提示',
+          tipContent:
+            '房主当前也在参加另一场球局，在本场可能需要多等一会儿。若您想更快开局，也可以考虑自己发起一场新的球局。若仍愿意加入本场，可点「仍要加入」。'
+        };
+      }
     }
 
     // 获取当前用户信息

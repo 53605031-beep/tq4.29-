@@ -111,7 +111,7 @@ Page({
     }
 
     if (scene === 'newtu') {
-      wx.redirectTo({ url: '/pages/new-tu/new-tu' });
+      wx.redirectTo({ url: '/package-lottery/new-tu/new-tu' });
       return;
     }
 

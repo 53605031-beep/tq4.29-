@@ -5,18 +5,8 @@
     "pages/post-game/post-game",
     "pages/post-success/post-success",
     "pages/discover/discover",
-    "pages/merchant-dashboard/merchant-dashboard",
-    "pages/merchant-redemption/merchant-redemption",
-    "pages/merchant-partner-config/merchant-partner-config",
-    "pages/merchant-lottery-config/merchant-lottery-config",
-    "pages/merchant-store-stats/merchant-store-stats",
     "pages/benefits/benefits",
     "pages/profile/profile",
-    "pages/admin-dashboard/admin-dashboard",
-    "pages/application-list/application-list",
-    "pages/application-detail/application-detail",
-    "pages/merchant-entry/merchant-entry",
-    "pages/merchant-agreement/merchant-agreement",
     "pages/settlement/settlement",
     "pages/match-waiting/match-waiting",
     "pages/add-venue/add-venue",
@@ -28,7 +18,6 @@
     "pages/chat-dialog/chat-dialog",
     "pages/my-treasure/my-treasure",
     "pages/voucher-redeem/voucher-redeem",
-    "pages/new-tu/new-tu",
     "pages/product-add/product-add",
     "pages/product-edit/product-edit",
     "pages/notification-list/notification-list",
@@ -66,5 +55,33 @@
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
-  "subPackages": []
+  "subPackages": [
+    {
+      "root": "package-merchant",
+      "name": "merchant",
+      "pages": [
+        "merchant-dashboard/merchant-dashboard",
+        "merchant-redemption/merchant-redemption",
+        "merchant-partner-config/merchant-partner-config",
+        "merchant-lottery-config/merchant-lottery-config",
+        "merchant-store-stats/merchant-store-stats",
+        "merchant-entry/merchant-entry",
+        "merchant-agreement/merchant-agreement"
+      ]
+    },
+    {
+      "root": "package-lottery",
+      "name": "lottery",
+      "pages": ["new-tu/new-tu"]
+    },
+    {
+      "root": "package-admin",
+      "name": "admin",
+      "pages": [
+        "admin-dashboard/admin-dashboard",
+        "application-list/application-list",
+        "application-detail/application-detail"
+      ]
+    }
+  ]
 }

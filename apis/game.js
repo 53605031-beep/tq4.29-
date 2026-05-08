@@ -148,10 +148,15 @@ async function createMatch(matchData) {
 /**
  * 加入球局
  * @param {string} matchId - 球局ID
+ * @param {{ acknowledgeHostInOtherMatch?: boolean }} [options]
  */
-async function joinMatch(matchId) {
+async function joinMatch(matchId, options = {}) {
   try {
-    const res = await callCloudFunction('joinMatch', { matchId });
+    const payload = { matchId };
+    if (options.acknowledgeHostInOtherMatch) {
+      payload.acknowledgeHostInOtherMatch = true;
+    }
+    const res = await callCloudFunction('joinMatch', payload);
     console.log('joinMatch 响应:', res);
 
     // 云函数调用成功，但需检查业务返回
@@ -159,7 +164,13 @@ async function joinMatch(matchId) {
       const result = res.result;
       // 业务层返回失败
       if (result && result.success === false) {
-        return { success: false, error: result.error || '加入失败' };
+        return {
+          success: false,
+          error: result.error || '加入失败',
+          code: result.code,
+          tipTitle: result.tipTitle,
+          tipContent: result.tipContent
+        };
       }
       // 业务层返回成功
       if (result && result.success === true) {
@@ -172,6 +183,33 @@ async function joinMatch(matchId) {
     console.error('joinMatch error:', e);
     return { success: false, error: e.message || '网络错误' };
   }
+}
+
+/**
+ * 加入球局：若云函数返回「房主正在其他局」，弹出确认后再带 acknowledge 重试
+ * @param {string} matchId
+ */
+async function joinMatchWithHostBusyAck(matchId) {
+  const first = await joinMatch(matchId);
+  if (first.code !== 'HOST_IN_OTHER_MATCH') {
+    return first;
+  }
+  const confirmed = await new Promise((resolve) => {
+    wx.showModal({
+      title: first.tipTitle || '温馨提示',
+      content: first.tipContent || first.error || '',
+      confirmText: '仍要加入',
+      cancelText: '取消',
+      success: (modalRes) => {
+        resolve(!!modalRes.confirm);
+      },
+      fail: () => resolve(false)
+    });
+  });
+  if (!confirmed) {
+    return { success: false, error: '已取消', cancelled: true };
+  }
+  return joinMatch(matchId, { acknowledgeHostInOtherMatch: true });
 }
 
 async function cancelMatch(matchId) {
@@ -365,6 +403,7 @@ module.exports = {
   getMatchDetail,
   createMatch,
   joinMatch,
+  joinMatchWithHostBusyAck,
   leaveMatch,
   cancelMatch,
   updateMatchStatus,

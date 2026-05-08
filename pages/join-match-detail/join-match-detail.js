@@ -1,5 +1,5 @@
 const { getNavLayout } = require("../../utils/system.js");
-const { getMatchDetail, joinMatch, leaveMatch, cancelMatch } = require("../../apis/game.js");
+const { getMatchDetail, joinMatchWithHostBusyAck, leaveMatch, cancelMatch } = require("../../apis/game.js");
 
 Page({
   data: {
@@ -255,12 +255,12 @@ Page({
     wx.showLoading({ title: "加入中...", mask: true });
 
     try {
-      const result = await joinMatch(matchId);
+      const result = await joinMatchWithHostBusyAck(matchId);
 
       if (result.success) {
         wx.showToast({ title: "加入成功", icon: "success" });
         this.loadMatchDetail(matchId);
-      } else {
+      } else if (!result.cancelled) {
         wx.showToast({ title: result.error || "加入失败", icon: "none" });
       }
     } catch (err) {

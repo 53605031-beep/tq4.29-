@@ -79,25 +79,19 @@
         </view>
       </view>
 
-      <!-- 设为局数 -->
+      <!-- 设为局数：2～7 一行小卡 -->
       <view class="section">
         <view class="section-label">设为局数</view>
-        <view class="format-grid">
-          <view 
-            class="format-card {{currentFormat === 5 ? 'format-active' : ''}}"
+        <view class="format-grid format-grid-row">
+          <view
+            wx:for="{{formatOptions}}"
+            wx:key="*this"
+            class="format-card format-card-compact {{currentFormat === item ? 'format-active' : ''}}"
             bindtap="onSelectFormat"
-            data-format="5"
+            data-format="{{item}}"
           >
-            <text class="format-num {{currentFormat === 5 ? 'format-num-active' : ''}}">5</text>
-            <text class="format-label {{currentFormat === 5 ? 'format-label-active' : ''}}">抢5局</text>
-          </view>
-          <view 
-            class="format-card {{currentFormat === 7 ? 'format-active' : ''}}"
-            bindtap="onSelectFormat"
-            data-format="7"
-          >
-            <text class="format-num {{currentFormat === 7 ? 'format-num-active' : ''}}">7</text>
-            <text class="format-label {{currentFormat === 7 ? 'format-label-active' : ''}}">抢7局</text>
+            <text class="format-num format-num-compact {{currentFormat === item ? 'format-num-active' : ''}}">{{item}}</text>
+            <text class="format-label format-label-compact {{currentFormat === item ? 'format-label-active' : ''}}">抢{{item}}局</text>
           </view>
         </view>
       </view>

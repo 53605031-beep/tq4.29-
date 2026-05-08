@@ -1,4 +1,4 @@
-const { fetchNearbyGames, fetchOngoingMatch, joinMatch } = require("../../apis/game.js");
+const { fetchNearbyGames, fetchOngoingMatch, joinMatchWithHostBusyAck } = require("../../apis/game.js");
 const { getNavLayout } = require("../../utils/system.js");
 const notificationAPI = require('../../apis/notification.js');
 
@@ -247,7 +247,7 @@ Page({
 
     wx.showLoading({ title: '加入中...' });
 
-    joinMatch(id).then(res => {
+    joinMatchWithHostBusyAck(id).then(res => {
       wx.hideLoading();
       console.log('加入球局结果:', res);
 
@@ -257,7 +257,7 @@ Page({
           this.loadMatches();
           this.refreshOngoingMatch();
         }, 500);
-      } else {
+      } else if (!res.cancelled) {
         wx.showToast({ title: res.error || '加入失败', icon: 'none' });
       }
     }).catch(err => {

@@ -82,7 +82,7 @@ Page({
       }
     }
     wx.navigateTo({
-      url: '/pages/new-tu/new-tu'
+      url: '/package-lottery/new-tu/new-tu'
     });
   },
 
