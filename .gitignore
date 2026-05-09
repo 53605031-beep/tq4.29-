@@ -18,3 +18,4 @@ project.private.config.json
 .vscode/
 *.swp
 *.swo
+node_modules
