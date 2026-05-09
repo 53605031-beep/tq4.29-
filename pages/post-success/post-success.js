@@ -78,7 +78,7 @@ Page({
       return;
     }
     getMatchDetail(this.data.matchId).then((res) => {
-      const match = res?.success ? res.data : null;
+      const match = res && res.success ? res.data : null;
       if (match && match.status === "waiting") {
         wx.navigateTo({ url: `/pages/match-waiting/match-waiting?matchId=${this.data.matchId}` });
       } else if (match && match.status === "playing") {

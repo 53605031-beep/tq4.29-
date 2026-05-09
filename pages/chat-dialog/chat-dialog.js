@@ -79,7 +79,8 @@ Page({
 
       const detail = res.data;
       const players = detail.players || [];
-      const myOpenId = wx.getStorageSync('userInfo')?.userId || '';
+      const cachedUser = wx.getStorageSync('userInfo');
+      const myOpenId = (cachedUser && cachedUser.userId) || '';
 
       const otherPlayer = players.find(p => p.id !== myOpenId) || players[0] || {};
 
@@ -205,10 +206,11 @@ Page({
     if (!matchId) return;
 
     const tempId = 'tmp_' + Date.now();
+    const sendUser = wx.getStorageSync('userInfo');
     const newMessage = {
       id: tempId,
       type: 'user',
-      avatar: wx.getStorageSync('userInfo')?.avatarUrl || '/images/avatar-placeholder-2.svg',
+      avatar: (sendUser && sendUser.avatarUrl) || '/images/avatar-placeholder-2.svg',
       content: content
     };
 

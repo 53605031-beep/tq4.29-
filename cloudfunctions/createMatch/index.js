@@ -59,8 +59,8 @@ exports.main = async (event, context) => {
     const matchData = {
       hostId: OPENID,
       hostInfo: {
-        name: userInfo?.nickName || '神秘玩家',
-        avatar: userInfo?.avatarUrl || ''
+        name: (userInfo && userInfo.nickName) || '神秘玩家',
+        avatar: (userInfo && userInfo.avatarUrl) || ''
       },
       venueId: venueId || '',
       venueName: venueName || '未知球房',
@@ -76,8 +76,8 @@ exports.main = async (event, context) => {
       players: [
         {
           userId: OPENID,
-          nickName: userInfo?.nickName || '神秘玩家',
-          avatarUrl: userInfo?.avatarUrl || '',
+          nickName: (userInfo && userInfo.nickName) || '神秘玩家',
+          avatarUrl: (userInfo && userInfo.avatarUrl) || '',
           joinedAt: db.serverDate(),
           confirmed: true
         }

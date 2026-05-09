@@ -223,7 +223,7 @@ async function cancelMatch(matchId) {
       }
       return { success: true };
     }
-    return { success: false, error: res.result?.error || res.errMsg || '取消失败' };
+    return { success: false, error: (res.result && res.result.error) || res.errMsg || '取消失败' };
   } catch (e) {
     console.error('cancelMatch error:', e);
     return { success: false, error: e.message || '网络错误' };
@@ -245,7 +245,7 @@ async function leaveMatch(matchId) {
       }
       return { success: true };
     }
-    return { success: false, error: res.result?.error || res.errMsg || '退出失败' };
+    return { success: false, error: (res.result && res.result.error) || res.errMsg || '退出失败' };
   } catch (e) {
     console.error('leaveMatch error:', e);
     return { success: false, error: e.message || '网络错误' };

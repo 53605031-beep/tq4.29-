@@ -88,7 +88,7 @@ Page({
   async loadApplicationDetail(id, type) {
     const res = await getMerchantApplications({ type });
 
-    if (res.success && res.data?.list) {
+    if (res.success && res.data && res.data.list) {
       const app = res.data.list.find(item => item.id === id);
       if (app) {
         const photoUrls = app.photoUrls || [];
@@ -173,7 +173,7 @@ Page({
     wx.hideLoading();
 
     if (result.success) {
-      if (result.data?.notificationSent) {
+      if (result.data && result.data.notificationSent) {
         wx.showToast({ title: '已通过，通知已发送', icon: 'success' });
       } else {
         wx.showModal({
@@ -205,7 +205,7 @@ Page({
     wx.hideLoading();
 
     if (result.success) {
-      if (result.data?.notificationSent) {
+      if (result.data && result.data.notificationSent) {
         wx.showToast({ title: '已拒绝，通知已发送', icon: 'success' });
       } else {
         wx.showModal({

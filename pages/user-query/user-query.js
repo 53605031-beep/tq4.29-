@@ -99,7 +99,7 @@ Page({
         });
       } else {
         this.setData({ venueUsers: [], showUserList: true });
-        wx.showToast({ title: res.result?.error || "搜索失败", icon: "none" });
+        wx.showToast({ title: (res.result && res.result.error) || "搜索失败", icon: "none" });
       }
     } catch (err) {
       wx.hideLoading();
@@ -204,7 +204,7 @@ Page({
           }
         });
       } else {
-        wx.showToast({ title: res.result?.error || "查询失败", icon: "none" });
+        wx.showToast({ title: (res.result && res.result.error) || "查询失败", icon: "none" });
       }
     } catch (err) {
       wx.hideLoading();

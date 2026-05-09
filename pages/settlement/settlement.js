@@ -127,13 +127,14 @@ Page({
       }
 
       const players = detail.players || [];
+      const r = detail.result;
       const playerAData = players[0] ? {
         name: players[0].name,
         avatar: players[0].avatar || '/images/avatar-placeholder-1.svg',
-        isWinner: detail.result?.winnerId === players[0].id,
-        score: detail.result?.winnerId === players[0].id
-          ? (detail.result?.winnerScore || 0)
-          : (detail.result?.loserScore || 0),
+        isWinner: !!(r && r.winnerId === players[0].id),
+        score: r && r.winnerId === players[0].id
+          ? (r.winnerScore || 0)
+          : (r.loserScore || 0),
         maxScore: detail.gameFormat || 7,
         id: players[0].id,
         frameType: this.getFrameType(players[0].totalScore || 0)
@@ -142,10 +143,10 @@ Page({
       const playerBData = players[1] ? {
         name: players[1].name,
         avatar: players[1].avatar || '/images/avatar-placeholder-2.svg',
-        isWinner: detail.result?.winnerId === players[1].id,
-        score: detail.result?.winnerId === players[1].id
-          ? (detail.result?.winnerScore || 0)
-          : (detail.result?.loserScore || 0),
+        isWinner: !!(r && r.winnerId === players[1].id),
+        score: r && r.winnerId === players[1].id
+          ? (r.winnerScore || 0)
+          : (r.loserScore || 0),
         maxScore: detail.gameFormat || 7,
         id: players[1].id,
         frameType: this.getFrameType(players[1].totalScore || 0)

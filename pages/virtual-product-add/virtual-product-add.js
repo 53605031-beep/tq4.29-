@@ -137,7 +137,7 @@ Page({
         wx.showToast({ title: "发布成功", icon: "success" });
         setTimeout(() => wx.navigateBack(), 1500);
       } else {
-        wx.showToast({ title: res.result?.error || "发布失败", icon: "none" });
+        wx.showToast({ title: (res.result && res.result.error) || "发布失败", icon: "none" });
       }
     } catch (e) {
       wx.hideLoading();

@@ -26,7 +26,7 @@ async function getNotifications(page = 1, pageSize = 20) {
       if (res.result && res.result.success) {
         return { success: true, data: res.result.data };
       }
-      return { success: false, error: res.result?.error || '获取通知列表失败' };
+      return { success: false, error: (res.result && res.result.error) || '获取通知列表失败' };
     }
     return { success: false, error: res.errMsg || '获取通知列表失败' };
   } catch (e) {

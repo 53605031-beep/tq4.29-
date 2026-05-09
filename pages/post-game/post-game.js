@@ -237,7 +237,7 @@ Page({
 
     this.setData({ isPublishing: false });
 
-    if (res.success && res.data?.matchId) {
+    if (res.success && res.data && res.data.matchId) {
       wx.setStorageSync('lastSelectedVenue', {
         id: venue.id || '',
         name: venue.name,

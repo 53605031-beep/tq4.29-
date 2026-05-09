@@ -115,13 +115,13 @@ Component({
         return;
       }
 
-      const id = this.data.item?.id;
+      const id = this.data.item && this.data.item.id;
       if (id) {
         this.triggerEvent("cardtap", { id });
       }
     },
     onJoinTap() {
-      const id = this.data.item?.id;
+      const id = this.data.item && this.data.item.id;
 
       if (id) {
         this.triggerEvent("navtap", {

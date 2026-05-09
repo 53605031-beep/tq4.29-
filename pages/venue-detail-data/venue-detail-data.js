@@ -1,5 +1,9 @@
 const { getNavLayout } = require("../../utils/system.js");
 
+function nz(a, b) {
+  return a !== undefined && a !== null ? a : b;
+}
+
 Page({
   data: {
     statusBarHeight: 20,
@@ -42,20 +46,20 @@ Page({
         this.setData({
           venueData: {
             id: data.id,
-            name: data.name ?? '未知球房',
-            status: data.status ?? 'active',
-            monthlyScore: data.monthlyScore ?? 9.8,
-            matchTotal: data.matchTotal ?? 0,
-            matchTotalGrowth: data.matchTotalGrowth ?? 0,
+            name: nz(data.name, '未知球房'),
+            status: nz(data.status, 'active'),
+            monthlyScore: nz(data.monthlyScore, 9.8),
+            matchTotal: nz(data.matchTotal, 0),
+            matchTotalGrowth: nz(data.matchTotalGrowth, 0),
             completionRate: data.completionRate !== undefined ? Math.round(data.completionRate) : 0,
-            matchFrequency: data.matchFrequency ?? 0,
-            avgWaitTime: data.avgWaitTime ?? 0,
-            responseRate: data.responseRate ?? 0,
-            mintBeanRate: data.mintBeanRate ?? 0,
-            avgReputation: data.avgReputation ?? 0,
-            weeklyRetention: data.weeklyRetention ?? this.data.retentionData,
-            adminName: data.adminName ?? '陈经理',
-            photoUrl: data.photoUrl ?? ''
+            matchFrequency: nz(data.matchFrequency, 0),
+            avgWaitTime: nz(data.avgWaitTime, 0),
+            responseRate: nz(data.responseRate, 0),
+            mintBeanRate: nz(data.mintBeanRate, 0),
+            avgReputation: nz(data.avgReputation, 0),
+            weeklyRetention: nz(data.weeklyRetention, this.data.retentionData),
+            adminName: nz(data.adminName, '陈经理'),
+            photoUrl: nz(data.photoUrl, '')
           },
           isLoading: false,
           loadError: ''

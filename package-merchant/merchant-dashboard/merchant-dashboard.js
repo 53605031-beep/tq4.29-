@@ -202,7 +202,7 @@ Page({
           confirmText: '知道了'
         });
       } else {
-        wx.showToast({ title: res.result?.error || '检查失败', icon: 'none' });
+        wx.showToast({ title: (res.result && res.result.error) || '检查失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();

@@ -41,8 +41,8 @@ async function sendFriendRequest(fromUserId, toUserId) {
 
   const fromUserRes = await db.collection('users').where({ userId: fromUserId }).get();
   const fromUser = fromUserRes.data[0];
-  const fromNickName = fromUser?.nickName || '神秘球友';
-  const fromAvatar = fromUser?.avatarUrl || '';
+  const fromNickName = (fromUser && fromUser.nickName) || '神秘球友';
+  const fromAvatar = (fromUser && fromUser.avatarUrl) || '';
 
   const toUser = toUserRes.data[0];
   const toFriends = toUser.friends || [];

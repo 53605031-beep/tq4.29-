@@ -115,7 +115,7 @@ Page({
         hostedRes.value.data.id;
       const hostedData = hostedOk ? hostedRes.value.data : null;
 
-      if (ongoingRes.status === 'fulfilled' && ongoingRes.value.success && ongoingRes.value.data?.id) {
+      if (ongoingRes.status === 'fulfilled' && ongoingRes.value.success && ongoingRes.value.data && ongoingRes.value.data.id) {
         if (ongoingRes.value.data.status === 'completed' || ongoingRes.value.data.status === 'cancelled') {
           console.log('球局已结束，清除显示');
           this.setData({
@@ -137,7 +137,7 @@ Page({
         return;
       }
 
-      if (hostedRes.status === 'fulfilled' && hostedRes.value.success && hostedRes.value.data?.id) {
+      if (hostedRes.status === 'fulfilled' && hostedRes.value.success && hostedRes.value.data && hostedRes.value.data.id) {
         console.log('我发起的球局响应:', JSON.stringify(hostedRes.value));
         this.setData({
           cardStatus: 'waiting-host',

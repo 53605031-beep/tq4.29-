@@ -95,8 +95,8 @@ async function sendMessage(matchId, openId, content) {
     data: {
       matchId,
       senderId: openId,
-      senderName: userInfo?.nickName || '神秘玩家',
-      senderAvatar: userInfo?.avatarUrl || '',
+      senderName: (userInfo && userInfo.nickName) || '神秘玩家',
+      senderAvatar: (userInfo && userInfo.avatarUrl) || '',
       content: content.trim(),
       createdAt: db.serverDate()
     }
@@ -107,7 +107,7 @@ async function sendMessage(matchId, openId, content) {
     data: {
       id: result._id,
       type: 'user',
-      avatar: userInfo?.avatarUrl || '',
+      avatar: (userInfo && userInfo.avatarUrl) || '',
       content: content.trim(),
       createdAt: new Date().toISOString()
     }

@@ -70,7 +70,7 @@ Page({
 
       let items = [];
       
-      if (res.errMsg && res.errMsg.includes('ok') && res.result && res.result.success && res.result.data?.list) {
+      if (res.errMsg && res.errMsg.includes('ok') && res.result && res.result.success && res.result.data && res.result.data.list) {
         items = res.result.data.list.map(m => {
           const statusMap = {
             'pending': 'pending',
@@ -303,7 +303,7 @@ Page({
           confirmText: '好的'
         });
       } else {
-        wx.showToast({ title: result.result?.error || '初始化失败', icon: 'none' });
+        wx.showToast({ title: (result.result && result.result.error) || '初始化失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();
@@ -419,7 +419,7 @@ Page({
       return;
     }
 
-    const reason = res.content?.trim() || '';
+    const reason = (res.content && res.content.trim()) || '';
 
     wx.showLoading({ title: '处理中...', mask: true });
 
@@ -441,7 +441,7 @@ Page({
         this.loadMerchants();
         this.loadStats();
       } else {
-        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
+        wx.showToast({ title: (result.result && result.result.error) || '操作失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();
@@ -576,7 +576,7 @@ Page({
             this.loadStats();
           } else {
             wx.showToast({
-              title: result.result?.error || '删除失败',
+              title: (result.result && result.result.error) || '删除失败',
               icon: 'none',
               duration: 3000
             });
@@ -616,7 +616,7 @@ Page({
       return;
     }
 
-    const reason = res.content?.trim() || '';
+    const reason = (res.content && res.content.trim()) || '';
 
     wx.showLoading({ title: '处理中...', mask: true });
 
@@ -638,7 +638,7 @@ Page({
         this.loadMerchants();
         this.loadStats();
       } else {
-        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
+        wx.showToast({ title: (result.result && result.result.error) || '操作失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();
@@ -686,7 +686,7 @@ Page({
         this.loadMerchants();
         this.loadStats();
       } else {
-        wx.showToast({ title: result.result?.error || '操作失败', icon: 'none' });
+        wx.showToast({ title: (result.result && result.result.error) || '操作失败', icon: 'none' });
       }
     } catch (err) {
       wx.hideLoading();

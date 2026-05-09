@@ -41,7 +41,7 @@ Page({
         }
       }
 
-      if (appsRes.success && appsRes.data?.list?.length > 0) {
+      if (appsRes.success && appsRes.data && appsRes.data.list && appsRes.data.list.length > 0) {
         const list = appsRes.data.list;
         
         // 优先检查是否有待审核的申请

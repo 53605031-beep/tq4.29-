@@ -120,15 +120,15 @@ Page({
     });
 
     return Object.values(grouped).sort((a, b) => {
-      const timeA = new Date(a.createdAt?.$date || a.createdAt).getTime();
-      const timeB = new Date(b.createdAt?.$date || b.createdAt).getTime();
+      const timeA = new Date((a.createdAt && a.createdAt.$date) || a.createdAt).getTime();
+      const timeB = new Date((b.createdAt && b.createdAt.$date) || b.createdAt).getTime();
       return timeB - timeA;
     });
   },
 
   isNewer(itemA, itemB) {
-    const timeA = new Date(itemA.createdAt?.$date || itemA.createdAt).getTime();
-    const timeB = new Date(itemB.createdAt?.$date || itemB.createdAt).getTime();
+    const timeA = new Date((itemA.createdAt && itemA.createdAt.$date) || itemA.createdAt).getTime();
+    const timeB = new Date((itemB.createdAt && itemB.createdAt.$date) || itemB.createdAt).getTime();
     return timeA > timeB;
   },
 

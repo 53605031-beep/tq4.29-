@@ -90,8 +90,8 @@ exports.main = async (event, context) => {
       console.error('获取用户信息失败:', e);
     }
 
-    const senderName = userInfo?.nickName || '神秘玩家';
-    const senderAvatar = userInfo?.avatarUrl || '';
+    const senderName = (userInfo && userInfo.nickName) || '神秘玩家';
+    const senderAvatar = (userInfo && userInfo.avatarUrl) || '';
 
     // 保存消息
     const result = await db.collection('match-chats').add({

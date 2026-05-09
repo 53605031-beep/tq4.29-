@@ -124,7 +124,7 @@ Page({
           wx.navigateBack();
         }, 1000);
       } else {
-        wx.showToast({ title: res.result?.error || "发布失败", icon: "none" });
+        wx.showToast({ title: (res.result && res.result.error) || "发布失败", icon: "none" });
       }
     } catch (err) {
       wx.hideLoading();

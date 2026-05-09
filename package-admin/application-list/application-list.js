@@ -53,7 +53,7 @@ Page({
       };
     };
 
-    const merchantApps = (merchantRes.success && merchantRes.data?.list || []).map(app => {
+    const merchantApps = ((merchantRes.success && merchantRes.data && merchantRes.data.list) || []).map(app => {
       const t = formatDate(app.createdAt);
       return {
         key: app.id,
@@ -71,7 +71,7 @@ Page({
       };
     });
 
-    const venueApps = (venueRes.success && venueRes.data?.list || []).map(app => {
+    const venueApps = ((venueRes.success && venueRes.data && venueRes.data.list) || []).map(app => {
       const t = formatDate(app.createdAt);
       return {
         key: app.id,

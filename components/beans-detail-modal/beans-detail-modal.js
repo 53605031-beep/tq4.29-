@@ -25,7 +25,7 @@ Component({
             venueDetails: res.result.data.venueDetails || []
           });
         } else {
-          wx.showToast({ title: res.result?.error || "加载失败", icon: "none" });
+          wx.showToast({ title: (res.result && res.result.error) || "加载失败", icon: "none" });
         }
       } catch (e) {
         wx.hideLoading();

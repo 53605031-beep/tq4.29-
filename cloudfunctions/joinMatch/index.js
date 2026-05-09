@@ -122,8 +122,8 @@ exports.main = async (event, context) => {
     // 添加玩家
     const newPlayer = {
       userId: OPENID,
-      nickName: userInfo?.nickName || '神秘玩家',
-      avatarUrl: userInfo?.avatarUrl || '',
+      nickName: (userInfo && userInfo.nickName) || '神秘玩家',
+      avatarUrl: (userInfo && userInfo.avatarUrl) || '',
       joinedAt: db.serverDate(),
       confirmed: false
     };

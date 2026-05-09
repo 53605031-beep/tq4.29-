@@ -4,6 +4,11 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const { readVenueOperationalMetrics } = require('./venueMetrics');
 
+/** 等价于 a ?? b（兼容无 ?? / ?. 的云函数编译环境） */
+function nz(a, b) {
+  return a !== undefined && a !== null ? a : b;
+}
+
 /**
  * action:
  *   getMyVenue       - 获取商家自己的球房
@@ -248,20 +253,20 @@ async function handleGetVenueDetailData(OPENID, event) {
     success: true,
     data: {
       id: venue._id,
-      name: venue.name ?? '未知球房',
-      status: venue.status ?? 'active',
-      monthlyScore: stats.monthlyScore ?? venue.monthlyScore ?? 9.8,
+      name: nz(venue.name, '未知球房'),
+      status: nz(venue.status, 'active'),
+      monthlyScore: nz(nz(stats.monthlyScore, venue.monthlyScore), 9.8),
       matchTotal: metrics.matchCount,
-      matchTotalGrowth: stats.matchTotalGrowth ?? venue.matchTotalGrowth ?? 0,
+      matchTotalGrowth: nz(nz(stats.matchTotalGrowth, venue.matchTotalGrowth), 0),
       completionRate: metrics.completionRate,
-      matchFrequency: stats.matchFrequency ?? venue.matchFrequency ?? 0,
-      avgWaitTime: stats.avgWaitTime ?? venue.avgWaitTime ?? 0,
-      responseRate: stats.responseRate ?? venue.responseRate ?? 0,
-      mintBeanRate: stats.mintBeanRate ?? venue.mintBeanRate ?? 0,
-      avgReputation: stats.avgReputation ?? venue.avgReputation ?? 0,
-      weeklyRetention: stats.weeklyRetention ?? venue.weeklyRetention ?? null,
-      adminName: venue.adminName ?? '陈经理',
-      photoUrl: venue.photoUrl ?? venue.photoUrls?.[0] ?? ''
+      matchFrequency: nz(nz(stats.matchFrequency, venue.matchFrequency), 0),
+      avgWaitTime: nz(nz(stats.avgWaitTime, venue.avgWaitTime), 0),
+      responseRate: nz(nz(stats.responseRate, venue.responseRate), 0),
+      mintBeanRate: nz(nz(stats.mintBeanRate, venue.mintBeanRate), 0),
+      avgReputation: nz(nz(stats.avgReputation, venue.avgReputation), 0),
+      weeklyRetention: nz(nz(stats.weeklyRetention, venue.weeklyRetention), null),
+      adminName: nz(venue.adminName, '陈经理'),
+      photoUrl: nz(venue.photoUrl, nz(venue.photoUrls && venue.photoUrls[0], ''))
     }
   };
 }

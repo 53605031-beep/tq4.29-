@@ -438,7 +438,7 @@ Page({
       placeholderText: "输入管理员密码",
       success: (res) => {
         if (res.confirm) {
-          const password = res.content?.trim();
+          const password = res.content && res.content.trim();
           if (password === "admin123") {
             const userInfo = wx.getStorageSync("userInfo") || {};
             userInfo.role = "admin";

@@ -45,7 +45,7 @@ Page({
     const detail = res.data;
 
     this.setData({
-      venue: detail.venueName || detail.venue?.name || '未知场馆',
+      venue: detail.venueName || (detail.venue && detail.venue.name) || '未知场馆',
       status: detail.status,
       matchDetail: detail,
 

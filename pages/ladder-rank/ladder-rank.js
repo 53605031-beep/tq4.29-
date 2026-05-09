@@ -311,7 +311,7 @@ Page({
       const res = await getLadderRanking(tabType, venueId);
 
       if (!res || !res.success) {
-        throw new Error(res?.error || "获取天梯排名失败");
+        throw new Error((res && res.error) || "获取天梯排名失败");
       }
 
       const { podium, list, myRank } = this.processData(res.data, tabType);
@@ -339,8 +339,8 @@ Page({
   },
 
   processData(data, tabType) {
-    const allUsers = data?.users || [];
-    const currentUser = data?.currentUser || null;
+    const allUsers = (data && data.users) || [];
+    const currentUser = (data && data.currentUser) || null;
 
     console.log('[LadderRank] 原始数据:', JSON.stringify(allUsers.slice(0, 3), null, 2));
 
