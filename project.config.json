@@ -2,8 +2,14 @@
   "description": "爱好兴趣信息分享助手",
   "packOptions": {
     "ignore": [
-      { "type": "glob", "value": "项目文档/**" },
-      { "type": "glob", "value": ".cursor/**" }
+      {
+        "value": "项目文档/**",
+        "type": "glob"
+      },
+      {
+        "value": ".cursor/**",
+        "type": "glob"
+      }
     ],
     "include": []
   },

@@ -19,3 +19,4 @@ project.private.config.json
 *.swp
 *.swo
 node_modules
+node_modules
